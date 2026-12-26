@@ -331,6 +331,7 @@ run("every kind of moving line shows where power goes", async (page) => {
       await wait();
       const lines = [...card.shadowRoot.querySelectorAll(".flow")];
       const animations = lines.map((line) => line.getAnimations()[0]);
+      await Promise.all(animations.map((item) => item?.ready));
       const rate = (id) => animations[lines.findIndex((line) => line.dataset.flow === id)].playbackRate;
       const ids = [...new Set(lines.map((line) => line.dataset.flow))].sort();
       const before = rate("home");
@@ -338,6 +339,7 @@ run("every kind of moving line shows where power goes", async (page) => {
       card.hass = makeHass({ moment: { solar_1: 2500, solar_2: 1500, home: 5800, battery: 900, grid: 900 } });
       await wait(250);
       const home = q(card, '.flow[data-flow="home"]').getAnimations()[0];
+      await home.ready; // a new rate counts from then on
       out[style] = [ids.join(), isRunning, home.playbackRate > before];
       card.remove();
     }
