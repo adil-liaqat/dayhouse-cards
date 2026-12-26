@@ -1,0 +1,99 @@
+:host {
+  display: block;
+  color: var(--primary-text-color);
+}
+:host([hidden]) {
+  display: none;
+}
+* {
+  box-sizing: border-box;
+}
+.found {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  background: color-mix(in srgb, var(--success-color, #43a047) 14%, transparent);
+}
+.found.no {
+  background: color-mix(in srgb, var(--warning-color, #ffa600) 18%, transparent);
+}
+section {
+  border: 1px solid var(--divider-color);
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+section > button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 60px;
+  padding: 9px 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  border-radius: 12px;
+}
+section > button:focus-visible {
+  outline: 2px solid var(--primary-color);
+}
+section svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: var(--secondary-text-color);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+section .w {
+  flex: 1;
+  min-width: 0;
+}
+section b {
+  display: block;
+  font-weight: 500;
+}
+section small {
+  display: block;
+  font-size: 13px;
+  color: var(--secondary-text-color);
+}
+section .ar {
+  transition: transform 0.15s;
+}
+section[open] .ar {
+  transform: rotate(180deg);
+}
+section ha-form {
+  display: block;
+  padding: 4px 14px 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  section .ar {
+    transition: none;
+  }
+}
+
+.found button {
+  display: block;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--primary-color);
+  color: var(--text-primary-color, #fff);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}

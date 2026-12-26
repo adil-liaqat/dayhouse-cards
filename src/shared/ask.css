@@ -1,0 +1,66 @@
+.ask {
+  position: absolute !important;
+  inset: auto 8px 8px;
+  z-index: 1;
+  min-height: calc(84px * var(--z, 1));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #9575cd 34%, var(--c-card));
+  font-size: 14px;
+  line-height: 1.3;
+  cursor: default;
+}
+.ask b {
+  flex: 1;
+  font-weight: 600;
+}
+.ask button {
+  flex: none;
+  min-width: 56px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--c-card);
+  font-weight: 600;
+}
+.told {
+  color: var(--fast);
+  font-weight: 600;
+}
+.told button {
+  position: relative;
+  color: var(--c-link);
+  text-decoration: underline;
+  font-weight: 500;
+  margin-inline-start: 6px;
+}
+.lt .told button {
+  color: color-mix(in srgb, var(--c-link) 60%, var(--c-ink));
+}
+.told button::after {
+  content: "";
+  position: absolute;
+  inset: -12px -8px;
+}
+.lo .ask {
+  min-height: 72px;
+}
+@container card (max-width:285px) {
+  .ask {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 9px;
+    font-size: 12.5px;
+    line-height: 1.25;
+  }
+  .ask b {
+    flex: 1 1 100%;
+  }
+  .ask button {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+  }
+}

@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+# words that must never appear in the repo (one per line), read by scripts/check.mjs
+.private-words
+test-results/
+demo/build/

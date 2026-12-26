@@ -1,0 +1,496 @@
+/* The switch between month, week and day */
+.views {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  height: 28px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--c-tile);
+}
+.views button {
+  position: relative;
+  flex: 1;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--c-dim);
+}
+.views button::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+.views [aria-pressed="true"] {
+  background: color-mix(in srgb, #4db6ac 24%, var(--c-card));
+  color: var(--teal2);
+  font-weight: 600;
+}
+
+/* The week and the day take the room of the month with its lines */
+.period {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 780px;
+  display: flex;
+}
+.period > * {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.date-cell {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  line-height: 1.12;
+  border-radius: 9px;
+}
+.date-cell span {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--c-dim);
+}
+.date-cell b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.date-cell small {
+  font-size: 9.5px;
+  color: var(--c-dim);
+}
+.date-cell.is-today {
+  background: #2a6fdb;
+  color: #fff;
+}
+.date-cell.is-today * {
+  color: inherit;
+}
+.period :is(.hol, .fast, .eid) .date-cell:not(.is-today) * {
+  color: inherit;
+}
+
+/* The week as a list */
+.week-list {
+  gap: 2px;
+}
+.plan-row {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 8px;
+  border-radius: 9px;
+  text-align: start;
+  overflow: hidden;
+}
+.plan-row + .plan-row:not(.hol, .fast, .eid) {
+  box-shadow: 0 -1px 0 var(--c-line);
+}
+.plan-row:not(.hol, .fast, .eid) {
+  border-radius: 0;
+}
+/* on a coloured day the grey text is a little stronger */
+.plan-row:is(.hol, .fast, .eid) :is(time, .plan-none, .plan-more) {
+  color: color-mix(in srgb, var(--c-dim) 70%, var(--c-ink));
+}
+.plan-row .date-cell {
+  flex: none;
+  align-self: stretch;
+  width: 46px;
+  margin: 1px 0;
+}
+.plan-row.is-past .plan-line,
+.plan-row.is-past .date-cell {
+  opacity: 0.6;
+}
+.lt .plan-row.is-past :is(.plan-line, .date-cell) {
+  opacity: 0.85;
+}
+.no-hijri small {
+  display: none;
+}
+.flat .date-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.flat .date-cell b {
+  font-size: 13px;
+}
+.flat .plan-line {
+  height: 14px;
+  line-height: 14px;
+  font-size: 12px;
+}
+.plan-lines {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--c-ink);
+}
+.plan-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 18px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.plan-line i {
+  flex: none;
+  width: 3px;
+  height: 13px;
+  border-radius: 2px;
+}
+.plan-line time {
+  flex: none;
+  font-size: 11.5px;
+  color: var(--c-dim);
+}
+.plan-line span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.plan-none {
+  font-size: 12px;
+  color: var(--c-dim);
+}
+.plan-more {
+  flex: none;
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--c-dim);
+}
+.iftar {
+  flex: none;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: end;
+  color: var(--fast);
+}
+.flat .iftar br {
+  display: none;
+}
+
+/* Sehri and Iftar */
+.fast-tiles {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.fast-tiles div {
+  padding: 7px 11px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  background: color-mix(in srgb, #9575cd 26%, transparent);
+  color: var(--fast);
+}
+.lt .fast-tiles div {
+  background: color-mix(in srgb, #7e57c2 17%, transparent);
+}
+.fast-tiles b {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* The day as a list */
+.day-items {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.day-item {
+  flex: none;
+  width: 100%;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 11px;
+  border-radius: 10px;
+  text-align: start;
+  background: var(--c-tile);
+}
+.day-item i {
+  flex: none;
+  width: 4px;
+  height: 27px;
+  border-radius: 2px;
+}
+.day-item > span {
+  flex: 1;
+  min-width: 0;
+}
+.day-item b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.day-item small {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--c-dim);
+}
+.day-item em {
+  flex: none;
+  font-style: normal;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: end;
+}
+.day-empty {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  font-size: 13.5px;
+  color: var(--c-dim);
+}
+.day-more:not(:empty) {
+  flex: none;
+  padding-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--c-dim);
+}
+.next-day {
+  flex: none;
+  margin-top: 6px;
+  padding-top: 7px;
+  border-top: 1px solid var(--c-line);
+  font-size: 12px;
+  color: var(--c-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.next-day b {
+  font-weight: 600;
+  color: var(--c-ink);
+  margin-inline-end: 6px;
+}
+
+/* Between hours */
+.hours {
+  --names: 36px;
+}
+.heads,
+.all-day {
+  flex: none;
+  display: grid;
+  grid-template-columns: var(--names) repeat(var(--days), minmax(0, 1fr));
+  gap: 2px;
+  margin-bottom: 4px;
+}
+.head {
+  width: 100%;
+  border-radius: 9px;
+}
+.head .date-cell {
+  padding: 3px 0;
+}
+.all-day div {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+.day-bar {
+  min-width: 0;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: color-mix(in srgb, var(--event) 32%, var(--c-card));
+}
+.one-day .day-bar {
+  height: 22px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 22px;
+}
+.hour-grid {
+  flex: 1;
+  min-height: 0;
+  margin: 7px 0;
+  display: grid;
+  grid-template-columns: var(--names) minmax(0, 1fr);
+}
+.hour-names {
+  position: relative;
+}
+.hour-names span {
+  position: absolute;
+  right: 6px;
+  transform: translateY(-50%);
+  font-size: 9.5px;
+  color: var(--c-dim);
+  white-space: nowrap;
+}
+.columns {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+  gap: 2px;
+}
+.columns > hr {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--c-line);
+  opacity: 0.75;
+}
+.column {
+  position: relative;
+  border-radius: 6px;
+}
+.block {
+  position: absolute;
+  padding: 2px 3px 0 6px;
+  border: solid var(--c-card);
+  border-width: 0 1px 1px 0;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: start;
+  color: var(--c-ink);
+  overflow: hidden;
+  background: linear-gradient(90deg, var(--event) 3px, transparent 3px)
+    color-mix(in srgb, var(--event) 30%, var(--c-card));
+}
+button.block {
+  display: flex;
+  align-items: center;
+}
+.block.low {
+  padding-top: 0;
+}
+.one-day .block span,
+.block.low span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+.block.lowest {
+  font-size: 9px;
+  line-height: 1;
+}
+.one-day .block {
+  padding-left: 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
+}
+.one-day .block.lowest {
+  font-size: 10px;
+}
+
+.block time {
+  flex: none;
+  white-space: nowrap;
+  margin-inline-start: 7px;
+  font-size: 11.5px;
+  font-weight: 400;
+}
+.block.lowest time {
+  font-size: inherit;
+}
+.now-line {
+  position: absolute;
+  z-index: 1;
+  left: -3px;
+  right: 0;
+  height: 2px;
+  margin: 0;
+  border: 0;
+  border-radius: 1px;
+  background: #ef5350;
+  overflow: visible;
+  pointer-events: none;
+}
+.now-line::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef5350;
+}
+.with-prayers .columns {
+  padding-right: 77px;
+}
+.prayer-line {
+  position: absolute;
+  left: 0;
+  right: 77px;
+  border-top: 1px dashed color-mix(in srgb, var(--teal) 60%, transparent);
+}
+.prayer-line > span {
+  position: absolute;
+  top: -7px;
+  left: calc(100% + 4px);
+  font-size: 10px;
+  white-space: nowrap;
+  color: var(--teal);
+}
+@container card (min-width: 480px) {
+  .plan-line {
+    font-size: 13.5px;
+  }
+  .date-cell b {
+    font-size: 17px;
+  }
+  .hours:not(.one-day) .block:not(.lowest) {
+    font-size: 11.5px;
+  }
+}
+@container card (max-width: 260px) {
+  .iftar {
+    display: none;
+  }
+  .heads .date-cell b {
+    font-size: 12px;
+  }
+  .heads .date-cell small {
+    font-size: 8.5px;
+  }
+  .plan-row {
+    gap: 6px;
+  }
+  .plan-row .date-cell {
+    width: 36px;
+  }
+  .hours {
+    --names: 30px;
+  }
+  .one-day .block time {
+    display: none;
+  }
+}

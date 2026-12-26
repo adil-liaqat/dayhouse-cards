@@ -1,0 +1,668 @@
+/* The graph takes the room that is left. The card keeps one height: the graph of bars has the slider's room too. */
+:host {
+  --solar: #f5a623;
+  --home: #6cb8ff;
+  --battery: #5cc26b;
+  --grid: #b39ddb;
+  --sold: #4c8dff;
+  --level: #5cc26b;
+  --voltage: #4dd0e1;
+  --grid-voltage: #f06292;
+  --peak: #ff8a65;
+  --gap: #ef5350;
+  --range: #4fc3f7;
+}
+ha-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  padding: 14px 14px 12px;
+  background: var(--c-card);
+  color: var(--c-ink);
+  border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--c-line));
+  border-radius: var(--ha-card-border-radius, 12px);
+  box-shadow: var(--ha-card-box-shadow, none);
+  font-family: var(
+    --ha-font-family-body,
+    var(--paper-font-body1_-_font-family, Roboto, system-ui, sans-serif)
+  );
+  font-size: 13px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  container: card / inline-size;
+}
+
+.head {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+}
+.title {
+  position: relative;
+  min-width: 0;
+}
+.title b,
+.title small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.title b {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.title small {
+  font-size: 12px;
+  color: var(--c-dim);
+}
+.title .zoomed {
+  color: color-mix(in srgb, var(--range) 60%, var(--c-ink));
+}
+.title input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.title:has(input:focus-visible) {
+  outline: 2px solid var(--c-link);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.nav {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.arrow {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+.arrow .icon {
+  width: 20px;
+  height: 20px;
+  transform: rotate(-90deg);
+}
+.arrow.back .icon {
+  transform: rotate(90deg);
+}
+.arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.pick {
+  display: flex;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--c-tile);
+}
+.pick button {
+  min-width: 40px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--c-dim);
+}
+.pick [aria-pressed="true"],
+.ranges [aria-pressed="true"] {
+  background: color-mix(in srgb, var(--range) 26%, transparent);
+  color: var(--c-ink);
+}
+
+.chips {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  height: 32px;
+  margin-top: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar {
+  display: none;
+}
+.chip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--c-ink) 18%, transparent);
+  border-radius: 15px;
+  background: var(--c-tile);
+  white-space: nowrap;
+}
+.chip small {
+  font-size: 12.5px;
+  color: var(--c-dim);
+}
+.chip[aria-pressed="false"] {
+  background: none;
+  color: var(--c-dim);
+}
+.chip[aria-pressed="false"] span {
+  text-decoration: line-through;
+}
+.chip[aria-pressed="false"] .sample {
+  opacity: 0.4;
+}
+/* Always in reach, also when the lines do not fit beside each other */
+.chip.more {
+  position: sticky;
+  right: 0;
+  background: var(--c-card);
+  box-shadow: 0 0 0 5px var(--c-card);
+  border-style: dashed;
+  color: var(--c-dim);
+}
+.chip:focus-visible {
+  outline-offset: -2px;
+}
+.sample {
+  flex: none;
+  width: 12px;
+  height: 0;
+  border-top: 2px solid var(--line);
+}
+.sample.dashed {
+  border-top-style: dashed;
+}
+.sample.dotted {
+  border-top-style: dotted;
+}
+.sample.area {
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--line) 55%, transparent);
+}
+
+/* The height of the body stays the same with bars, where the slider and the buttons are not shown */
+.body {
+  --height: 250px;
+  flex: 1 1 var(--height);
+  min-height: 0;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+}
+.with-zoom .body {
+  --height: 318px;
+}
+.with-ranges .body {
+  --height: 290px;
+}
+.with-zoom.with-ranges .body {
+  --height: 358px;
+}
+.chart {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  border-radius: 4px;
+  cursor: crosshair;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.plot text {
+  font-size: 10px;
+  fill: var(--c-dim);
+}
+.plot .tick {
+  stroke: var(--c-line);
+}
+.plot .zero {
+  stroke: var(--c-dim);
+  stroke-opacity: 0.45;
+}
+.plot .now {
+  stroke: var(--c-ink);
+  stroke-opacity: 0.5;
+  stroke-dasharray: 4 4;
+}
+.plot .line {
+  fill: none;
+  stroke-linejoin: round;
+}
+.plot .peak,
+.overview .peak {
+  fill: color-mix(in srgb, var(--peak) 14%, transparent);
+}
+.plot .cut {
+  fill: color-mix(in srgb, var(--c-ink) 13%, transparent);
+}
+.plot .stripe {
+  fill: color-mix(in srgb, var(--gap) 32%, transparent);
+}
+.plot .gap-label {
+  font-weight: 500;
+  fill: color-mix(in srgb, var(--gap) 55%, var(--c-ink));
+}
+.plot .level {
+  fill: color-mix(in srgb, var(--line) 42%, var(--c-ink));
+}
+.plot .message {
+  font-size: 13px;
+}
+.highest circle {
+  fill: var(--c-card);
+  stroke: var(--solar);
+  stroke-width: 2;
+}
+.highest rect {
+  fill: color-mix(in srgb, var(--solar) 16%, var(--c-card));
+  stroke: var(--solar);
+}
+.highest text {
+  font-size: 11px;
+  font-weight: 600;
+  fill: color-mix(in srgb, var(--solar) 45%, var(--c-ink));
+}
+.reading .tag {
+  opacity: 0;
+}
+.sun-path {
+  fill: none;
+  stroke: var(--solar);
+  stroke-width: 1.6;
+  stroke-dasharray: 0.1 5;
+  stroke-linecap: round;
+}
+.plot .sun-time {
+  fill: color-mix(in srgb, var(--solar) 40%, var(--c-ink));
+  paint-order: stroke;
+  stroke: var(--c-card);
+  stroke-width: 3px;
+}
+.sun {
+  fill: var(--solar);
+  stroke: var(--c-card);
+  stroke-width: 2;
+}
+.column {
+  fill: transparent;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .column:hover {
+    fill: color-mix(in srgb, var(--c-ink) 6%, transparent);
+  }
+}
+
+.chart .cursor {
+  pointer-events: none;
+}
+.cursor line {
+  stroke: var(--c-ink);
+  stroke-opacity: 0.55;
+}
+.cursor circle {
+  fill: var(--line);
+  stroke: var(--c-card);
+  stroke-width: 2;
+}
+.tip {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  z-index: 1;
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--c-ink) 7%, var(--c-card));
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.reading .tip {
+  display: flex;
+}
+.tip b {
+  font-weight: 500;
+  color: var(--c-dim);
+}
+.tip span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+/* The slider has the margins of the graph */
+.zoom,
+.ranges {
+  display: none;
+  flex: none;
+  margin: 0 var(--right, 9px) 0 36px;
+}
+.with-zoom:not(.bars, .no-zoom) .zoom {
+  display: block;
+  height: 60px;
+  margin-top: 8px;
+}
+.slider {
+  position: relative;
+  height: 40px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--c-ink) 4%, transparent);
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.overview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+}
+.overview .solar {
+  fill: color-mix(in srgb, var(--solar) 35%, transparent);
+}
+.overview .home {
+  fill: none;
+  stroke: var(--home);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.dim,
+.window {
+  position: absolute;
+  pointer-events: none;
+}
+.dim {
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--c-card) 65%, transparent);
+}
+.window {
+  top: -2px;
+  bottom: -2px;
+  border: 2px solid var(--range);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--range) 8%, transparent);
+}
+.edge {
+  position: absolute;
+  top: 5px;
+  width: 12px;
+  height: 30px;
+  margin-left: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 6px;
+  background: var(--range);
+  cursor: ew-resize;
+}
+.edge i {
+  width: 1.5px;
+  height: 12px;
+  background: #0b3a52;
+}
+.marks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-size: 10px;
+  line-height: 12px;
+  color: var(--c-dim);
+}
+.with-ranges:not(.bars, .no-ranges) .ranges {
+  display: flex;
+  height: 32px;
+  margin-top: 8px;
+  border-radius: 8px;
+  background: var(--c-tile);
+}
+.ranges button {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--c-dim);
+}
+.ranges button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.legend {
+  display: none;
+  flex: none;
+  gap: 14px;
+  height: 16px;
+  margin-top: 8px;
+  overflow: hidden;
+  font-size: 11.5px;
+  line-height: 16px;
+  color: var(--c-dim);
+  white-space: nowrap;
+}
+.with-legend .legend {
+  display: flex;
+}
+.no-legend .legend,
+.no-chips .chips {
+  display: none;
+}
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.shade {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.shade.peak {
+  background: color-mix(in srgb, var(--peak) 34%, transparent);
+}
+.shade.cut {
+  background: color-mix(in srgb, var(--c-ink) 24%, transparent);
+}
+.shade.gap {
+  border: 1px dashed var(--gap);
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--gap) 45%, transparent) 0 2px,
+    transparent 2px 4px
+  );
+}
+
+.none {
+  display: grid;
+  gap: 6px;
+}
+.none b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.none span {
+  color: var(--c-dim);
+}
+
+/* On a phone solar, home and "More" fit beside each other */
+@container card (max-width: 350px) {
+  .chips {
+    gap: 5px;
+  }
+  .chip {
+    gap: 5px;
+    padding: 0 8px;
+    font-size: 12.5px;
+  }
+  .chip small {
+    font-size: 12px;
+  }
+  .arrow {
+    width: 32px;
+  }
+}
+/* A narrow card has the title and the buttons under each other */
+@container card (max-width: 290px) {
+  .head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    height: 78px;
+  }
+  .nav .pick {
+    margin-left: auto;
+  }
+  .ranges {
+    margin: 0;
+  }
+  .ranges button {
+    font-size: 10.5px;
+  }
+  .legend {
+    gap: 7px;
+    font-size: 10px;
+  }
+}
+
+/* The window behind "More" */
+.dh .reset {
+  margin-left: auto;
+  padding: 9px 6px;
+  font-size: 13px;
+  color: var(--c-dim);
+  text-decoration: underline;
+}
+.dh .reset + .dn {
+  margin-left: 0;
+}
+dialog .list {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog h3 {
+  margin: 12px 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-dim);
+}
+.group {
+  border-radius: 12px;
+  background: var(--c-tile);
+}
+.choice,
+.hours {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  text-align: start;
+}
+.group > * + * {
+  border-top: 1px solid var(--c-line);
+}
+.choice span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.choice small,
+.hours small {
+  font-size: 12px;
+  color: var(--c-dim);
+}
+.choice .sample {
+  margin: 0 1px;
+}
+.choice:focus-visible {
+  outline-offset: -2px;
+}
+.switch {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--c-ink) 26%, transparent);
+  transition: background 0.15s;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.15s;
+}
+[aria-checked="true"] .switch {
+  background: var(--c-link);
+}
+[aria-checked="true"] .switch::after {
+  left: 19px;
+}
+.hours {
+  flex-wrap: wrap;
+  padding: 8px 12px;
+}
+.hours span {
+  flex: 1 1 150px;
+}
+.hours small {
+  display: block;
+}
+.hours .pick button {
+  min-width: 34px;
+  padding: 0 7px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switch::after {
+    transition: none;
+  }
+}

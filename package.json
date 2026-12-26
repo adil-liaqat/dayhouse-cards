@@ -1,0 +1,28 @@
+{
+  "name": "dayhouse-cards",
+  "version": "1.0.0",
+  "description": "Prayer times, calendar, energy house and energy graph cards for Home Assistant",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "format": "prettier --write .",
+    "lint": "prettier --check . && eslint .",
+    "pictures": "npm run build && node scripts/pictures.mjs",
+    "test": "bash scripts/test-all.sh",
+    "verify": "npm run lint && npm run build && npm run check && npm test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.1",
+    "playwright": "^1.50.0",
+    "prettier": "^3.10.3"
+  }
+}

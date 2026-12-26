@@ -1,0 +1,110 @@
+// The days of a month: which weeks are shown, and what is on each day.
+import { monthName } from "../../shared/hijri.js";
+import { addDays, dayDiff, dayKey } from "../../shared/time.js";
+import { eventColor } from "./colors.js";
+import { DAYS } from "./config.js";
+
+const RAMADAN = 9;
+const MAX_DOTS = 3;
+const SHORT_MONTHS = [
+  "Muhr",
+  "Safr",
+  "Rabi",
+  "Rabi",
+  "Jumd",
+  "Jumd",
+  "Rajb",
+  "Shab",
+  "Ramd",
+  "Shaw",
+  "Qadh",
+  "Hijj",
+];
+
+export const fastWord = (config) => (config.spelling === "ramzan" ? "Roza" : "Fast");
+const shortMonth = (month, spelling) =>
+  month === RAMADAN && spelling === "ramzan" ? "Ramz" : SHORT_MONTHS[month - 1];
+
+// Whole weeks around the month. first: the first day of the week, 0 for Sunday.
+export const gridOf = (month, first) => {
+  const lead = (month.getDay() - first + 7) % 7;
+  const length = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  return { from: addDays(month, -lead), cells: Math.ceil((lead + length) / 7) * 7, length };
+};
+
+export const kindOf = ({ eid, fast, isHoliday }) => {
+  if (eid) {
+    return eid.id === "adha" ? "eid adha" : "eid";
+  }
+  if (fast) {
+    return "fast";
+  }
+  return isHoliday ? "hol" : "";
+};
+
+export const dayLabel = (date, { hijri, eid, fast, events }, { config, text }) =>
+  [
+    text(date, { weekday: "long", day: "numeric", month: "long" }),
+    hijri && `${hijri.day} ${monthName(hijri.month, config.spelling)}`,
+    eid ? eid.name : fast && `${fastWord(config).toLowerCase()} ${fast}`,
+    ...events.filter((event) => !event.eid).map((event) => event.name),
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+const dotsOf = (events, config) => {
+  const colors = events
+    .filter((event) => !event.eid && event.cal !== config.holidays)
+    .map((event) => eventColor(event, config));
+  return [...new Set(colors.filter(Boolean))].slice(0, MAX_DOTS);
+};
+
+const emptyDay = { hijri: null, eid: null, fast: 0, events: [] };
+export const contentOf = (date, { config, calendar, events }) => ({
+  hijri: config.hijri ? calendar.of(date) : null,
+  eid: config.ramadan ? calendar.eid(date) : null,
+  fast: config.ramadan ? calendar.fast(date) : 0,
+  events: events.filter((event) => event.a <= date && event.b > date),
+});
+
+const dayModel = (date, situation) => {
+  const { config, today, month } = situation;
+  const isOutside = date.getMonth() !== month.getMonth();
+  const content = isOutside ? emptyDay : contentOf(date, situation);
+  const { hijri, eid, fast, events } = content;
+  const isHoliday = Boolean(config.holidays) && events.some((event) => event.cal === config.holidays);
+  const isFirst = hijri?.day === 1;
+  return {
+    key: dayKey(date),
+    date: date.getDate(),
+    out: isOutside,
+    today: dayDiff(date, today) === 0,
+    weekend: config.weekend.includes(DAYS[date.getDay()]),
+    hijri: hijri && (isFirst ? shortMonth(hijri.month, config.spelling) : String(hijri.day)),
+    firstOf: isFirst,
+    kind: kindOf({ eid, fast, isHoliday }),
+    dots: dotsOf(events, config),
+    label: dayLabel(date, content, situation),
+  };
+};
+
+export const monthDays = (situation) => {
+  const { from, cells } = gridOf(situation.month, situation.first);
+  return Array.from({ length: cells }, (_, index) => dayModel(addDays(from, index), situation));
+};
+
+// "Jumada II, Rajab 1448", and without the year for narrow cards
+export const hijriTitle = ({ config, calendar, month }, length) => {
+  const first = calendar.of(month);
+  const last = calendar.of(addDays(month, length - 1));
+  if (!config.hijri || !first || !last) {
+    return null;
+  }
+  const name = (hijri) => monthName(hijri.month, config.spelling);
+  if (first.month === last.month) {
+    return { text: `${name(first)} ${first.year}`, short: name(first) };
+  }
+  const [a, b] = [first, last].map((hijri) => name(hijri).replace("Dhul ", ""));
+  const firstYear = first.year === last.year ? "" : ` ${first.year}`;
+  return { text: `${a}${firstYear}, ${b} ${last.year}`, short: `${a}, ${b}` };
+};

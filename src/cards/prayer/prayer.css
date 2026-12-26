@@ -1,0 +1,718 @@
+ha-card {
+  --z: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(12px * var(--z));
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  padding: calc(15px * var(--z)) calc(17px * var(--z));
+  background: var(--c-card);
+  color: var(--c-ink);
+  border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--c-line));
+  border-radius: var(--ha-card-border-radius, 12px);
+  box-shadow: var(--ha-card-box-shadow, none);
+  font-family: var(
+    --ha-font-family-body,
+    var(--paper-font-body1_-_font-family, Roboto, system-ui, sans-serif)
+  );
+  font-size: 14px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  container: card/inline-size;
+  cursor: pointer;
+}
+ha-card > * {
+  position: relative;
+  flex: none;
+}
+ha-card.compact {
+  --z: 0.86;
+}
+ha-card.large {
+  --z: 1.28;
+}
+.z {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1 1 auto;
+  max-height: calc(350px * var(--z));
+  gap: calc(12px * var(--z));
+}
+@container card (min-width:480px) {
+  .auto {
+    --z: 1.16;
+  }
+}
+@container card (max-width:290px) {
+  .auto {
+    --z: 0.9;
+  }
+  .z {
+    margin-inline: -7px;
+  }
+  .z .top {
+    gap: 5px;
+  }
+  .bx {
+    letter-spacing: -0.02em;
+  }
+  .compact .z {
+    margin-inline: -9px;
+  }
+  .compact .ps {
+    gap: 2px;
+  }
+  .z .ps {
+    gap: 3px;
+  }
+  .bx .ms {
+    display: none;
+  }
+}
+h3 {
+  margin: 0;
+  font-size: max(13px, calc(15px * var(--z)));
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: calc(72px * var(--z));
+}
+.say {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+.ln {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 22px;
+  font-size: max(12px, calc(13px * var(--z)));
+  color: var(--c-dim);
+}
+.ln > * {
+  flex: none;
+}
+.ln > .t,
+.ln > .iq,
+.ln > .told {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.ln > .t {
+  display: block;
+}
+.ln .t {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nm {
+  font-size: calc(29px * var(--z));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.18;
+  height: calc(35px * var(--z));
+  display: flex;
+  align-items: baseline;
+}
+.nm small {
+  font-size: calc(16px * var(--z));
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--c-dim);
+  margin-inline-start: 0.4em;
+}
+.nm.s1 {
+  font-size: calc(24px * var(--z));
+}
+.nm.s2 {
+  font-size: calc(20px * var(--z));
+}
+.nm.s2 small {
+  font-size: calc(13px * var(--z));
+}
+.ln.s {
+  font-size: 11px;
+  gap: 4px;
+}
+.ln.s .tag {
+  font-size: 11px;
+  padding: 0 6px;
+}
+.nm.s4 {
+  font-size: 14.5px;
+}
+.nm.s4 small {
+  font-size: 11px;
+  margin-inline-start: 0.3em;
+}
+.nm.s3 {
+  font-size: 16px;
+}
+.nm.s3 small {
+  font-size: 12px;
+}
+.stop .nm,
+.stop .ln {
+  color: var(--amber);
+}
+.late .ln {
+  color: var(--amber);
+}
+.iq {
+  color: var(--teal);
+  font-weight: 600;
+}
+.iq.no {
+  color: var(--amber);
+}
+button.iq {
+  position: relative;
+  white-space: nowrap;
+}
+button.iq::after {
+  content: "";
+  position: absolute;
+  inset: -11px -6px;
+}
+.ms {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  vertical-align: -1.5px;
+  margin-inline-end: 4px;
+}
+.tag {
+  padding: 0 9px;
+  border-radius: 7px;
+  background: var(--eidb);
+  color: var(--eid);
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.ln.s .ms {
+  display: none;
+}
+.ln.s .told button {
+  margin-inline-start: 1px;
+}
+.hj {
+  flex: none;
+  min-width: calc(70px * var(--z));
+  padding: calc(6px * var(--z)) 9px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #4db6ac 22%, transparent);
+  color: var(--teal2);
+  text-align: center;
+  line-height: 1.2;
+  font-size: max(11px, calc(12px * var(--z)));
+  font-weight: 600;
+}
+.hj b {
+  display: block;
+  font-size: calc(27px * var(--z));
+  font-weight: 600;
+  line-height: 1.05;
+}
+.hj small {
+  display: block;
+  font-size: max(11px, calc(11px * var(--z)));
+  font-weight: 400;
+}
+.fasting .hj {
+  background: color-mix(in srgb, #9575cd 26%, transparent);
+  color: var(--fast);
+}
+.bl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bar {
+  height: 7px;
+  border-radius: 9px;
+  background: var(--c-tile);
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: #5cb868;
+}
+.stop .bar i,
+.late .bar i {
+  background: #eda63a;
+}
+.bar.fst i.fst {
+  background: #9575cd;
+}
+.un {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  height: max(18px, calc(19px * var(--z)));
+  font-size: max(12px, calc(13px * var(--z)));
+  color: var(--c-dim);
+  white-space: nowrap;
+}
+.un em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--green);
+}
+.un em.fst {
+  color: var(--fast);
+  font-weight: 600;
+}
+.stop .un em:not(.fst),
+.late .un em:not(.fst) {
+  color: var(--amber);
+}
+.ps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: calc(6px * var(--z));
+}
+.bx {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(7px * var(--z)) 1px;
+  border-radius: 10px;
+  background: var(--c-tile);
+  font-size: max(11px, min(calc(12px * var(--z)), 3.8cqi));
+  color: var(--c-dim);
+  white-space: nowrap;
+}
+.bx > .go {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.bx b {
+  font-size: max(12.5px, min(calc(14px * var(--z)), 4.4cqi));
+  font-weight: 600;
+  color: var(--c-ink);
+}
+.bx .iq {
+  font-size: max(11px, min(calc(11.5px * var(--z)), 3.6cqi));
+  display: flex;
+  align-items: center;
+}
+.bx button.iq::after {
+  inset: -3px -2px -5px;
+}
+.bx .ms {
+  width: 9px;
+  height: 9px;
+  margin-inline-end: 3px;
+  vertical-align: 0;
+}
+.bx.past {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--c-line);
+}
+.bx.past b {
+  color: var(--c-dim);
+  font-weight: 500;
+}
+.bx.now {
+  background: color-mix(in srgb, #81c784 16%, transparent);
+  color: var(--green);
+}
+.bx.now b {
+  color: color-mix(in srgb, #81c784 40%, var(--c-ink));
+}
+.lt .bx.now b {
+  color: color-mix(in srgb, #2e7d32 60%, var(--c-ink));
+}
+.bx.late {
+  background: var(--amberb);
+}
+.bx.late,
+.bx.late b {
+  color: var(--amber);
+}
+.bk {
+  position: absolute !important;
+  inset: 0;
+  pointer-events: none;
+}
+.bk svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 336/62;
+  transform: scale(1.75);
+  transform-origin: 78% 100%;
+  color: color-mix(in srgb, var(--c-card) 87%, color-mix(in srgb, var(--sky) 70%, var(--c-dim)));
+}
+.adha {
+  --eid: #a9dcc0;
+  --eidb: color-mix(in srgb, #2c8a5f 32%, transparent);
+  --sky: #4bb586;
+}
+.lt.adha {
+  --eid: color-mix(in srgb, #0f5b3b 92%, var(--c-ink));
+  --eidb: color-mix(in srgb, #2c8a5f 17%, transparent);
+  --sky: #3d9a6c;
+}
+.sky .bx {
+  background: color-mix(in srgb, var(--c-ink) 7%, var(--c-card));
+  box-shadow: inset 0 0 0 1px var(--c-line);
+}
+.sky .bx.now {
+  background: color-mix(in srgb, #81c784 20%, var(--c-card));
+}
+.sky .bx.late {
+  background: var(--amberb);
+}
+.sky .bar {
+  background: color-mix(in srgb, var(--c-ink) 15%, var(--c-card));
+}
+.lo {
+  gap: calc(6px * var(--z));
+  padding-block: 8px;
+}
+.lo .z {
+  gap: 4px;
+}
+.lo .bx {
+  padding-block: 2px;
+  line-height: 1.25;
+}
+.lo .top {
+  height: calc(60px * var(--z));
+}
+.top.low.low.low {
+  height: auto;
+}
+.hide {
+  display: none !important;
+}
+.none {
+  display: grid;
+  gap: 6px;
+  cursor: default;
+  align-content: center;
+}
+.none b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.none span {
+  color: var(--c-dim);
+}
+@container card (max-width:225px) {
+  .z .bx [data-s] {
+    font-size: 10px;
+  }
+}
+@container card (max-width:186px) {
+  .z .hj {
+    display: none;
+  }
+  .z .ps {
+    gap: 2px;
+  }
+  .z .bx b,
+  .z .bx .iq {
+    font-size: 11px;
+    letter-spacing: -0.03em;
+  }
+}
+
+.dh .ms {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  vertical-align: 0;
+}
+.md {
+  display: flex;
+  background: var(--c-tile);
+  border-radius: 10px;
+  padding: 2px;
+}
+.md button {
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: var(--c-dim);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.md [aria-pressed="true"] {
+  background: color-mix(in srgb, var(--c-ink) 14%, var(--c-card));
+  color: var(--c-ink);
+}
+.lt .md [aria-pressed="true"] {
+  background: var(--c-card);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+.tabs button {
+  flex: 1;
+}
+.rw {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 3px 12px;
+  align-items: center;
+  padding: 6px 0;
+  border-top: 1px solid var(--c-line);
+}
+.rw:first-child {
+  border-top: 0;
+}
+.rw b {
+  display: block;
+  font-weight: 600;
+}
+.rw small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--c-dim);
+}
+.rw p {
+  grid-column: 1/-1;
+}
+.rest {
+  padding-top: 10px;
+  border-top: 1px solid var(--c-line);
+}
+.st {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.st button {
+  width: 42px;
+  height: 40px;
+  border-radius: 11px;
+  background: color-mix(in srgb, #4db6ac 22%, transparent);
+  color: var(--teal2);
+  font-size: 20px;
+  line-height: 1;
+}
+.st button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.lt .st button:disabled {
+  opacity: 0.72;
+}
+.st > span {
+  min-width: 84px;
+  text-align: center;
+  font-weight: 600;
+}
+.tm {
+  position: relative;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--c-tile);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+}
+.tm:focus-within {
+  box-shadow: inset 0 0 0 2px var(--c-link);
+}
+.tm input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: inherit;
+  background: var(--c-card);
+  color: var(--c-ink);
+  font: inherit;
+  font-size: 16px;
+  text-align: center;
+  opacity: 0;
+  cursor: pointer;
+  color-scheme: dark;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.lt .tm input {
+  color-scheme: light;
+}
+.tm input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+@media (max-width: 480px) {
+  .rw {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .rw .md {
+    grid-row: 2;
+    grid-column: 1;
+    justify-self: start;
+  }
+  .rw .st {
+    grid-row: 1/3;
+    grid-column: 2;
+  }
+  .rw.one .st {
+    grid-row: 1;
+  }
+  .st button {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-width: 350px) {
+  .rw {
+    column-gap: 6px;
+  }
+  .st {
+    gap: 2px;
+  }
+  .st button {
+    width: 38px;
+  }
+  .st > span {
+    min-width: 76px;
+  }
+  .md button {
+    padding-inline: 7px;
+  }
+}
+
+/* Urdu */
+:lang(ur) {
+  --letters: "Noto Naskh Arabic", "Geeza Pro", "SF Arabic", "Segoe UI", Roboto, system-ui, sans-serif;
+}
+ha-card:lang(ur),
+dialog:lang(ur) {
+  --numbers: Roboto, system-ui, sans-serif;
+  font-family: var(--letters);
+}
+ha-card:lang(ur) :is(.hj b, .hj small, .bx b, .bx .iq) {
+  font-family: var(--numbers);
+}
+/* the word "check" in the place of a time: simple letters, because its line is low */
+ha-card:lang(ur) .bx .iq.no {
+  font-family: var(--letters);
+}
+ha-card:lang(ur) .nm {
+  letter-spacing: 0;
+}
+/* room for the marks over and under the letters, which would be cut */
+ha-card:lang(ur) .ln .t {
+  padding-block: 8px;
+  margin-block: -8px;
+}
+
+/* Nastaliq: its words fall from the upper right to the lower left, so every line needs more height */
+ha-card.nastaliq {
+  --nastaliq: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", var(--letters);
+  font-family: var(--nastaliq);
+}
+ha-card.nastaliq .z {
+  gap: calc(9px * var(--z));
+}
+ha-card.nastaliq .top {
+  height: calc(84px * var(--z));
+}
+ha-card.nastaliq .ln {
+  height: calc(30px * var(--z));
+  line-height: calc(30px * var(--z));
+}
+ha-card.nastaliq .ln .t {
+  padding-block: 12px;
+  margin-block: -12px;
+}
+ha-card.nastaliq .nm {
+  height: calc(52px * var(--z));
+  line-height: calc(46px * var(--z));
+  font-size: calc(24px * var(--z));
+}
+ha-card.nastaliq .nm small {
+  font-size: calc(14.5px * var(--z));
+}
+ha-card.nastaliq .nm.s1 {
+  font-size: calc(21px * var(--z));
+}
+ha-card.nastaliq .nm:is(.s2, .s3, .s4) {
+  font-size: calc(18px * var(--z));
+}
+ha-card.nastaliq .nm:is(.s2, .s3, .s4) small {
+  font-size: calc(12.5px * var(--z));
+}
+ha-card.nastaliq .tag {
+  line-height: 26px;
+}
+ha-card.nastaliq .bl {
+  gap: 4px;
+}
+ha-card.nastaliq .un {
+  height: calc(31px * var(--z));
+  line-height: calc(31px * var(--z));
+  font-size: max(11.5px, calc(12.5px * var(--z)));
+}
+ha-card.nastaliq .hj span {
+  position: relative; /* fit.js puts it in the middle */
+}
+ha-card.nastaliq .hj {
+  line-height: calc(24px * var(--z));
+  padding-block: calc(5px * var(--z));
+}
+ha-card.nastaliq .hj :is(b, small) {
+  line-height: 1.05;
+}
+ha-card.nastaliq .bx {
+  padding-block: calc(3px * var(--z)) calc(7px * var(--z));
+}
+ha-card.nastaliq .bx > span:first-of-type {
+  line-height: calc(29px * var(--z));
+}
+ha-card.nastaliq .bx :is(b, .iq) {
+  line-height: 1.35;
+}
+/* "No prayer" begins with a high letter */
+ha-card.nastaliq.stop .nm {
+  font-size: calc(20.5px * var(--z));
+}
+ha-card.nastaliq.stop .ln {
+  position: relative;
+  top: calc(-4px * var(--z));
+}
+dialog.nastaliq :is(.dh span, .st > span, .tm > span, .dn, .md button, .rw b, .rw small, p) {
+  font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", var(--letters);
+  line-height: 2;
+}
+dialog.nastaliq :is(.dn, .md button) {
+  padding-block: 3px;
+}

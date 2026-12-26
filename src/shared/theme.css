@@ -1,0 +1,59 @@
+:host {
+  display: block;
+  height: 100%;
+  --c-card: var(--ha-card-background, var(--card-background-color, #1c1c1e));
+  --c-ink: var(--primary-text-color, #e8e8e8);
+  --c-dim: var(--secondary-text-color, #a8a8a8);
+  --c-line: var(--divider-color, rgba(127, 127, 127, 0.22));
+  --c-tile: color-mix(in srgb, var(--c-ink) 6%, transparent);
+  --c-link: var(--primary-color, #03a9f4);
+  --teal: #80cbc4;
+  --teal2: #a7e3dc;
+  --green: #a5d6a7;
+  --amber: #ffd991;
+  --amberb: #4a3817;
+  --fast: #cdbcf5;
+  --eid: #f3d897;
+  --eidb: color-mix(in srgb, #e0a030 22%, transparent);
+  --sky: #e0a030;
+}
+:host([hidden]) {
+  display: none;
+}
+* {
+  box-sizing: border-box;
+}
+.lt {
+  --c-dim: color-mix(in srgb, var(--secondary-text-color, #727272) 62%, var(--c-ink));
+  --teal: color-mix(in srgb, #00796b 80%, var(--c-ink));
+  --teal2: color-mix(in srgb, #00796b 72%, var(--c-ink));
+  --green: color-mix(in srgb, #2e7d32 78%, var(--c-ink));
+  --amber: #7a4b00;
+  --amberb: #fdeac8;
+  --fast: color-mix(in srgb, #5e35b1 88%, var(--c-ink));
+  --eid: color-mix(in srgb, #7a4d00 90%, var(--c-ink));
+  --eidb: color-mix(in srgb, #f0b429 28%, transparent);
+  --sky: #d9a441;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--c-link);
+  outline-offset: 2px;
+}
+
+.icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
