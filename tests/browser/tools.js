@@ -46,6 +46,13 @@ const textOf = (card, selector) => {
   return element ? withoutDateComma(element.innerText.replace(/\s+/g, " ").trim()) : null;
 };
 
+// How fast an element moves. A new rate counts only once its animation is ready, which takes a moment.
+const rateOf = async (element) => {
+  const [animation] = element.getAnimations();
+  await animation.ready;
+  return animation.playbackRate;
+};
+
 installClock();
 installForm();
 Object.assign(window, {
@@ -63,6 +70,7 @@ Object.assign(window, {
   graph: (config, options) => addCard("dayhouse-graph-card", config, options),
   q: find,
   txt: textOf,
+  rateOf,
   wait: (milliseconds = 30) => new Promise((resolve) => setTimeout(resolve, milliseconds)),
 });
 setTheme(false);

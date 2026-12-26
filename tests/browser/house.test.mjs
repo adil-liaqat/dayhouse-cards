@@ -237,18 +237,18 @@ run("the moving light goes on when numbers change, and is faster with more power
     const card = house(config);
     await wait();
     const line = () => q(card, '.flow[data-flow="home"]');
-    const rate = () => line().getAnimations()[0].playbackRate;
+    const rate = () => rateOf(line());
     const before = line();
-    const slow = rate();
+    const slow = await rate();
     const values = { solar_1: 2500, solar_2: 1500, home: 3800, battery: -100, grid: -100, level: 77 };
     card.hass = makeHass({ moment: { ...values, pump: 0 } });
     await wait(250);
     const isSameLine = line().getAttribute("d") === before.getAttribute("d");
-    const fast = rate();
+    const fast = await rate();
     card.setConfig({ ...config, flow_speed: false });
     await wait();
-    const steady = ["home", "grid"].map(
-      (id) => q(card, `.flow[data-flow="${id}"]`).getAnimations()[0].playbackRate,
+    const steady = await Promise.all(
+      ["home", "grid"].map((id) => rateOf(q(card, `.flow[data-flow="${id}"]`))),
     );
     // a change of the level alone redraws the battery, one of the numbers alone nothing of the flow
     card.setConfig(config);
@@ -268,10 +268,9 @@ run("without the power, all lines move at the chosen speed", async (page) => {
       const card = house({ ...config, flow_speed: false, ...options });
       await wait();
       const lines = [...card.shadowRoot.querySelectorAll(".flow, .breath")];
-      const animations = lines.map((line) => line.getAnimations()[0]);
-      await Promise.all(animations.map(({ ready }) => ready));
+      const found = await Promise.all(lines.map(rateOf));
       card.parentElement.remove();
-      return [...new Set(animations.map(({ playbackRate }) => playbackRate.toFixed(2)))];
+      return [...new Set(found.map((rate) => rate.toFixed(2)))];
     };
     const out = {};
     for (const line_speed of ["very_slow", "slow", "normal", "fast", "very_fast", "wrong"]) {
@@ -312,11 +311,10 @@ run("the lit lines with dots move with the power too, and pulse at peak hours", 
     const card = house({ ...config, line_style: "dots" }, { hass: { moment: "evening" } });
     await wait(250);
     const lines = [...card.shadowRoot.querySelectorAll(".flow.dots")];
-    await Promise.all(lines.map((line) => line.getAnimations()[0].ready)); // a new rate counts from then on
-    const rate = (id) => q(card, `[data-flow="${id}"]`).getAnimations()[0].playbackRate;
+    const rate = (id) => rateOf(q(card, `[data-flow="${id}"]`));
     return {
       moving: lines.map((line) => line.dataset.flow),
-      isHomeFaster: rate("home") > rate("grid"),
+      isHomeFaster: (await rate("home")) > (await rate("grid")),
       pulsing: card.shadowRoot.querySelectorAll(".pulse").length,
     };
   }, HOUSE);
@@ -332,15 +330,13 @@ run("every kind of moving line shows where power goes", async (page) => {
       const lines = [...card.shadowRoot.querySelectorAll(".flow")];
       const animations = lines.map((line) => line.getAnimations()[0]);
       await Promise.all(animations.map((item) => item?.ready));
-      const rate = (id) => animations[lines.findIndex((line) => line.dataset.flow === id)].playbackRate;
+      const home = () => q(card, '.flow[data-flow="home"]');
       const ids = [...new Set(lines.map((line) => line.dataset.flow))].sort();
-      const before = rate("home");
+      const before = await rateOf(home());
       const isRunning = animations.every((item) => item?.playState === "running");
       card.hass = makeHass({ moment: { solar_1: 2500, solar_2: 1500, home: 5800, battery: 900, grid: 900 } });
       await wait(250);
-      const home = q(card, '.flow[data-flow="home"]').getAnimations()[0];
-      await home.ready; // a new rate counts from then on
-      out[style] = [ids.join(), isRunning, home.playbackRate > before];
+      out[style] = [ids.join(), isRunning, (await rateOf(home())) > before];
       card.remove();
     }
     return out;

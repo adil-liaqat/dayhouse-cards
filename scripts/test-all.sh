@@ -1,9 +1,37 @@
 #!/bin/bash
-# Every test, side by side: the logic, and the card in Chromium and in Safari's engine.
-cd "$(dirname "$0")/.." || exit 1; T=$(mktemp -d); S=$(date +%s)
-node --test tests/*.test.mjs > "$T/logic" 2>&1 &
+# Every test, side by side: the logic, and the cards in Chromium and in Safari's engine.
+# BROWSERS: which of them. JOBS: how many programs may run at once, for a small computer.
+cd "$(dirname "$0")/.." || exit 1
+results=$(mktemp -d)
+started=$(date +%s)
 [ -n "$PLAYWRIGHT" ] || unset PLAYWRIGHT
-for b in ${BROWSERS:-chromium webkit}; do for f in box demo urdu use calendar period graph; do BROWSER=$b node --test tests/browser/$f.test.mjs > "$T/$b-$f" 2>&1 & done; for p in 0 1; do BROWSER=$b PART=$p node --test tests/browser/house.test.mjs > "$T/$b-house-$p" 2>&1 & done; for p in 0 1 2; do BROWSER=$b PART=$p node --test tests/browser/size.test.mjs > "$T/$b-size-$p" 2>&1 & done; done; wait
+
+# start NAME FILE...: runs the tests of some files; what they print goes to a file with that name
+start() {
+  while [ "$(jobs -rp | wc -l)" -ge "${JOBS:-99}" ]; do sleep 0.2; done
+  node --test "${@:2}" > "$results/$1" 2>&1 &
+}
+
+start logic tests/*.test.mjs
+for browser in ${BROWSERS:-chromium webkit}; do
+  export BROWSER=$browser
+  # the longest ones first, in parts
+  for part in 0 1; do PART=$part start "$browser-house-$part" tests/browser/house.test.mjs; done
+  for part in 0 1 2; do PART=$part start "$browser-size-$part" tests/browser/size.test.mjs; done
+  for name in use calendar period graph urdu box demo; do start "$browser-$name" "tests/browser/$name.test.mjs"; done
+done
+wait
+
 bad=0
-for f in "$T"/*; do p=$(sed -nE 's/^ℹ pass ([0-9]+)/\1/p' "$f"); n=$(sed -nE 's/^ℹ fail ([0-9]+)/\1/p' "$f"); echo "$(basename "$f"): ${p:-0} passed, ${n:-all} failed"; [ "$n" = 0 ] || { bad=1; sed -n '/failing tests/,$p' "$f" | grep -vE '^\s+at |^\s*$|generatedMessage|operator:|code: ' | cut -c1-240 | head -"${LINES_MAX:-40}"; }; done
-echo "$(( $(date +%s) - S )) seconds"; rm -r "$T"; exit $bad
+for file in "$results"/*; do
+  passed=$(sed -nE 's/^ℹ pass ([0-9]+)/\1/p' "$file")
+  failed=$(sed -nE 's/^ℹ fail ([0-9]+)/\1/p' "$file")
+  echo "$(basename "$file"): ${passed:-0} passed, ${failed:-all} failed"
+  if [ "$failed" != 0 ]; then
+    bad=1
+    sed -n '/failing tests/,$p' "$file" | grep -vE '^\s+at |^\s*$|generatedMessage|operator:|code: ' | cut -c1-240 | head -"${LINES_MAX:-40}"
+  fi
+done
+echo "$(($(date +%s) - started)) seconds"
+rm -r "$results"
+exit $bad
