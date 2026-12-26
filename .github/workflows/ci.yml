@@ -3,18 +3,36 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  verify:
+  code:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm run verify
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run check
       - run: git diff --exit-code dist
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # has the browsers; the version is the one of playwright in package-lock.json
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+        env: { BROWSERS: "${{ matrix.browser }}" }
   hacs:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: hacs/action@main
         with: { category: plugin }
