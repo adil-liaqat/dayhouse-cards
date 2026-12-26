@@ -39,9 +39,11 @@ const addCard = (tag, config, { width = 380, height, hass = {} } = {}) => {
 };
 
 const find = (card, selector) => card.shadowRoot.querySelector(selector);
+// Browsers differ in writing "Sun 8 Nov" or "Sun, 8 Nov"; the tests read both as the first
+const withoutDateComma = (text) => text.replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (?=\d)/g, "$1 ");
 const textOf = (card, selector) => {
   const element = find(card, selector);
-  return element ? element.innerText.replace(/\s+/g, " ").trim() : null;
+  return element ? withoutDateComma(element.innerText.replace(/\s+/g, " ").trim()) : null;
 };
 
 installClock();
