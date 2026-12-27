@@ -175,14 +175,14 @@ for (const [name, config] of Object.entries(VARIANTS)) {
           if (texts.some((text) => text.getBoundingClientRect().bottom > scene.bottom + 1)) {
             found.push(`${place}: a text under the picture`);
           }
-          const boxes = texts.map((text) => ({ text: text.textContent, box: text.getBoundingClientRect() }));
+          const boxes = texts.map((text) => ({ text: text.textContent, box: inkOf(text) }));
           boxes.forEach(({ text, box: a }, index) => {
             if (a.right > box.right + 1 || a.left < box.left) {
               found.push(`${place}: "${text}" outside`);
             }
             for (const { text: other, box: b } of boxes.slice(index + 1)) {
               const isBeside = Math.min(a.right, b.right) - Math.max(a.left, b.left) <= 1.5;
-              const isAbove = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) <= 4;
+              const isAbove = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) <= 0;
               if (!isBeside && !isAbove) {
                 found.push(`${place}: "${text}" lies on "${other}"`);
               }

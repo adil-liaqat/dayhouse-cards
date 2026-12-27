@@ -53,6 +53,17 @@ const rateOf = async (element) => {
   return animation.playbackRate;
 };
 
+// Where the letters of an SVG text really are. The box of the browser has the height of the font, which differs.
+const pen = document.createElement("canvas").getContext("2d");
+const inkOf = (text) => {
+  const { left, right } = text.getBoundingClientRect();
+  const { fontWeight, fontSize, fontFamily } = getComputedStyle(text);
+  pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+  const { actualBoundingBoxAscent, actualBoundingBoxDescent } = pen.measureText(text.textContent);
+  const line = text.ownerSVGElement.getBoundingClientRect().top + Number(text.getAttribute("y"));
+  return { left, right, top: line - actualBoundingBoxAscent, bottom: line + actualBoundingBoxDescent };
+};
+
 installClock();
 installForm();
 Object.assign(window, {
@@ -71,6 +82,7 @@ Object.assign(window, {
   q: find,
   txt: textOf,
   rateOf,
+  inkOf,
   wait: (milliseconds = 30) => new Promise((resolve) => setTimeout(resolve, milliseconds)),
 });
 setTheme(false);
