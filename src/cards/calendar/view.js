@@ -56,12 +56,10 @@ const dayView = (day, { day_details: canOpen, event_style: style }) => {
     : `<div class="${dayClasses(day)}" role="img" ${label}>${content}</div>`;
 };
 
-const weekdayView = ({ letter, short }, isWeekend, { weekday_names: style }) => {
-  const className = isWeekend ? "dw is-weekend" : "dw";
-  return style === "short"
-    ? `<span class="${className}" data-s="${esc(letter)}">${esc(short)}</span>`
-    : `<span class="${className}">${esc(letter)}</span>`;
-};
+const weekdayView = ({ letter, short }, { weekday_names: style }) =>
+  style === "short"
+    ? `<span class="dw" data-s="${esc(letter)}">${esc(short)}</span>`
+    : `<span class="dw">${esc(letter)}</span>`;
 
 // Weekend days beside each other share one band. The columns of the grid count from 1.
 const bandView = ({ from, length }) =>
@@ -88,7 +86,7 @@ const monthView = ({ days, weeks, weekend, fastBands }, { config, weekdays }) =>
   class="${monthClasses(config)}" style="grid-template-rows:18px repeat(${weeks},minmax(0,1fr))">
   ${bandsOf(weekend).map(bandView).join("")}
   ${fastBands.map(fastBandView).join("")}
-  ${weekdays.map((name, column) => weekdayView(name, weekend.includes(column), config)).join("")}
+  ${weekdays.map((name) => weekdayView(name, config)).join("")}
   ${days.map((day) => dayView(day, config)).join("")}
 </div>`;
 

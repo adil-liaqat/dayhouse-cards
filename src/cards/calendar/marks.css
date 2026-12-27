@@ -1,4 +1,4 @@
-/* The weekend: a soft band behind its days */
+/* The weekend: a soft band behind its days, under their names */
 .mg {
   position: relative;
   isolation: isolate;
@@ -7,15 +7,13 @@
   position: absolute;
   z-index: -1;
   inset: 0;
+  grid-row: 2 / -1;
   border-radius: 10px;
 }
 .weekend-band,
 .column.is-weekend:not(.hol, .fast, .eid),
 .plan-row.is-weekend:not(.hol, .fast, .eid) {
   background-color: color-mix(in srgb, #7986cb 17%, transparent);
-}
-.dw.is-weekend {
-  color: color-mix(in srgb, #7986cb 55%, var(--c-ink));
 }
 
 /* The mouse over a day: a tint over its own colour, and a ring. Not on touch screens, where it would stay after a tap. */

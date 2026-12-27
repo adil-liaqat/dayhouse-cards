@@ -20,13 +20,14 @@ const weekendOf = (page, config, width = 380) =>
       const card = cal(config, { width });
       await wait(20);
       const edges = (element) => {
-        const { left, right, bottom } = element.getBoundingClientRect();
-        return [left, right, bottom].map(Math.round);
+        const { left, right, top, bottom } = element.getBoundingClientRect();
+        return [left, right, top, bottom].map(Math.round);
       };
       const all = (selector) => [...card.shadowRoot.querySelectorAll(selector)];
       return {
         bands: all(".weekend-band").map(edges),
         letters: all(".dw").map(edges),
+        firstDay: edges(all(".dc")[0]),
         lastDay: edges(all(".dc").at(-1)),
         soft: all(".dc.we").length,
       };
@@ -34,11 +35,15 @@ const weekendOf = (page, config, width = 380) =>
     { config, width },
   );
 
-run("the band lies behind the weekend, in cards of any width", async (page) => {
+run("the band lies behind the weekend but not its names, in cards of any width", async (page) => {
   for (const width of [183, 300, 600]) {
-    const { bands, letters, lastDay, soft } = await weekendOf(page, { ...C, week_start: "monday" }, width);
+    const { bands, letters, firstDay, lastDay, soft } = await weekendOf(
+      page,
+      { ...C, week_start: "monday" },
+      width,
+    );
     assert.equal(bands.length, 1, `${width}px`);
-    assert.deepEqual(bands[0], [letters[5][0], letters[6][1], lastDay[2]], `${width}px`);
+    assert.deepEqual(bands[0], [letters[5][0], letters[6][1], firstDay[2], lastDay[3]], `${width}px`);
     assert.equal(soft, 0);
   }
 });
