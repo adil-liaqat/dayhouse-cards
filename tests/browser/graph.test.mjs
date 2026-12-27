@@ -176,16 +176,16 @@ run(
     const result = await page.evaluate(async (config) => {
       const card = graph(config, { width: 560 });
       await wait();
-      const chart = q(card, ".chart");
-      const { left, top } = chart.getBoundingClientRect();
+      const chart = () => q(card, ".chart"); // drawn anew when the history arrives
+      const { left, top } = chart().getBoundingClientRect();
       const touch = (type, ...places) => {
         const event = new Event(type, { bubbles: true, cancelable: true, composed: true });
         event.touches = places.map((x) => ({ clientX: left + x, clientY: top + 50 }));
-        chart.dispatchEvent(event);
+        chart().dispatchEvent(event);
         return event.defaultPrevented;
       };
       const pointer = (type, x, y) =>
-        chart.dispatchEvent(
+        chart().dispatchEvent(
           new PointerEvent(type, {
             pointerId: 7,
             pointerType: "touch",
@@ -200,11 +200,11 @@ run(
       pointer("pointerdown", 200, 20);
       pointer("pointermove", 202, 60);
       await wait(200);
-      const whileScrolling = chart.matches(".reading");
+      const whileScrolling = chart().matches(".reading");
       pointer("pointerup", 202, 90);
       pointer("pointerdown", 200, 20);
       pointer("pointermove", 230, 22);
-      const reading = chart.matches(".reading");
+      const reading = chart().matches(".reading");
       pointer("pointerup", 230, 22);
       card.setConfig({ ...config, pinch: false });
       await wait();

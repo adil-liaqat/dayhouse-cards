@@ -10385,6 +10385,8 @@ dialog h3 {
   var SIDE = 6;
   var UNDER_DAY_BAR = 38;
   var UNDER_NUMBERS = { usual: 88, narrow: 101 };
+  var TILES = 20;
+  var UNDER_HOUSE = 10;
   var MAIN_NUMBERS = ["battery", "level", "solar", "home", "grid"];
   var TEXT = { units: 10.5, wanted: 10, most: 14, grow: 1.25, readable: 8.6 };
   var FINGER = 26;
@@ -10407,9 +10409,10 @@ dialog h3 {
   };
   var placeHouse = (view, hasColumns) => {
     const { size, scale, spaceBelow, isNarrow, flatHouse } = view;
+    const hasTilesOnPicture = spaceBelow > TILES;
     const under = hasColumns ? UNDER_NUMBERS[isNarrow ? "narrow" : "usual"] : UNDER_DAY_BAR;
     const top = under * scale;
-    const bottom = size.height - (spaceBelow - 10) * scale;
+    const bottom = size.height - (spaceBelow - (hasTilesOnPicture ? 0 : UNDER_HOUSE)) * scale;
     const height = flatHouse.height(view);
     const unit = Math.max(0.05, Math.min((size.width - 2 * SIDE) / WIDTH2, (bottom - top) / height));
     return {

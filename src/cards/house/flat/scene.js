@@ -35,6 +35,8 @@ const WIDTH = 400;
 const SIDE = 6; // pixels beside the house
 const UNDER_DAY_BAR = 38;
 const UNDER_NUMBERS = { usual: 88, narrow: 101 }; // narrow cards have one line more
+const TILES = 20; // with more space below than this, tiles lie on the picture
+const UNDER_HOUSE = 10; // the house may go this far into the free space below
 const MAIN_NUMBERS = ["battery", "level", "solar", "home", "grid"];
 // The texts grow and shrink with the house, but not as much. In pixels, for a text of 10.5 units
 const TEXT = { units: 10.5, wanted: 10, most: 14, grow: 1.25, readable: 8.6 };
@@ -62,9 +64,10 @@ const textUnitFor = (unit, scale) => {
 // Where the house stands, below the numbers or below the day
 const placeHouse = (view, hasColumns) => {
   const { size, scale, spaceBelow, isNarrow, flatHouse } = view;
+  const hasTilesOnPicture = spaceBelow > TILES;
   const under = hasColumns ? UNDER_NUMBERS[isNarrow ? "narrow" : "usual"] : UNDER_DAY_BAR;
   const top = under * scale;
-  const bottom = size.height - (spaceBelow - 10) * scale;
+  const bottom = size.height - (spaceBelow - (hasTilesOnPicture ? 0 : UNDER_HOUSE)) * scale;
   const height = flatHouse.height(view);
   const unit = Math.max(0.05, Math.min((size.width - 2 * SIDE) / WIDTH, (bottom - top) / height));
   return {

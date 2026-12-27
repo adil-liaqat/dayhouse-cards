@@ -1069,6 +1069,38 @@ run("the numbers are easy to read on the colours of a flat house", async (page) 
   assert.deepEqual(problems, []);
 });
 
+run("the texts of a flat house keep clear of the tiles on the picture", async (page) => {
+  const problems = await page.evaluate(
+    async ([config, views]) => {
+      const found = [];
+      for (const view of views) {
+        for (const [width, height] of [
+          [300, 360],
+          [380, 300],
+          [380, 400],
+          [500, 360],
+        ]) {
+          const card = house({ ...config, view }, { width, height, hass: { moment: "cut" } });
+          await wait();
+          const texts = [...card.shadowRoot.querySelectorAll('[data-layer="labels"] text')].map(inkOf);
+          for (const tile of card.shadowRoot.querySelectorAll(".notice .tile, .compact .tile")) {
+            const { left, right, top, width: shown } = tile.getBoundingClientRect();
+            const above = texts.filter((text) => text.right > left && text.left < right);
+            const gap = Math.min(...above.map((text) => top - text.bottom));
+            if (shown && gap < 4) {
+              found.push(`${view} ${width}x${height}: ${gap.toFixed(1)}`);
+            }
+          }
+          card.parentElement.remove();
+        }
+      }
+      return found;
+    },
+    [{ ...HOUSE, ...CAR, ...MOTORBIKE }, FLAT_VIEWS],
+  );
+  assert.deepEqual(problems, []);
+});
+
 run("the flat houses: sun and moon, light in the house, and the ring", async (page) => {
   const result = await page.evaluate(async (config) => {
     const look = async (view, energy, minute, read) => {
