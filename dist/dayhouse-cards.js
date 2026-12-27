@@ -1,6 +1,6 @@
 (() => {
   // package.json
-  var version = "1.0.0";
+  var version = "1.1.0";
 
   // src/shared/ask.css
   var ask_default = '.ask {\n  position: absolute !important;\n  inset: auto 8px 8px;\n  z-index: 1;\n  min-height: calc(84px * var(--z, 1));\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 12px;\n  border-radius: 12px;\n  background: color-mix(in srgb, #9575cd 34%, var(--c-card));\n  font-size: 14px;\n  line-height: 1.3;\n  cursor: default;\n}\n.ask b {\n  flex: 1;\n  font-weight: 600;\n}\n.ask button {\n  flex: none;\n  min-width: 56px;\n  height: 44px;\n  border-radius: 10px;\n  background: var(--c-card);\n  font-weight: 600;\n}\n.told {\n  color: var(--fast);\n  font-weight: 600;\n}\n.told button {\n  position: relative;\n  color: var(--c-link);\n  text-decoration: underline;\n  font-weight: 500;\n  margin-inline-start: 6px;\n}\n.lt .told button {\n  color: color-mix(in srgb, var(--c-link) 60%, var(--c-ink));\n}\n.told button::after {\n  content: "";\n  position: absolute;\n  inset: -12px -8px;\n}\n.lo .ask {\n  min-height: 72px;\n}\n@container card (max-width:285px) {\n  .ask {\n    flex-wrap: wrap;\n    gap: 6px;\n    padding: 8px 9px;\n    font-size: 12.5px;\n    line-height: 1.25;\n  }\n  .ask b {\n    flex: 1 1 100%;\n  }\n  .ask button {\n    flex: 1;\n    min-width: 0;\n    height: 38px;\n  }\n}\n';
@@ -668,8 +668,8 @@
   };
   var agree = (saved2, months2, today) => {
     const agreed = {};
-    for (const { y, m, d } of months2) {
-      const key = `${y}-${m}`;
+    for (const { y: y2, m, d } of months2) {
+      const key = `${y2}-${m}`;
       const votes = {};
       for (const { id } of SOURCES) {
         const date = saved2?.[id]?.[key];
@@ -739,7 +739,7 @@
   var readAll = async (months2, now) => {
     const today = midnight(now);
     const recent = months2.filter(({ d }) => d <= addDays(today, 3) && d >= addDays(today, -400));
-    const years = [...new Set(recent.map(({ y }) => y))];
+    const years = [...new Set(recent.map(({ y: y2 }) => y2))];
     const results = await Promise.all(SOURCES.map((source) => readSource(source, years)));
     const dates = { at: Number(now), failed: results.every((result) => !result) };
     SOURCES.forEach(({ id }, index) => {
@@ -777,14 +777,14 @@
     const months2 = [];
     const firstYear = Math.floor((from.getFullYear() - 622) * 33 / 32) - 1;
     for (let index = 0; ; index++) {
-      const y = firstYear + Math.floor(index / 12);
+      const y2 = firstYear + Math.floor(index / 12);
       const m = index % 12 + 1;
-      const d = civilStart(y, m);
+      const d = civilStart(y2, m);
       if (d > to) {
         return months2;
       }
       if (d >= from) {
-        months2.push({ y, m, d });
+        months2.push({ y: y2, m, d });
       }
     }
   };
@@ -895,8 +895,8 @@
   };
   var nearExpected = (list, expected, dates) => {
     const known = {};
-    list.forEach(({ y, m }, index) => {
-      const day = keyDay((dates || {})[`${y}-${m}`]);
+    list.forEach(({ y: y2, m }, index) => {
+      const day = keyDay((dates || {})[`${y2}-${m}`]);
       if (day && Math.abs(dayDiff(day, expected[index])) <= MAX_CORRECTION) {
         known[index] = day;
       }
@@ -916,11 +916,11 @@
       }
       return published[index] ? "announced" : "";
     };
-    return list.map(({ y, m }, index) => ({
-      y,
+    return list.map(({ y: y2, m }, index) => ({
+      y: y2,
       m,
       d: days[index],
-      key: `${y}-${m}`,
+      key: `${y2}-${m}`,
       moved: dayDiff(days[index], expected[index]),
       known: sourceOf(index)
     }));
@@ -1342,7 +1342,7 @@
       end: start.isAllDay || !hasLength ? null : end.date
     };
   };
-  var byTime = (x, y) => x.a - y.a || (x.start || 0) - (y.start || 0);
+  var byTime = (x, y2) => x.a - y2.a || (x.start || 0) - (y2.start || 0);
   var holidayKey = (name) => name.toLowerCase().replace(/\(.*?\)|holidays?|\bday\s*\d\b|\d+(st|nd|rd|th)?/g, "").replace(/[^\p{L}]+/gu, " ").trim();
   var mergeDays = (events) => {
     const merged = [];
@@ -1360,7 +1360,7 @@
   };
   var readEvents = (raw, cal, areHolidays) => {
     const list = Array.isArray(raw) ? raw : [];
-    const events = list.map((event) => readEvent(event, cal)).filter(Boolean).sort((x, y) => byTime(x, y) || x.name.localeCompare(y.name));
+    const events = list.map((event) => readEvent(event, cal)).filter(Boolean).sort((x, y2) => byTime(x, y2) || x.name.localeCompare(y2.name));
     return areHolidays ? mergeDays(events) : events;
   };
   var EventStore = class {
@@ -2345,7 +2345,7 @@
       if (!hijri || !(config.hijri || fast)) {
         return "";
       }
-      const index = calendar.months.findIndex(({ y, m }) => y === hijri.year && m === hijri.month);
+      const index = calendar.months.findIndex(({ y: y2, m }) => y2 === hijri.year && m === hijri.month);
       const month = calendar.months[index];
       const date = `<div class="big ${fast ? "f" : ""}">${hijri.day} ${esc(monthName(hijri.month, config.spelling))} ${hijri.year}</div>`;
       const canMove = context.admin && config.ask_moon;
@@ -3460,8 +3460,8 @@
     const lowest = values.reduce((min2, value) => Math.min(min2, value), 0);
     const max = Math.max(1, Math.ceil(highest * headroom));
     const min = lowest < 0 ? Math.min(-1, Math.floor(lowest)) : 0;
-    const y = (value) => frame.top + (max - value) / (max - min) * (frame.bottom - frame.top);
-    return { max, min, y };
+    const y2 = (value) => frame.top + (max - value) / (max - min) * (frame.bottom - frame.top);
+    return { max, min, y: y2 };
   };
   var levelRange = ({ kind, step, minRange }, values) => {
     if (kind === "percent") {
@@ -3477,8 +3477,8 @@
   };
   var levelScale = (frame, line2, values) => {
     const { min, max } = levelRange(line2, values);
-    const y = (value) => frame.top + (max - value) / (max - min) * (frame.bottom - frame.top);
-    return { min, max, y };
+    const y2 = (value) => frame.top + (max - value) / (max - min) * (frame.bottom - frame.top);
+    return { min, max, y: y2 };
   };
   var labelledMinutes = (frame, { from, to }) => {
     const count = Math.max(2, Math.floor((frame.right - frame.left) / LABEL_WIDTH));
@@ -3655,10 +3655,10 @@
   var px = (value) => value.toFixed(1);
   var tint = (color, percent3) => `color-mix(in srgb, ${color} ${percent3}%, transparent)`;
   var attributes = (values) => Object.entries(values).filter(([, value]) => value !== void 0 && value !== "").map(([name, value]) => ` ${name}="${typeof value === "number" ? px(value) : value}"`).join("");
-  var rect = ({ x, y, width, height, ...rest }) => `<rect${attributes({ x, y, width, height, ...rest })}/>`;
+  var rect = ({ x, y: y2, width, height, ...rest }) => `<rect${attributes({ x, y: y2, width, height, ...rest })}/>`;
   var line = (x1, y1, x2, y2, className) => `<line${attributes({ x1, y1, x2, y2, class: className })}/>`;
   var path = (d, rest) => d ? `<path d="${d}"${attributes(rest)}/>` : "";
-  var text = (content, { x, y, ...rest }) => `<text${attributes({ x, y, ...rest })}>${esc(content)}</text>`;
+  var text = (content, { x, y: y2, ...rest }) => `<text${attributes({ x, y: y2, ...rest })}>${esc(content)}</text>`;
   var runsOf = (points, toXY) => {
     const runs = [];
     let run = null;
@@ -3675,7 +3675,7 @@
     }
     return runs;
   };
-  var runPath = (run) => `M${run.map(([x, y]) => `${px(x)},${px(y)}`).join("L")}`;
+  var runPath = (run) => `M${run.map(([x, y2]) => `${px(x)},${px(y2)}`).join("L")}`;
   var linePath = (runs) => runs.map(runPath).join("");
   var areaPath = (runs, base) => runs.map((run) => `${runPath(run)}L${px(run.at(-1)[0])},${px(base)}L${px(run[0][0])},${px(base)}Z`).join("");
 
@@ -3697,15 +3697,15 @@
     return [1, 1.5, 2, 3, 4, 5, 6, 8, 10].find((step) => step * size >= value) * size;
   };
   var highestOf = (bars, series) => roundUp(Math.max(1, ...bars.flatMap((bar) => series.map(({ id }) => bar[id] || 0))));
-  var axis = (frame, y, name, { className = "tick", unit = "" } = {}) => {
+  var axis = (frame, y2, name, { className = "tick", unit = "" } = {}) => {
     const place = { x: frame.left - 6, "text-anchor": "end" };
     return [
-      line(frame.left, y, frame.right, y, className),
-      text(name, { ...place, y: y + 3.5 }),
-      unit ? text(unit, { ...place, y: y + 14.5 }) : ""
+      line(frame.left, y2, frame.right, y2, className),
+      text(name, { ...place, y: y2 + 3.5 }),
+      unit ? text(unit, { ...place, y: y2 + 14.5 }) : ""
     ].join("");
   };
-  var column = ({ x, width, y, height, color, id }) => rect({ x, y, width, height: Math.max(0, height), rx: Math.min(2, width / 3), fill: color, "data-bar": id });
+  var column = ({ x, width, y: y2, height, color, id }) => rect({ x, y: y2, width, height: Math.max(0, height), rx: Math.min(2, width / 3), fill: color, "data-bar": id });
   var ZERO = { className: "zero" };
   var powerPart = ({ bars, series, frame, slot, top, bottom }) => {
     const max = highestOf(bars, series);
@@ -4067,7 +4067,7 @@
     }
   ];
   var availableLines = (config, hass) => {
-    const isThere = ({ id }) => Boolean(hass.states[id]);
+    const isThere2 = ({ id }) => Boolean(hass.states[id]);
     const power = powerLines(config).map((line2) => ({ ...line2, kind: "power" }));
     const levels = levelLines(config).map((line2) => ({ ...line2, parts: [{ id: line2.sensor, sign: 1 }] }));
     const own = [...power, ...levels].map((line2) => ({
@@ -4085,7 +4085,7 @@
       isAppliance: true
       // drawn only while it uses power
     }));
-    return [...own, ...appliances].map((line2) => ({ ...line2, parts: line2.parts.filter(isThere) })).filter((line2) => line2.parts.length);
+    return [...own, ...appliances].map((line2) => ({ ...line2, parts: line2.parts.filter(isThere2) })).filter((line2) => line2.parts.length);
   };
   var sensorsOf = (lines, config) => [
     ...new Set(
@@ -4102,22 +4102,22 @@
     return rise === null || set === null ? null : { rise: sinceMidnight(day, Math.round(rise)), set: sinceMidnight(day, Math.round(set)) };
   };
   var partOfDay = ({ rise, set }, minute) => (minute - rise) / (set - rise);
-  var sunArch = ({ sun, now }, frame, { max, y }) => {
+  var sunArch = ({ sun, now }, frame, { max, y: y2 }) => {
     const { rise, set } = sun;
-    const heightAt = (minute) => y(Math.sin(partOfDay(sun, minute) * Math.PI) * max);
+    const heightAt = (minute) => y2(Math.sin(partOfDay(sun, minute) * Math.PI) * max);
     const minutes = Array.from({ length: PARTS + 1 }, (_, index) => rise + (set - rise) * index / PARTS);
     const arch = `M${minutes.map((minute) => `${px(frame.x(minute))},${px(heightAt(minute))}`).join("L")}`;
     const isUp = now !== null && now > rise && now < set;
     const disc = isUp ? `<circle class="sun" cx="${px(frame.x(now))}" cy="${px(heightAt(now))}" r="6"/>` : "";
     return path(arch, { class: "sun-path" }) + disc;
   };
-  var sunTimes = ({ sun: { rise, set }, texts }, frame, { y }) => {
+  var sunTimes = ({ sun: { rise, set }, texts }, frame, { y: y2 }) => {
     const timeAt = (minute, side) => {
       const x = frame.x(minute) + side * 4;
       const [start, end] = side < 0 ? [x - TIME_WIDTH, x] : [x, x + TIME_WIDTH];
       const isInside = start > frame.left && end < frame.right;
       const anchor = side < 0 ? "end" : "start";
-      return isInside ? text(texts.time(minute), { x, y: y(0) - 5, "text-anchor": anchor, class: "sun-time" }) : "";
+      return isInside ? text(texts.time(minute), { x, y: y2(0) - 5, "text-anchor": anchor, class: "sun-time" }) : "";
     };
     return timeAt(rise, -1) + timeAt(set, 1);
   };
@@ -5365,10 +5365,10 @@ dialog h3 {
       ...(options.power_cuts ? model.cuts : []).map((span2) => band(frame, span2, { class: "cut" }))
     ].join("");
   };
-  var powerAxis = (frame, { min, max, y }) => {
+  var powerAxis = (frame, { min, max, y: y2 }) => {
     const ticks = [max, max / 2, 0, ...min < 0 ? [min] : []];
     return ticks.map((value) => {
-      const height = y(value);
+      const height = y2(value);
       const name = value === max ? `${value} kW` : String(value).replace("-", "−");
       return line(frame.left, height, frame.right, height, value === 0 ? "zero" : "tick") + text(name, { x: frame.left - 6, y: height + 3.5, "text-anchor": "end" });
     }).join("");
@@ -5416,9 +5416,9 @@ dialog h3 {
     const time = top.from === top.to ? texts.time(top.minute) : `${texts.time(top.from)} – ${texts.time(top.to)}`;
     const label = `${powerText(top.value)} · ${time}`;
     const width = label.length * LETTER + 14;
-    const [x, y] = [frame.x(top.minute), solar.scale.y(top.value)];
+    const [x, y2] = [frame.x(top.minute), solar.scale.y(top.value)];
     const left = Math.max(frame.left + 2, Math.min(frame.right - width - 2, x - width / 2));
-    return { x, y, left, width, top: Math.max(1, y - 29), label };
+    return { x, y: y2, left, width, top: Math.max(1, y2 - 29), label };
   };
   var drawHighest = (mark) => mark ? `<g class="highest"><circle cx="${px(mark.x)}" cy="${px(mark.y)}" r="4.5"/>
         <g class="tag">${rect({ x: mark.left, y: mark.top, width: mark.width, height: 19, rx: 9.5 })}
@@ -5518,8 +5518,8 @@ dialog h3 {
         leave();
         return;
       }
-      const { clientX: x, clientY: y, pointerId: id } = event;
-      finger = { chart, id, x, startX: x, startY: y, isReading: false, timer: setTimeout(begin, HOLD) };
+      const { clientX: x, clientY: y2, pointerId: id } = event;
+      finger = { chart, id, x, startX: x, startY: y2, isReading: false, timer: setTimeout(begin, HOLD) };
     });
     card.addEventListener("pointermove", (event) => {
       const chart = chartOf(event);
@@ -6434,7 +6434,7 @@ dialog h3 {
     // without flow_speed
   };
   var LABELS = ["top", "beside", "both"];
-  var VIEWS2 = ["side", "front"];
+  var VIEWS2 = ["side", "front", "picture", "line", "inside", "blueprint", "ring"];
   var ROOFS = ["charcoal", "terracotta", "slate"];
   var WALLS = ["blue", "white", "sand"];
   var LINE_STYLES = ["dashes", "narrow", "dots", "comets", "lightning", "shooting", "beads", "calm"];
@@ -6447,6 +6447,8 @@ dialog h3 {
   var CAR_COLORS = ["white", "red", "blue", "grey", "black"];
   var VEHICLE_PLACES = ["auto", "driveway", "front"];
   var VEHICLES = ["car", "motorbike"];
+  var FLAT_VIEWS = { picture: ["roof", "walls"], line: [], inside: ["roof"], blueprint: [], ring: [] };
+  var has3dHouse = ({ view }) => !(view in FLAT_VIEWS);
   var CHOICES2 = {
     view: VIEWS2,
     labels: LABELS,
@@ -6515,9 +6517,9 @@ dialog h3 {
   var projection = ({ eye, direction }) => {
     const length = Math.hypot(...direction);
     const [forwardX, forwardY] = direction.map((part) => part / length);
-    return ([x, y, z]) => {
+    return ([x, y2, z]) => {
       const dx = x - eye[0];
-      const dy = y - eye[1];
+      const dy = y2 - eye[1];
       const distance2 = dx * forwardX + dy * forwardY;
       return [(dx * forwardY - dy * forwardX) / distance2, -(z - eye[2]) / distance2];
     };
@@ -6540,8 +6542,8 @@ dialog h3 {
   var makeCamera = (area, house, otherPoints) => {
     const { project, scale, x0, y0 } = fit2(area, house, otherPoints);
     return (point) => {
-      const [x, y] = project(point);
-      return [x * scale + x0, y * scale + y0];
+      const [x, y2] = project(point);
+      return [x * scale + x0, y2 * scale + y0];
     };
   };
   var straightAbove = (camera, point, lineAt) => {
@@ -6714,7 +6716,7 @@ dialog h3 {
     ];
   };
   var onFront = (points, out) => points.map(([across2, up]) => [across2, -out, up]);
-  var drawDisc = (layer, [x, y, z], radius, fill, options) => layer.polygon(onFront(circle(x, z, radius), -y), fill, options);
+  var drawDisc = (layer, [x, y2, z], radius, fill, options) => layer.polygon(onFront(circle(x, z, radius), -y2), fill, options);
   var onGround = ({ from, to, near, far }) => [
     [from, near, 0],
     [to, near, 0],
@@ -6825,7 +6827,7 @@ dialog h3 {
     drawBox(layer, colors, { ...battery, depth: DEPTH2 });
     const vent = circle(-DEPTH2 / 2, heightIn(battery)(VENT.z), VENT.radius);
     layer.polygon(
-      vent.map(([y, z]) => [from - 4e-3, y, z]),
+      vent.map(([y2, z]) => [from - 4e-3, y2, z]),
       colors.vent
     );
   };
@@ -6917,12 +6919,12 @@ dialog h3 {
       this.add(`<polygon points="${this._corners(points)}" fill="${fill}" ${options}/>`);
     }
     // An upright rectangle that faces the viewer
-    front({ from, to, bottom, top, y }, fill, options) {
+    front({ from, to, bottom, top, y: y2 }, fill, options) {
       const corners = [
-        [from, y, bottom],
-        [to, y, bottom],
-        [to, y, top],
-        [from, y, top]
+        [from, y2, bottom],
+        [to, y2, bottom],
+        [to, y2, top],
+        [from, y2, top]
       ];
       this.polygon(corners, fill, options);
     }
@@ -7002,13 +7004,13 @@ dialog h3 {
     points.slice(1).forEach((end, index) => {
       const start = points[index];
       const length = distance(start, end) || 1;
-      const [x, y] = [(end[0] - start[0]) / length, (end[1] - start[1]) / length];
+      const [x, y2] = [(end[0] - start[0]) / length, (end[1] - start[1]) / length];
       const count = Math.max(1, Math.round(length / (CORNER_EVERY * scale)));
       for (let step = 1; step <= count; step++) {
         const isEnd = step === count && index === points.length - 2;
         const aside = isEnd ? 0 : CORNERS[(corners.length - 1) % CORNERS.length] * scale;
         const along = length * step / count;
-        corners.push([start[0] + x * along - y * aside, start[1] + y * along + x * aside]);
+        corners.push([start[0] + x * along - y2 * aside, start[1] + y2 * along + x * aside]);
       }
     });
     return `M${corners.map((corner) => corner.map(round).join(" ")).join("L")}`;
@@ -7175,9 +7177,9 @@ dialog h3 {
       ),
       // radius: a part of the width. flatBelow: where a flat edge cuts it off, as a part of the radius
       disc: ({ across: across2, down, radius, flatBelow = 1 }, fill, options) => shape(
-        circle(0, 0, radius).map(([x, y]) => [
+        circle(0, 0, radius).map(([x, y2]) => [
           across2 + x,
-          down + Math.min(y, radius * flatBelow) * width / height
+          down + Math.min(y2, radius * flatBelow) * width / height
         ]),
         fill,
         options
@@ -7347,9 +7349,9 @@ dialog h3 {
     [start, 0.675],
     [start + 0.14, 0.68]
   ]);
-  var nearSide = ({ x, y }) => (points, out = 0) => points.map(([along, z]) => [x + along, y - out, z]);
-  var drawSurface = (layer, eye, { x, y }, line2, inset, colorOf) => {
-    const [near, far] = [y + inset, y + CAR.width - inset];
+  var nearSide = ({ x, y: y2 }) => (points, out = 0) => points.map(([along, z]) => [x + along, y2 - out, z]);
+  var drawSurface = (layer, eye, { x, y: y2 }, line2, inset, colorOf) => {
+    const [near, far] = [y2 + inset, y2 + CAR.width - inset];
     line2.slice(1).forEach(([nextAlong, nextZ], index) => {
       const [along, z] = line2[index];
       const [run, rise] = [nextAlong - along, nextZ - z];
@@ -7367,8 +7369,8 @@ dialog h3 {
       layer.polygon(piece, color, `stroke="${color}" stroke-width=".6"`);
     });
   };
-  var drawNose = (layer, { palette }, { x, y }) => {
-    const [near, far] = [y, y + CAR.width];
+  var drawNose = (layer, { palette }, { x, y: y2 }) => {
+    const [near, far] = [y2, y2 + CAR.width];
     const lamps = [
       [0.03, 0.33],
       [CAR.width - 0.33, CAR.width - 0.03]
@@ -7424,8 +7426,8 @@ dialog h3 {
     );
     layer.polygon(points(MIRROR, 0.06), mix(side, shine, 0.3));
   };
-  var drawWheel = (layer, { palette }, x, y) => {
-    const at2 = (out) => [x, y - out, WHEEL.middle];
+  var drawWheel = (layer, { palette }, x, y2) => {
+    const at2 = (out) => [x, y2 - out, WHEEL.middle];
     drawDisc(layer, at2(8e-3), WHEEL.arch, mix(palette.carPaint.shade, BLACK, 0.75));
     drawDisc(layer, at2(0.02), WHEEL.tyre, palette.carTyre);
     drawDisc(layer, at2(0.03), WHEEL.rim, palette.carRim);
@@ -7433,7 +7435,7 @@ dialog h3 {
       const turn = spoke / SPOKES * 2 * Math.PI + 0.3;
       const point = (radius, angle) => [
         x + Math.cos(turn + angle) * radius,
-        y - 0.035,
+        y2 - 0.035,
         WHEEL.middle + Math.sin(turn + angle) * radius
       ];
       layer.polygon([point(0.06, 0.62), point(0.165, 0.34), point(0.165, 0.92)], palette.carSpokes);
@@ -7455,19 +7457,19 @@ dialog h3 {
     bar(level, palette.vehicle, 2.8);
   };
   var drawCar = (layer, view, place, level) => {
-    const { x, y } = place;
+    const { x, y: y2 } = place;
     const { shade, shine } = view.palette.carPaint;
-    const shadow = { from: x - 0.1, to: x + CAR.length + 0.1, near: y - 0.12, far: y + CAR.width + 0.05 };
+    const shadow = { from: x - 0.1, to: x + CAR.length + 0.1, near: y2 - 0.12, far: y2 + CAR.width + 0.05 };
     drawShadow(layer, view, shadow, 2.6);
-    for (const wheel of WHEELS) {
-      drawDisc(layer, [x + wheel, y + CAR.width - 0.05, WHEEL.middle], WHEEL.tyre, view.palette.carTyre);
+    for (const wheel2 of WHEELS) {
+      drawDisc(layer, [x + wheel2, y2 + CAR.width - 0.05, WHEEL.middle], WHEEL.tyre, view.palette.carTyre);
     }
     drawSurface(layer, view.house.eye, place, BODY, 0, (up) => mix(shade, shine, 0.15 + up * 0.85));
     drawNose(layer, view, place);
     drawSide(layer, view, place);
     drawCabin(layer, view, place);
     drawDoors(layer, view, place);
-    WHEELS.forEach((wheel) => drawWheel(layer, view, x + wheel, y));
+    WHEELS.forEach((wheel2) => drawWheel(layer, view, x + wheel2, y2));
     if (level !== null) {
       drawLevel(layer, view, place, level);
     }
@@ -7479,11 +7481,11 @@ dialog h3 {
   var HEIGHT2 = 18;
   var FONT = 11.5;
   var MARGIN4 = 2;
-  var chipBox = (text2, [x, y], { scale, size }) => {
+  var chipBox = (text2, [x, y2], { scale, size }) => {
     const width = (text2.length * LETTER2 + SIDES) * scale;
     const height = HEIGHT2 * scale;
     const left = Math.max(MARGIN4, Math.min(size.width - width - MARGIN4, x - width / 2));
-    return { left, top: y - height / 2, width, height };
+    return { left, top: y2 - height / 2, width, height };
   };
   var drawChip = (box, { content, color, opacity = 1 }, { card, scale }) => {
     const [left, top, width, height] = [box.left, box.top, box.width, box.height].map(round);
@@ -7530,12 +7532,12 @@ dialog h3 {
     [to, top],
     [to, bottom]
   ];
-  var drawWheel2 = (layer, { palette, scale }, [x, y, z]) => {
+  var drawWheel2 = (layer, { palette, scale }, [x, y2, z]) => {
     const edge2 = `stroke="${palette.bikeTyreEdge}" stroke-width="${0.8 * scale}"`;
-    drawDisc(layer, [x, y + 0.08, z], WHEEL_RADIUS, palette.bikeTyre);
-    drawDisc(layer, [x, y, z], WHEEL_RADIUS, palette.bikeTyre, edge2);
-    drawDisc(layer, [x, y - 0.01, z], 0.17, palette.bikeWheel);
-    drawDisc(layer, [x, y - 0.02, z], 0.06, palette.bikeMetal);
+    drawDisc(layer, [x, y2 + 0.08, z], WHEEL_RADIUS, palette.bikeTyre);
+    drawDisc(layer, [x, y2, z], WHEEL_RADIUS, palette.bikeTyre, edge2);
+    drawDisc(layer, [x, y2 - 0.01, z], 0.17, palette.bikeWheel);
+    drawDisc(layer, [x, y2 - 0.02, z], 0.06, palette.bikeMetal);
   };
   var drawBattery2 = (layer, { palette }, shape, level) => {
     shape(rectangle(BATTERY), palette.bikeBattery);
@@ -7546,9 +7548,9 @@ dialog h3 {
     const charge = { from: from + 0.02, to: to - 0.02, bottom, top: bottom + (top - bottom) * level / 100 };
     shape(rectangle(charge), palette.vehicle, { out: 0.05, edge: "none" });
   };
-  var drawMotorbike = (layer, view, { x, y }, level) => {
+  var drawMotorbike = (layer, view, { x, y: y2 }, level) => {
     const { palette, scale } = view;
-    const at2 = ([along, z], out = 0) => [x + along, y - out, z];
+    const at2 = ([along, z], out = 0) => [x + along, y2 - out, z];
     const shape = (points, fill, { out = 0.04, edge: edge2 = fill } = {}) => {
       const options = `stroke="${edge2}" stroke-width="${1.2 * scale}" stroke-linejoin="round"`;
       layer.polygon(
@@ -7561,9 +7563,9 @@ dialog h3 {
       const line2 = points.map((point) => at2(point, out));
       layer.lines([line2], palette.bikeMetal, 3 * scale, ROUND);
     };
-    const shadow = { from: x - 0.05, to: x + MOTORBIKE.length + 0.05, near: y - 0.12, far: y + 0.22 };
+    const shadow = { from: x - 0.05, to: x + MOTORBIKE.length + 0.05, near: y2 - 0.12, far: y2 + 0.22 };
     drawShadow(layer, view, shadow, 1.8);
-    WHEELS2.forEach((wheel) => drawWheel2(layer, view, at2(wheel)));
+    WHEELS2.forEach((wheel2) => drawWheel2(layer, view, at2(wheel2)));
     bar(SWINGARM, 0);
     bar(FORK, 0.03);
     shape(SEAT, palette.bikeSeat);
@@ -7595,10 +7597,10 @@ dialog h3 {
     const lamp = { from: x - 0.05, to: x + 0.05, bottom: z + LAMP2.bottom, top: z + LAMP2.top };
     layer.front({ ...lamp, y: -depth - 0.01 }, palette.vehicle);
   };
-  var drawGableCharger = (layer, palette, { y, z }) => {
+  var drawGableCharger = (layer, palette, { y: y2, z }) => {
     const { height, depth } = CHARGER;
-    drawGableBox(layer, palette, { from: y - 0.17, to: y + 0.17, bottom: z - height, top: z + height, depth });
-    const lamp = { from: y - 0.07, to: y + 0.07, bottom: z + LAMP2.bottom, top: z + LAMP2.top };
+    drawGableBox(layer, palette, { from: y2 - 0.17, to: y2 + 0.17, bottom: z - height, top: z + height, depth });
+    const lamp = { from: y2 - 0.07, to: y2 + 0.07, bottom: z + LAMP2.bottom, top: z + LAMP2.top };
     layer.polygon(onGable(lamp, depth + 0.01), palette.vehicle);
   };
   var drawLead = (layer, view, { id, power, isCharging }, { lead }) => {
@@ -7608,8 +7610,8 @@ dialog h3 {
     drawCable(layer, { id, points: lead, color: palette.vehicle, power, isMoving: isCharging }, view);
     drawDisc(layer, lead.at(-1), 0.045, palette.vehicle);
   };
-  var drawEmptyPlace = (layer, { palette }, { x, y }, { length, width }) => {
-    const place = onGround({ from: x, to: x + length, near: y, far: y + width });
+  var drawEmptyPlace = (layer, { palette }, { x, y: y2 }, { length, width }) => {
+    const place = onGround({ from: x, to: x + length, near: y2, far: y2 + width });
     const edge2 = `stroke="${palette.vehicle}" stroke-opacity=".5" stroke-dasharray="4 4"`;
     layer.polygon(place, palette.vehicle, `class="away" fill-opacity=".06" ${edge2}`);
   };
@@ -7663,10 +7665,10 @@ dialog h3 {
     return view.model.vehicles.map((vehicle, index) => drawLabel(vehicle, boxes[index], view)).join("");
   };
   var vehicleOutline = ({ id }, { parking }) => {
-    const { x, y } = parking.spots[id];
+    const { x, y: y2 } = parking.spots[id];
     const { length, width, height } = KINDS[id].size;
-    const ground = onGround({ from: x, to: x + length, near: y, far: y + width });
-    return [...ground, ...ground.map(([cornerX, cornerY]) => [cornerX, cornerY, height])];
+    const ground2 = onGround({ from: x, to: x + length, near: y2, far: y2 + width });
+    return [...ground2, ...ground2.map(([cornerX, cornerY]) => [cornerX, cornerY, height])];
   };
 
   // src/cards/house/drawing/flow.js
@@ -7682,12 +7684,12 @@ dialog h3 {
     const { model, palette } = view;
     const { parts, power, cut, isPeak } = model;
     const routes = cableRoutes(view);
-    const directed = (id, isReverse) => isReverse ? [...routes[id]].reverse() : routes[id];
+    const directed2 = (id, isReverse) => isReverse ? [...routes[id]].reverse() : routes[id];
     if (parts.solar) {
       drawCable(layer, cable("solar", routes.solar, palette.solar, power), view);
     }
     if (parts.battery) {
-      drawCable(layer, cable("battery", directed("battery", power.battery < 0), palette.battery, power), view);
+      drawCable(layer, cable("battery", directed2("battery", power.battery < 0), palette.battery, power), view);
     }
     drawCable(layer, cable("home", routes.home, palette.home, power), view);
     if (view.parking) {
@@ -7697,7 +7699,7 @@ dialog h3 {
       drawCutCable(layer, routes.grid, view);
     } else if (parts.grid) {
       const isSelling = power.grid < 0;
-      const grid = cable("grid", directed("grid", isSelling), gridColor(model, palette), power);
+      const grid = cable("grid", directed2("grid", isSelling), gridColor(model, palette), power);
       drawCable(layer, { ...grid, isPeak: isPeak && !isSelling }, view);
     }
   };
@@ -7709,13 +7711,13 @@ dialog h3 {
     isMoving: isActive(power[id])
   });
   var drawArrow = (layer, { from, to, color, isLarge }, { card, scale }) => {
-    const [x, y] = layer.camera(to);
+    const [x, y2] = layer.camera(to);
     const [fromX, fromY] = layer.camera(from);
-    const angle = Math.atan2(y - fromY, x - fromX) * 180 / Math.PI;
+    const angle = Math.atan2(y2 - fromY, x - fromX) * 180 / Math.PI;
     const size = (isLarge ? 5.3 : 4.7) * scale;
     const [back, half, tip, notch] = [-1.15, 0.95, 0.75, -0.75].map((part) => round(part * size));
     layer.add(
-      `<path class="arrow" d="M${back} ${-half}L${tip} 0L${back} ${half}L${notch} 0Z" transform="translate(${round(x)} ${round(y)}) rotate(${round(angle)})" fill="${color}" stroke="${card}" stroke-width="${round(1.1 * scale)}" stroke-linejoin="round" paint-order="stroke"/>`
+      `<path class="arrow" d="M${back} ${-half}L${tip} 0L${back} ${half}L${notch} 0Z" transform="translate(${round(x)} ${round(y2)}) rotate(${round(angle)})" fill="${color}" stroke="${card}" stroke-width="${round(1.1 * scale)}" stroke-linejoin="round" paint-order="stroke"/>`
     );
   };
   var batteryArrow = ({ battery, house, inverter }, isInUse, color) => {
@@ -7729,8 +7731,8 @@ dialog h3 {
       return gridLine.arrows.selling.map((arrow3) => ({ ...arrow3, color }));
     }
     const [first, ...others] = gridLine.arrows.buying;
-    const [x, y, z] = first.to;
-    const under = { ...first, to: [x, y, Math.min(z, inverter.bottom - 0.12)] };
+    const [x, y2, z] = first.to;
+    const under = { ...first, to: [x, y2, Math.min(z, inverter.bottom - 0.12)] };
     return [under, ...others].map((arrow3) => ({ ...arrow3, color, isLarge }));
   };
   var drawArrows = (layer, view) => {
@@ -7757,11 +7759,11 @@ dialog h3 {
     }
     arrows.forEach((arrow3) => drawArrow(layer, arrow3, view));
   };
-  var drawCross = (layer, { palette, card, scale, gridLine }) => {
-    const [x, y] = layer.camera(gridLine.cross).map(round);
+  var drawCross = (layer, place, { palette, card, scale }) => {
+    const [x, y2] = layer.camera(place).map(round);
     const half = round(3.6 * scale);
     layer.add(
-      `<circle cx="${x}" cy="${y}" r="${round(9 * scale)}" fill="${palette.alert}" stroke="${card}" stroke-width="${round(2 * scale)}"/><path d="M${x - half} ${y - half}l${2 * half} ${2 * half}m0 ${-2 * half}l${-2 * half} ${2 * half}" stroke="#fff" stroke-width="${round(2.2 * scale)}" stroke-linecap="round"/>`
+      `<circle cx="${x}" cy="${y2}" r="${round(9 * scale)}" fill="${palette.alert}" stroke="${card}" stroke-width="${round(2 * scale)}"/><path d="M${x - half} ${y2 - half}l${2 * half} ${2 * half}m0 ${-2 * half}l${-2 * half} ${2 * half}" stroke="#fff" stroke-width="${round(2.2 * scale)}" stroke-linecap="round"/>`
     );
   };
   var drawFlow = (view, id) => {
@@ -7779,7 +7781,7 @@ dialog h3 {
       drawArrows(layer, view);
     }
     if (model.parts.grid && model.cut) {
-      drawCross(layer, view);
+      drawCross(layer, view.gridLine.cross, view);
     }
     return layer.toString();
   };
@@ -7835,7 +7837,7 @@ dialog h3 {
       [0, to, top]
     ];
     const floor = onGround({ from: 0, to: INSIDE, near: from, far: to });
-    const ceiling = floor.map(([x, y]) => [x, y, top]);
+    const ceiling = floor.map(([x, y2]) => [x, y2, top]);
     const shelves = SHELVES.heights.map((z) => [
       [SHELVES.from, to - 0.03, z],
       [SHELVES.to, to - 0.03, z]
@@ -7882,15 +7884,15 @@ dialog h3 {
   ];
   var drawSimplePole = (layer, view) => {
     const { gridLine, model, palette, scale } = view;
-    const { x, y, height } = gridLine.pole;
+    const { x, y: y2, height } = gridLine.pole;
     const faded = model.cut ? ' opacity=".5"' : "";
     const pole = [
-      [x, y, 0],
-      [x, y, height]
+      [x, y2, 0],
+      [x, y2, height]
     ];
     const arms = ARMS.map(({ below, half }) => [
-      [x - half, y, height - below],
-      [x + half, y, height - below]
+      [x - half, y2, height - below],
+      [x + half, y2, height - below]
     ]);
     layer.lines([pole, ...arms], palette.pole, 2.8 * scale, `stroke-linecap="round"${faded}`);
     if (!gridLine.paving) {
@@ -7912,9 +7914,9 @@ dialog h3 {
   var halfWidthAt = (up) => up < LEGS.waist ? LEGS.base + (LEGS.neck - LEGS.base) * up / LEGS.waist : LEGS.neck;
   var drawTower = (layer, view) => {
     const { gridLine, palette, scale } = view;
-    const { x, y, height } = gridLine.pole;
+    const { x, y: y2, height } = gridLine.pole;
     const { steel, insulator } = palette.poles;
-    const at2 = (across2, up, more = 0) => [x + across2, y, up * height + more];
+    const at2 = (across2, up, more = 0) => [x + across2, y2, up * height + more];
     const draw = (lines, color, width) => layer.lines(lines, color, width * scale, 'stroke-linecap="round" stroke-linejoin="round"');
     const legs = [-1, 1].map((side) => [
       at2(side * LEGS.base, 0),
@@ -7951,9 +7953,9 @@ dialog h3 {
   var INSULATOR2 = 0.055;
   var TANK = { left: 0.52, right: 0.08, below: 0.72, height: 0.68, depth: 0.32 };
   var RIBS = [0.25, 0.5, 0.75];
-  var drawingAt = (layer, { x, y }, { palette, scale }) => {
+  var drawingAt = (layer, { x, y: y2 }, { palette, scale }) => {
     const { poles } = palette;
-    const at2 = ([across2, up]) => [x + across2, y, up];
+    const at2 = ([across2, up]) => [x + across2, y2, up];
     return {
       at: at2,
       lines: (lines, color, width) => layer.lines(
@@ -7964,7 +7966,7 @@ dialog h3 {
       ),
       insulator: ([across2, up]) => {
         const edge2 = `stroke="${poles.insulatorEdge}" stroke-width="${0.7 * scale}"`;
-        drawDisc(layer, [x + across2, y - 0.02, up], INSULATOR2, poles.insulator, edge2);
+        drawDisc(layer, [x + across2, y2 - 0.02, up], INSULATOR2, poles.insulator, edge2);
       }
     };
   };
@@ -8057,9 +8059,9 @@ dialog h3 {
   var SIGN2 = { half: 0.13, bottom: 0.42, top: 0.66 };
   var drawStreetCabinet = (layer, { gridLine, palette, scale }) => {
     const { poles } = palette;
-    const { x, y } = gridLine.pole;
+    const { x, y: y2 } = gridLine.pole;
     const [from, to] = [x - SIZE.left, x + SIZE.right];
-    const [front2, back] = [y - SIZE.depth / 2, y + SIZE.depth / 2];
+    const [front2, back] = [y2 - SIZE.depth / 2, y2 + SIZE.depth / 2];
     const top = SIZE.height;
     const middle = (from + to) / 2;
     const level = (z, out = 0) => [
@@ -8239,9 +8241,9 @@ dialog h3 {
       [end, near, 0],
       [left, near, 0]
     ];
-    const across2 = [-0.4, far].map((y) => [
-      [left, y, 0],
-      [right, y, 0]
+    const across2 = [-0.4, far].map((y2) => [
+      [left, y2, 0],
+      [right, y2, 0]
     ]);
     const along = [];
     for (let x = right; x < end - 0.1; x += 0.8) {
@@ -8357,8 +8359,8 @@ dialog h3 {
     const hook = [hookX, HOOK.y, HOOK.z];
     const top = [pole.x, pole.y, pole.height - 0.25];
     const onWire = (part) => {
-      const [x, y, z] = hook.map((value, axis2) => value + (top[axis2] - value) * part);
-      return [x, y, z - sag * part * (1 - part)];
+      const [x, y2, z] = hook.map((value, axis2) => value + (top[axis2] - value) * part);
+      return [x, y2, z - sag * part * (1 - part)];
     };
     const onWall = (x) => [x, CABLE_Y, ALONG_WALL];
     return {
@@ -8401,7 +8403,7 @@ dialog h3 {
   var WINDOWS = [{ from: 4.62, to: 5.22 }];
   var roofHeight = (x) => EAVES + SLOPE * Math.min(x, WIDTH - x);
   var LOW_EDGE = roofHeight(-OVERHANG);
-  var onRoof = (x, y, above) => [x, y, roofHeight(x) + above];
+  var onRoof = (x, y2, above) => [x, y2, roofHeight(x) + above];
   var onSide = (along, z, out) => [-out, along, z];
   var onGable2 = (along, z, out) => [along, -out, z];
   var WALLS2 = [
@@ -8459,11 +8461,11 @@ dialog h3 {
   var solarRoute = (camera) => {
     const onWall = [2, CABLE_Y, 1.72];
     const edge2 = straightAbove(camera, onWall, (x2) => onRoof(x2, NEAR2 - 0.02, 0));
-    const [x, y, z] = edge2;
+    const [x, y2, z] = edge2;
     return [
       onRoof(x, 0.75, 0.06),
       onRoof(x, NEAR2, 0.05),
-      [x, y, z - ROOF_THICKNESS],
+      [x, y2, z - ROOF_THICKNESS],
       onWall,
       [INVERTER_X, CABLE_Y, onWall[2]],
       [INVERTER_X, CABLE_Y, INVERTER_CABLE]
@@ -8504,7 +8506,7 @@ dialog h3 {
       to: LENGTH - 0.4,
       low: 0.22,
       high: MIDDLE - 0.24,
-      at: (y, x) => onRoof(x, y, 0.05),
+      at: (y2, x) => onRoof(x, y2, 0.05),
       isFromRight: true
       // `from` is at the right of the picture
     },
@@ -8513,7 +8515,7 @@ dialog h3 {
       { at: onSide, from: 3.65, to: 4.5, ...WINDOW },
       { at: onGable2, from: MIDDLE - 0.28, to: MIDDLE + 0.28, bottom: 2.28, top: 2.95 }
     ],
-    roofArea: [0.4, MIDDLE - 0.4].flatMap((x) => [0.8, LENGTH - 0.8].map((y) => onRoof(x, y, 0))),
+    roofArea: [0.4, MIDDLE - 0.4].flatMap((x) => [0.8, LENGTH - 0.8].map((y2) => onRoof(x, y2, 0))),
     targets: {
       besideNumbers: onRoof(MIDDLE - 0.24, LENGTH - 0.75, 0.05),
       ridge: [MIDDLE, 2.7, RIDGE],
@@ -8542,10 +8544,10 @@ dialog h3 {
         [-3.6, 2.7, 0],
         [-3, 0.1, 0]
       ],
-      frontCorners: (y, hasBoth) => [
-        [3.45, y - 0.85, 0],
-        [6.75, y - 0.75, 0],
-        ...hasBoth ? [[0.85, y - 0.85, 0]] : []
+      frontCorners: (y2, hasBoth) => [
+        [3.45, y2 - 0.85, 0],
+        [6.75, y2 - 0.75, 0],
+        ...hasBoth ? [[0.85, y2 - 0.85, 0]] : []
       ]
     }
   };
@@ -8564,9 +8566,9 @@ dialog h3 {
     { from: 4.75, to: 5.25 },
     { from: 5.5, to: 6 }
   ];
-  var roofHeight2 = (y) => EAVES + SLOPE2 * y;
+  var roofHeight2 = (y2) => EAVES + SLOPE2 * y2;
   var FRONT_EDGE = roofHeight2(-OVERHANG2);
-  var onRoof2 = (x, y, above) => [x, y, roofHeight2(y) + above];
+  var onRoof2 = (x, y2, above) => [x, y2, roofHeight2(y2) + above];
   var WALLS3 = [
     {
       paint: "gable",
@@ -8659,10 +8661,10 @@ dialog h3 {
     ],
     walls: WALLS3,
     roof: ROOF2,
-    panels: { from: 0.45, to: LENGTH2 - 0.35, low: 0.2, high: MIDDLE2 - 0.2, at: (x, y) => onRoof2(x, y, 0.05) },
+    panels: { from: 0.45, to: LENGTH2 - 0.35, low: 0.2, high: MIDDLE2 - 0.2, at: (x, y2) => onRoof2(x, y2, 0.05) },
     windows: WINDOWS2,
     otherWindows: [],
-    roofArea: [0.2, 2.1].flatMap((y) => [0.6, LENGTH2 - 0.6].map((x) => onRoof2(x, y, 0))),
+    roofArea: [0.2, 2.1].flatMap((y2) => [0.6, LENGTH2 - 0.6].map((x) => onRoof2(x, y2, 0))),
     targets: {
       solar: SOLAR_START,
       besideNumbers: SOLAR_START,
@@ -8687,7 +8689,7 @@ dialog h3 {
     parking: {
       bikeBesideCar: { x: -1.75, y: -0.3 },
       drivewayCorners: (hasBoth) => [[-3.45, 2.5, 0], hasBoth ? [-0.65, -1.1, 0] : [-2.2, -0.25, 0]],
-      frontCorners: (y) => [[INVERTER_X2 - 0.46, y - 0.85, 0]]
+      frontCorners: (y2) => [[INVERTER_X2 - 0.46, y2 - 0.85, 0]]
     }
   };
 
@@ -8700,7 +8702,7 @@ dialog h3 {
   var WIRE_AWAY = { direction: [1, 0, 0.1], end: 1.9, cross: 0.95 };
   var OUTSIDE = { margin: 12, farthest: 60, steps: 24 };
   var moved = (point, direction, distance2) => point.map((value, axis2) => value + direction[axis2] * distance2);
-  var topOf = ({ x, y, height }) => [x, y, height];
+  var topOf = ({ x, y: y2, height }) => [x, y2, height];
   var atPole = (line2, look, pole = line2.pole) => ({
     ...line2,
     look,
@@ -8716,37 +8718,37 @@ dialog h3 {
   };
   var alongPath = (line2) => line2.route.slice(2);
   var atCabinet = (line2) => {
-    const { x, y } = line2.pole;
+    const { x, y: y2 } = line2.pole;
     const { height, half } = CABINET;
     const [toStreet, ...others] = line2.arrows.selling;
-    const arrow3 = { from: [x - half - 0.8, y, 0], to: [x - half - 0.15, y, 0] };
+    const arrow3 = { from: [x - half - 0.8, y2, 0], to: [x - half - 0.15, y2, 0] };
     return {
       ...line2,
       look: "cabinet",
-      route: [[x - half + 0.06, y, 0], ...alongPath(line2)],
-      corners: [[x + 0.55, y, height + 0.1], ...line2.corners.slice(1)],
+      route: [[x - half + 0.06, y2, 0], ...alongPath(line2)],
+      corners: [[x + 0.55, y2, height + 0.1], ...line2.corners.slice(1)],
       arrows: { ...line2.arrows, selling: [{ ...toStreet, ...arrow3 }, ...others] },
-      end: [x, y, height],
+      end: [x, y2, height],
       tap: [
-        [x - half, y, 0],
-        [x + half, y, height]
+        [x - half, y2, 0],
+        [x + half, y2, height]
       ]
     };
   };
   var pathAway = (line2) => {
-    const { x, y } = line2.pole;
+    const { x, y: y2 } = line2.pole;
     const { half } = line2.paving;
-    const end = [x, y, 0.02];
+    const end = [x, y2, 0.02];
     return {
       ...line2,
       look: "none",
       route: alongPath(line2),
-      corners: [[x + 0.3, y, 0.3], ...line2.corners.slice(1)],
-      exit: { from: [x, y, 0], direction: [1, 0, 0] },
+      corners: [[x + 0.3, y2, 0.3], ...line2.corners.slice(1)],
+      exit: { from: [x, y2, 0], direction: [1, 0, 0] },
       end,
       tap: [
-        [x - 1, y - half, 0],
-        [x + 0.3, y + half, 0]
+        [x - 1, y2 - half, 0],
+        [x + 0.3, y2 + half, 0]
       ]
     };
   };
@@ -8827,10 +8829,10 @@ dialog h3 {
   };
   var widthOf = ({ number, unit }, size) => number.length * DIGIT * size + (unit ? UNIT.gap + unit.length * UNIT.letter * UNIT.size * size : 0);
   var middleOf = (corners) => [0, 1].map((axis2) => corners.reduce((sum2, corner) => sum2 + corner[axis2], 0) / 4);
-  var reachOf = ({ corners, middle: [x, y] }) => {
+  var reachOf = ({ corners, middle: [x, y2] }) => {
     const crossings = corners.flatMap(([x1, y1], index) => {
-      const [x2, y2] = corners[(index + 1) % corners.length];
-      return y1 > y !== y2 > y ? [x1 + (y - y1) / (y2 - y1) * (x2 - x1)] : [];
+      const [x2, y22] = corners[(index + 1) % corners.length];
+      return y1 > y2 !== y22 > y2 ? [x1 + (y2 - y1) / (y22 - y1) * (x2 - x1)] : [];
     });
     return Math.min(...crossings.map((crossing) => Math.abs(crossing - x)));
   };
@@ -8852,13 +8854,13 @@ dialog h3 {
     const ways = WAYS.map((way) => ({ ...way, size: way.size * scale }));
     return ways.find((way) => areOnPanels(groups, way) && areApart(groups, way)) || ways.find((way) => !way.hasUnit && areApart(groups, way));
   };
-  var drawNumber = ({ middle: [x, y], isMaking }, { number, unit }, size, { palette, scale }) => {
+  var drawNumber = ({ middle: [x, y2], isMaking }, { number, unit }, size, { palette, scale }) => {
     const small = unit ? `<tspan font-size="${UNIT.size}em" font-weight="500" dx="${UNIT.gap}">${unit}</tspan>` : "";
     const outline = `stroke="${isMaking ? palette.panelEdge : palette.panelEdgeIdle}" stroke-width="${round(3.4 * scale)}" stroke-linejoin="round" paint-order="stroke"`;
-    return `<text class="on-panel" x="${round(x)}" y="${round(y + size * HEIGHT3 / 2)}" font-size="${round(size)}" font-weight="700" text-anchor="middle" fill="${palette.panelText}" ${outline}>${number}${small}</text>`;
+    return `<text class="on-panel" x="${round(x)}" y="${round(y2 + size * HEIGHT3 / 2)}" font-size="${round(size)}" font-weight="700" text-anchor="middle" fill="${palette.panelText}" ${outline}>${number}${small}</text>`;
   };
   var hasPanelNumbers = (view) => view.solarNumbers && isSplit(view) && view.model.solarSources.some(({ power }) => isActive(power));
-  var isCovered = ({ middle: [x, y], width, height }, { box }) => x + width / 2 > box.left && x - width / 2 < box.left + box.width && y + height / 2 > box.top && y - height / 2 < box.top + box.height;
+  var isCovered = ({ middle: [x, y2], width, height }, { box }) => x + width / 2 > box.left && x - width / 2 < box.left + box.width && y2 + height / 2 > box.top && y2 - height / 2 < box.top + box.height;
   var drawPanelNumbers = (view, labels2) => {
     if (!hasPanelNumbers(view)) {
       return "";
@@ -8905,18 +8907,18 @@ dialog h3 {
   };
   var isOver2 = (a, b) => a.left < b.left + b.width + GAP2 && b.left < a.left + a.width + GAP2 && a.top < b.top + b.height + GAP2 && b.top < a.top + a.height + GAP2;
   var steps = Array.from({ length: 2 * FARTHEST + 1 }, (_, index) => (index - FARTHEST) * STEP3);
-  var MOVES2 = steps.flatMap((x) => steps.map((y) => ({ x, y, length: Math.hypot(x, y) }))).sort((a, b) => a.length - b.length);
+  var MOVES2 = steps.flatMap((x) => steps.map((y2) => ({ x, y: y2, length: Math.hypot(x, y2) }))).sort((a, b) => a.length - b.length);
   var withRoom = (box, others, { labelSpace, size }) => {
     const isFree = (moved2) => moved2.left >= 0 && moved2.left + moved2.width <= size.width && moved2.top >= labelSpace.top && moved2.top + moved2.height <= labelSpace.bottom && !others.some((other) => isOver2(moved2, other));
-    const boxes = MOVES2.map(({ x, y }) => ({ ...box, left: box.left + x, top: box.top + y }));
+    const boxes = MOVES2.map(({ x, y: y2 }) => ({ ...box, left: box.left + x, top: box.top + y2 }));
     return boxes.find(isFree) || null;
   };
   var chargeLabel = ({ value }, { battery, camera, model, palette, scale }) => {
     const { from, to } = battery;
-    const [x, y] = camera([(from + to) / 2, -0.15, battery.top]);
+    const [x, y2] = camera([(from + to) / 2, -0.15, battery.top]);
     const width = value.length * CHARGE.letter * scale;
     const height = CHARGE.font * scale;
-    const bottom = y - CHARGE.above * scale;
+    const bottom = y2 - CHARGE.above * scale;
     return {
       id: "level",
       value,
@@ -8938,8 +8940,8 @@ dialog h3 {
     const { camera, hasColumns, isNarrow, palette, scale } = view;
     const word = isNarrow ? "" : text2.word || "";
     const { point, above } = placesOf(view)[column2.id];
-    const [x, y] = camera(point);
-    const box = chipBox(`${text2.value} ${word}`.trim(), [x, y - above * scale], view);
+    const [x, y2] = camera(point);
+    const box = chipBox(`${text2.value} ${word}`.trim(), [x, y2 - above * scale], view);
     const freeBox = withRoom(box, others, view);
     if (!freeBox && hasColumns) {
       return null;
@@ -9009,22 +9011,22 @@ dialog h3 {
     sun: "M.9 0H1.15M-.9 0H-1.15M0 .9V1.15M0 -.9V-1.15M.64 .64L.81 .81M-.64 -.64L-.81 -.81M-.64 .64L-.81 .81M.64 -.64L.81 -.81"
   };
   var TOP_COLORS = { alert: "peakText", soon: "soonText" };
-  var textAt = (x, y, content, { size, weight = 400, color = INK, anchor = "start" }) => `<text x="${round(x)}" y="${round(y)}" font-size="${round(size)}" text-anchor="${anchor}" fill="${color}" font-weight="${weight}">${content}</text>`;
+  var textAt = (x, y2, content, { size, weight = 400, color = INK, anchor = "start" }) => `<text x="${round(x)}" y="${round(y2)}" font-size="${round(size)}" text-anchor="${anchor}" fill="${color}" font-weight="${weight}">${content}</text>`;
   var columnPositions = (columns, width) => {
     const positions = columns.length === 4 ? FOUR_COLUMNS : columns.map((_, index) => 0.035 + index * 0.95 / Math.max(columns.length, 2));
     return positions.map((position) => position * width);
   };
   var drawTopLine = ({ model, palette, size, scale, isNarrow }) => {
     const { text: text2, detail, short, tone } = model.top;
-    const y = 19.5 * scale;
+    const y2 = 19.5 * scale;
     return [
       `<circle cx="${14 * scale}" cy="${15.5 * scale}" r="${4 * scale}" fill="${palette[tone]}"/>`,
-      textAt(23 * scale, y, esc(text2), {
+      textAt(23 * scale, y2, esc(text2), {
         size: 12 * scale,
         weight: 600,
         color: palette[TOP_COLORS[tone]]
       }),
-      textAt(size.width - 12 * scale, y, esc(isNarrow && short || detail), {
+      textAt(size.width - 12 * scale, y2, esc(isNarrow && short || detail), {
         size: 11.5 * scale,
         anchor: "end",
         color: DIM
@@ -9036,9 +9038,9 @@ dialog h3 {
     const left = 12 * scale;
     const width = size.width - 2 * left;
     const height = 4.5 * scale;
-    const y = 27 * scale;
+    const y2 = 27 * scale;
     const xOf = (time) => left + width * time / DAY_MINUTES5;
-    const bar = (from, to, fill, options = "") => `<rect x="${round(xOf(from))}" y="${y}" width="${round(xOf(to) - xOf(from))}" height="${height}" rx="${height / 2}" fill="${fill}" ${options}/>`;
+    const bar = (from, to, fill, options = "") => `<rect x="${round(xOf(from))}" y="${y2}" width="${round(xOf(to) - xOf(from))}" height="${height}" rx="${height / 2}" fill="${fill}" ${options}/>`;
     const { start, end, isNow } = peakBar;
     const parts = start < end ? [[start, end]] : [
       [start, DAY_MINUTES5],
@@ -9047,19 +9049,19 @@ dialog h3 {
     return [
       bar(0, DAY_MINUTES5, palette.dayBar),
       ...parts.map(([from, to]) => bar(from, to, palette.alert, `class="peak" opacity="${isNow ? 1 : 0.6}"`)),
-      `<circle class="now" cx="${round(xOf(minute))}" cy="${y + height / 2}" r="${4.2 * scale}" fill="${INK}" stroke="${card}" stroke-width="${1.6 * scale}"/>`
+      `<circle class="now" cx="${round(xOf(minute))}" cy="${y2 + height / 2}" r="${4.2 * scale}" fill="${INK}" stroke="${card}" stroke-width="${1.6 * scale}"/>`
     ].join("");
   };
-  var drawIcon = (name, x, y, color, scale) => {
+  var drawIcon = (name, x, y2, color, scale) => {
     const size = 3.6 * scale;
     const center = name === "sun" ? `<circle r=".48" fill="${color}" stroke="none"/>` : "";
-    return `<g data-icon="${name}" transform="translate(${round(x)} ${round(y)}) scale(${round(size)})" fill="none" stroke="${color}" stroke-width=".47" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[name]}"/>${center}</g>`;
+    return `<g data-icon="${name}" transform="translate(${round(x)} ${round(y2)}) scale(${round(size)})" fill="none" stroke="${color}" stroke-width=".47" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[name]}"/>${center}</g>`;
   };
   var fittingSize = (text2, size, room) => {
     const width = text2.length * LETTER3 * size || 1;
     return size * Math.max(SMALLEST_PART, Math.min(1, room / width));
   };
-  var drawState = (state, x, y, room, { palette, scale, isNarrow }) => {
+  var drawState = (state, x, y2, room, { palette, scale, isNarrow }) => {
     const isShort = isNarrow && state.short;
     const text2 = isShort ? state.short : state.text;
     const color = stateColor(state, palette);
@@ -9067,10 +9069,10 @@ dialog h3 {
     const usual = isNarrow ? 10 : 10.5;
     const size = fittingSize(text2, usual * scale, room - (textX - x));
     if (!color) {
-      return textAt(textX, y, esc(text2), { size, color: DIM });
+      return textAt(textX, y2, esc(text2), { size, color: DIM });
     }
-    const icon2 = state.icon ? drawIcon(state.icon, x + 11.5 * scale, y - 3.7 * scale, color, scale) : "";
-    return icon2 + textAt(textX, y, esc(text2), { size, weight: 600, color });
+    const icon2 = state.icon ? drawIcon(state.icon, x + 11.5 * scale, y2 - 3.7 * scale, color, scale) : "";
+    return icon2 + textAt(textX, y2, esc(text2), { size, weight: 600, color });
   };
   var valueColor = (id, { model, palette }) => {
     if (id === "grid" && model.cut) {
@@ -9089,14 +9091,14 @@ dialog h3 {
     ].join("");
   };
   var drawMark = (x, color, { scale }) => {
-    const [top, bottom] = [NUMBERS_TOP - 11, NUMBERS_TOP + 29].map((y) => round(y * scale));
+    const [top, bottom] = [NUMBERS_TOP - 11, NUMBERS_TOP + 29].map((y2) => round(y2 * scale));
     return `<path d="M${round(x)} ${top}V${bottom}" stroke="${color}" stroke-width="${round(2 * scale)}" stroke-linecap="round"/>`;
   };
   var drawColumn = (column2, x, room, view) => {
     const { scale, camera, isNarrow, hasPartLabels } = view;
     const { id, name, value, state, extra } = column2;
     const textX = x + 7 * scale;
-    const y = NUMBERS_TOP * scale;
+    const y2 = NUMBERS_TOP * scale;
     const withUnit = esc(value).replace(
       / (kW|W)$/,
       '<tspan font-size=".68em" font-weight="500" dx="3">$1</tspan>'
@@ -9104,14 +9106,14 @@ dialog h3 {
     const beside = extra && !isNarrow ? `<tspan fill="${DIM}" font-weight="400" font-size=".95em" dx="4">${extra}</tspan>` : "";
     return [
       hasPartLabels ? drawMark(x, partColor(id, view), view) : drawLeader(x, camera(targetsOf(view)[id]), partColor(id, view), view, Boolean(extra)),
-      textAt(textX, y, withUnit, {
+      textAt(textX, y2, withUnit, {
         size: fittingSize(value, (isNarrow ? 13.5 : 15.5) * scale, room - 7 * scale),
         weight: 700,
         color: valueColor(id, view)
       }),
-      textAt(textX, y + 14 * scale, name + beside, { size: 11 * scale, weight: 500 }),
-      drawState(state, x, y + 27 * scale, room, view),
-      extra && isNarrow ? textAt(textX, y + 39.5 * scale, extra, { size: 10 * scale, color: DIM }) : ""
+      textAt(textX, y2 + 14 * scale, name + beside, { size: 11 * scale, weight: 500 }),
+      drawState(state, x, y2 + 27 * scale, room, view),
+      extra && isNarrow ? textAt(textX, y2 + 39.5 * scale, extra, { size: 10 * scale, color: DIM }) : ""
     ].join("");
   };
   var drawColumns = (view) => {
@@ -9122,13 +9124,76 @@ dialog h3 {
       return drawColumn(column2, positions[index], end - positions[index] - 3 * scale, view);
     });
   };
-  var drawLabels = (view) => [
+  var drawTop = (view) => [
     drawTopLine(view),
     view.model.peakBar ? drawDayBar(view) : "",
-    ...view.hasColumns ? drawColumns(view) : [],
+    ...view.hasColumns ? drawColumns(view) : []
+  ].join("");
+  var drawLabels = (view) => [
+    drawTop(view),
     drawPanelNumbers(view, view.hasPartLabels ? partLabels(view) : []),
     view.hasPartLabels ? drawPartLabels(view) : ""
   ].join("");
+
+  // src/cards/house/drawing/areas.js
+  var batteryAreas = ({ left, width }, { scale, isNarrow }) => {
+    const top = (offset) => (NUMBERS_TOP + offset) * scale;
+    const height = (value) => value * scale;
+    const areas = [{ id: "level", left, top: top(-14), width, height: height(18) }];
+    if (isNarrow) {
+      return [
+        { ...areas[0], height: height(31) },
+        { id: "battery", left, top: top(17), width, height: height(13) },
+        { id: "batteryVoltage", left, top: top(30), width, height: height(18) }
+      ];
+    }
+    const name = 47 * scale;
+    return [
+      ...areas,
+      { id: "level", left, top: top(4), width: name, height: height(13) },
+      { id: "batteryVoltage", left: left + name, top: top(3), width: width - name, height: height(16) },
+      { id: "battery", left, top: top(17), width, height: height(15) }
+    ];
+  };
+  var numberAreas = (view) => {
+    const { model, size, scale } = view;
+    const positions = columnPositions(model.columns, size.width);
+    return model.columns.flatMap(({ id }, index) => {
+      const left = positions[index];
+      const width = (positions[index + 1] ?? size.width) - left - 2;
+      if (id === "battery") {
+        return batteryAreas({ left, width }, view);
+      }
+      return [{ id, left, top: (NUMBERS_TOP - 13) * scale, width, height: 44 * scale }];
+    });
+  };
+  var boxOf = (projected) => {
+    const xs = projected.map(([x]) => x);
+    const ys = projected.map(([, y2]) => y2);
+    const left = Math.min(...xs);
+    const top = Math.min(...ys);
+    return { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
+  };
+  var atLeast = (size, { left, top, width, height }) => {
+    const [moreWidth, moreHeight] = [width, height].map((side) => Math.max(0, size - side));
+    return {
+      left: left - moreWidth / 2,
+      top: top - moreHeight / 2,
+      width: width + moreWidth,
+      height: height + moreHeight
+    };
+  };
+
+  // src/cards/house/drawing/scale.js
+  var USUAL2 = { width: 410, height: 262 };
+  var MAX_SCALE = 1.35;
+  var SMALLEST_WIDTH = 225;
+  var NARROW = 330;
+  var scaleFor = ({ width, height }) => {
+    const smallest = Math.min(1, width / SMALLEST_WIDTH);
+    return Math.max(smallest, Math.min(MAX_SCALE, width / USUAL2.width, height / USUAL2.height));
+  };
+  var isNarrowAt = (width, scale) => width / scale < NARROW;
 
   // src/cards/house/drawing/cabinet-palette.js
   var CABINET2 = {
@@ -9401,15 +9466,1081 @@ dialog h3 {
     };
   };
 
+  // src/cards/house/flat/flat-palette.js
+  var FLAT_COLORS = {
+    line: ["#8b959f", "#7d868f"],
+    off: ["#9aa3ac", "#7b848c"],
+    // a part without power
+    ring: ["#d9dfe5", "#3a3f45"],
+    disc: ["#eef1f4", "#26292d"],
+    panel: ["#3f57a0", "#3a4f94"],
+    panelOff: ["#6d7787", "#363c46"],
+    sky: [
+      ["#e3f1fb", "#f6fbfe"],
+      ["#162638", "#1d3247"]
+    ],
+    nightSky: [
+      ["#e6ebf5", "#f5f7fb"],
+      ["#0f1626", "#1f2a40"]
+    ],
+    sun: ["#ffc54d", "#ffc54d"],
+    moon: ["#fff6d8", "#f3e7c0"],
+    grass: ["#9cc48f", "#2c4a35"],
+    soil: ["#d9cbb4", "#2e2720"],
+    leaves: ["#7fb277", "#274534"],
+    wood: ["#8a6a4e", "#6e5844"],
+    door: ["#7a5a42", "#6a4d38"],
+    glass: ["#b9d6ea", "#3c5568"],
+    glassLit: ["#ffd98a", "#ffd98a"],
+    battery: ["#fff", "#2b3036"],
+    // the house that is cut open
+    room: ["#fbf6ec", "#26292d"],
+    attic: ["#efe6d6", "#202326"],
+    inWall: ["#b9a88f", "#5a5f66"],
+    floor: ["#d8c6a8", "#3a3f45"],
+    sofa: ["#7f9bc4", "#40557a"],
+    lampLight: [0.35, 0.16]
+    // opacity
+  };
+  var BLUEPRINT = {
+    paper: "#1c4a86",
+    grid: "#fff",
+    line: "#dbe9ff",
+    measure: "#9dc0f0",
+    panel: "#5f8fd8",
+    panelOff: "#1c4a86",
+    battery: "#1c4a86",
+    text: "#fff",
+    dimText: "#c3d8f7",
+    dayBar: "#3a68a6",
+    sellingText: "#d6c8ff",
+    peakText: "#ffb8b8",
+    gridText: "#ffc0a8",
+    lowText: "#ffd58f",
+    vehicle: "#ffa9da"
+  };
+
+  // src/cards/house/appliance-icons.js
+  var AIR_CONDITIONER = '<rect x="1" y="4" width="24" height="10" rx="3"/><path d="M5 10h16M7 18q2 2 0 5M13 18q2 2 0 5M19 18q2 2 0 5"/>';
+  var PUMP = '<circle cx="11" cy="14" r="8"/><path d="M11 9v5l4 3M19 10h6v-6M4 24h15"/>';
+  var PLUG2 = '<path d="M9 2v6M17 2v6M5 8h16v4a8 8 0 0 1-16 0zM13 20v5"/>';
+  var ICONS2 = [
+    { pattern: /\b(ac|a\/c|air.?con\w*|klima\w*)\b/i, drawing: AIR_CONDITIONER },
+    { pattern: /motor|pump/i, drawing: PUMP }
+  ];
+  var applianceIcon = (name) => {
+    const { drawing } = ICONS2.find(({ pattern }) => pattern.test(name)) || { drawing: PLUG2 };
+    return `<svg class="icon" viewBox="0 0 26 26" aria-hidden="true">${drawing}</svg>`;
+  };
+
+  // src/cards/house/flat/shapes.js
+  var pathOf = (points) => `M${points.map((point) => point.map((v) => v.toFixed(1)).join(" ")).join("L")}`;
+  var INSIDE2 = 3;
+  var batteryShape2 = ({ x, y: y2, width, height }, { model, palette }, { stroke, line: line2 = 2, glow = 0.95 }) => {
+    const { flat } = palette;
+    const full = height - 2 * INSIDE2;
+    const topOf2 = (percent3) => y2 + INSIDE2 + full * (1 - percent3 / 100);
+    const level = model.level || 0;
+    const marks = model.marks.map((percent3) => {
+      const at2 = topOf2(percent3);
+      return `M${x + INSIDE2} ${at2}h5M${x + width - INSIDE2 - 5} ${at2}h5`;
+    });
+    return [
+      `<rect x="${x + width / 2 - 7}" y="${y2 - 5}" width="14" height="6" rx="2" fill="${stroke}"/>`,
+      `<rect x="${x}" y="${y2}" width="${width}" height="${height}" rx="6" fill="${flat.battery}" stroke="${stroke}" stroke-width="${line2}"/>`,
+      `<rect class="charge" x="${x + INSIDE2}" y="${topOf2(level)}" width="${width - 2 * INSIDE2}" height="${full * level / 100}" rx="${Math.min(4, full * level / 200)}" fill="${levelColor(model.alert, palette)}" fill-opacity="${glow}"/>`,
+      `<path d="${marks.join("")}" stroke="${stroke}" stroke-width="1.4"/>`
+    ].join("");
+  };
+  var ARMS4 = [
+    { below: 10, half: 16 },
+    { below: 22, half: 12 }
+  ];
+  var poleShape = ({ x, top, ground: ground2 }, color, { width = 3, wires = 0 } = {}) => {
+    const arms = ARMS4.map(({ below, half }) => `M${x - half} ${top + below}h${2 * half}`);
+    const lines = ARMS4.map(({ below, half }) => `M${x + half} ${top + below}q${wires / 2} 8 ${wires} 3`);
+    return [
+      `<path d="M${x} ${top}V${ground2}${arms.join("")}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" fill="none"/>`,
+      wires ? `<path class="street" d="${lines.join("")}" stroke="${color}" stroke-width="1.1" fill="none"/>` : ""
+    ].join("");
+  };
+  var SCREEN3 = { left: 5, top: 5, height: 9 };
+  var inverterShape = ({ x, y: y2, width, height }, { model, palette }) => {
+    const { cabinet } = palette;
+    const [left, top] = [x + SCREEN3.left, y2 + SCREEN3.top];
+    const chart = `M${left + 2} ${top + 6}l3-3 3 2 4-4`;
+    return [
+      `<rect class="inverter" x="${x}" y="${y2}" width="${width}" height="${height}" rx="3" fill="${cabinet.boxFront[0]}" stroke="${cabinet.coverEdge}"/>`,
+      `<rect x="${left}" y="${top}" width="${width - 2 * SCREEN3.left}" height="${SCREEN3.height}" rx="1.5" fill="${cabinet.black}"/>`,
+      `<path d="${chart}" stroke="${model.cut ? palette.alert : cabinet.lampOn}" stroke-width="1.2" fill="none"/>`
+    ].join("");
+  };
+  var panelSources = (view) => isSplit(view) ? view.model.solarSources : [{ id: "solar", power: view.model.power.solar }];
+  var CELLS = [0.25, 0.5, 0.75];
+  var panelGroups2 = (view, at2, gap) => {
+    const sources = panelSources(view);
+    const part = (1 - gap * (sources.length - 1)) / sources.length;
+    return sources.map((source, index) => {
+      const from = index * (part + gap);
+      const to = from + part;
+      return { ...source, from, to, corners: [at2(from, 0), at2(to, 0), at2(to, 1), at2(from, 1)] };
+    });
+  };
+  var panelShapes = (view, at2, gap, { frame, rows = [] }) => {
+    const { flat } = view.palette;
+    return panelGroups2(view, at2, gap).map(({ from, to, corners, power }) => {
+      const across2 = (part) => from + (to - from) * part;
+      const upright = CELLS.map((part) => pathOf([at2(across2(part), 0), at2(across2(part), 1)]));
+      const level = rows.map((up) => pathOf([at2(from, up), at2(to, up)]));
+      const fill = power >= IDLE ? flat.panel : flat.panelOff;
+      return `<path d="${pathOf(corners)}Z" fill="${fill}" stroke="${frame}" stroke-width="1.4" stroke-linejoin="round"/><path d="${[...upright, ...level].join("")}" stroke="${frame}" stroke-width=".8" stroke-opacity=".7"/>`;
+    }).join("");
+  };
+  var panelAreas = (view, at2, gap) => panelGroups2(view, at2, gap).map(({ id, corners }) => ({ id, corners }));
+  var onSlope = ([x1, y1], [x2, y2], thickness) => {
+    const length = Math.hypot(x2 - x1, y2 - y1);
+    const [away, up] = [(y2 - y1) / length, (x1 - x2) / length];
+    const ABOVE = 2;
+    return (along, height) => {
+      const distance2 = ABOVE + thickness * height;
+      return [x1 + (x2 - x1) * along + away * distance2, y1 + (y2 - y1) * along + up * distance2];
+    };
+  };
+
+  // src/cards/house/flat/text.js
+  var LETTER4 = 0.57;
+  var LINE_HEIGHT3 = 1.14;
+  var UNDER_LARGE = 0.1;
+  var SMALLEST3 = 8;
+  var INK2 = "var(--primary-text-color)";
+  var DIM2 = "var(--secondary-text-color)";
+  var wordOf = ({ state }, { isNarrow }) => isNarrow && state.short || state.text;
+  var columnOf = ({ model }, id) => model.columns.find((column2) => column2.id === id);
+  var withSmallUnit = (text2) => esc(text2).replace(/ (kW|W)$/, '<tspan font-size=".68em" font-weight="500" dx="2">$1</tspan>');
+  var linesOf = (column2, view, { size, small = 10.5, name = true, value = column2.value } = {}) => [
+    { text: value, size, weight: 700, isValue: true },
+    ...name ? [{ text: column2.name, extra: column2.extra, size: small, weight: 500 }] : [],
+    {
+      text: wordOf(column2, view),
+      size: small,
+      weight: 600,
+      color: stateColor(column2.state, view.palette) || DIM2
+    }
+  ];
+  var lengthOf2 = ({ text: text2, extra, isValue }) => text2.length * (isValue ? 0.94 : 1) + (extra ? extra.length + 1 : 0);
+  var cutLine = (line2, room) => {
+    const letters = Math.floor(room / (LETTER4 * line2.size));
+    return line2.text.length > letters ? { ...line2, text: `${line2.text.slice(0, letters - 1).trim()}…` } : line2;
+  };
+  var placeLabel = (label, { camera, unit, textUnit }) => {
+    const { id, at: at2, anchor = "start", room, halo } = label;
+    const lines = label.isCut ? label.lines.map((line2) => cutLine(line2, room * unit / textUnit)) : label.lines;
+    const [x, top] = camera(at2);
+    const longest = Math.max(...lines.map((line2) => lengthOf2(line2) * line2.size)) * LETTER4 * textUnit;
+    const fitting = textUnit * Math.min(1, room * unit / longest);
+    const smallest = Math.min(...lines.map(({ size }) => size)) * fitting;
+    if (smallest < SMALLEST3) {
+      return null;
+    }
+    let y2 = top;
+    const svg = lines.map((line2, index) => {
+      const size = line2.size * fitting;
+      y2 += index ? size * LINE_HEIGHT3 + lines[index - 1].size * fitting * UNDER_LARGE : 0;
+      const extra = line2.extra ? ` <tspan fill="${DIM2}" font-weight="400">${esc(line2.extra)}</tspan>` : "";
+      const content = line2.isValue ? withSmallUnit(line2.text) : esc(line2.text) + extra;
+      const outline = halo ? `stroke="${halo}" stroke-width="${round(size / 4)}" stroke-linejoin="round" paint-order="stroke"` : "";
+      return `<text x="${round(x)}" y="${round(y2)}" font-size="${round(size)}" font-weight="${line2.weight}" text-anchor="${anchor}" fill="${line2.color || INK2}" ${outline}>${content}</text>`;
+    });
+    const width = Math.min(room * unit, longest);
+    const left = { start: x, middle: x - width / 2, end: x - width }[anchor];
+    const above = lines[0].size * fitting;
+    return { id, svg: svg.join(""), box: { left, top: top - above, width, height: y2 - top + above * 1.3 } };
+  };
+
+  // src/cards/house/flat/vehicles.js
+  var CAR2 = { width: 54, height: 19 };
+  var MOTORBIKE2 = { width: 34, height: 19 };
+  var TYRE = "#1b1f23";
+  var RIM = "#aab4be";
+  var wheel = (x, radius) => `<circle cx="${x}" cy="${-radius}" r="${radius}" fill="${TYRE}"/><circle cx="${x}" cy="${-radius}" r="${radius * 0.45}" fill="${RIM}"/>`;
+  var carShape = ({ carPaint, flat }) => `
+  <path d="M1 -6Q1 -11 8 -12L16 -18Q18 -19 22 -19H33Q37 -19 40 -17L47 -12Q54 -11 53 -5Q53 -4 51 -4H3Q1 -4 1 -6Z" fill="${carPaint.side}" stroke="${carPaint.shade}" stroke-width=".8"/>
+  <path d="M12 -12L18 -16.600Q19 -17 22 -17H26V-12ZM28 -17H33Q36 -17 38 -15.500L43 -12H28Z" fill="${flat.glass}"/>
+  ${wheel(12.5, 4.6)}${wheel(42, 4.6)}`;
+  var motorbikeShape = ({ palette }) => `
+  <path d="M6.500 -5L14 -11H23L27.500 -5M14 -11L18 -5H23L25 -15M22 -16H28" fill="none" stroke="${palette.bikeMetal}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M8 -12H18L16 -10H10Z" fill="${palette.bikeSeat}"/>
+  ${wheel(6.5, 5)}${wheel(28, 5)}`;
+  var KINDS2 = {
+    car: { size: CAR2, shape: (palette) => carShape(palette) },
+    motorbike: { size: MOTORBIKE2, shape: (palette) => motorbikeShape({ palette }) }
+  };
+  var vehicleShapes = ({ model, palette }, spots) => model.vehicles.map(({ id, isAway }) => {
+    const { x, ground: ground2 } = spots[id];
+    const { size, shape } = KINDS2[id];
+    if (isAway) {
+      return `<rect class="away" x="${x}" y="${ground2 - size.height}" width="${size.width}" height="${size.height}" rx="4" fill="${palette.vehicle}" fill-opacity=".06" stroke="${palette.vehicle}" stroke-opacity=".6" stroke-dasharray="4 4"/>`;
+    }
+    return `<g transform="translate(${x} ${ground2})">${shape(palette)}</g>`;
+  }).join("");
+  var vehicleAreas = ({ model }, spots) => model.vehicles.map(({ id }) => {
+    const { width, height } = KINDS2[id].size;
+    return { id, box: { x: spots[id].x, y: spots[id].ground - height, width, height } };
+  });
+  var vehicleLabels = ({ model, isNarrow, palette }, spots) => model.vehicles.map(({ id, text: text2, short, isCharging }) => ({
+    id,
+    anchor: "middle",
+    ...spots[id].label,
+    lines: [
+      {
+        text: isNarrow ? short : text2,
+        size: 10.5,
+        weight: 700,
+        color: isCharging ? palette.vehicle : INK2
+      }
+    ]
+  }));
+  var vehicleCables = ({ model, palette }, spots) => model.vehicles.map(({ id, power }) => ({ id, points: spots[id].cable, color: palette.vehicle, power }));
+
+  // src/cards/house/flat/inside.js
+  var ROOM = { left: 66, right: 334, top: 96, floor: 214 };
+  var WALLS5 = [150, 250];
+  var BATTERY2 = { x: 74, y: 156, width: 22, height: 50 };
+  var INVERTER = { x: 101, y: 122, width: 25, height: 32 };
+  var POLE = { x: 374, top: 122, ground: ROOM.floor };
+  var GARAGE = { left: 150, right: 334, top: ROOM.floor + 3, floor: 262 };
+  var LAMP3 = { x: 200, y: 119 };
+  var PANEL_GAP = 0.04;
+  var BEYOND = 2e3;
+  var onRoof3 = onSlope([62, 88], [186, 28], 8);
+  var APPLIANCE = { x: 257, first: 104, step: 54, icon: 22, room: 74 };
+  var SPOTS = {
+    car: {
+      x: 168,
+      ground: GARAGE.floor - 3,
+      label: { at: [195, GARAGE.top + 16], room: 76 },
+      cable: [
+        [114, 154],
+        [114, 246],
+        [170, 246]
+      ]
+    },
+    motorbike: {
+      x: 268,
+      ground: GARAGE.floor - 3,
+      label: { at: [286, GARAGE.top + 16], room: 88 },
+      cable: [
+        [114, 154],
+        [114, 259],
+        [270, 259]
+      ]
+    }
+  };
+  var hasGarage = ({ model }) => model.vehicles.length > 0;
+  var cableDepth = (view) => hasGarage(view) ? GARAGE.floor + 12 : ROOM.floor + 14;
+  var roomShapes = ({ palette: { flat, roof } }) => `
+  <path d="M52 98L200 26L348 98Z" fill="${flat.attic}"/>
+  <rect x="${ROOM.left}" y="${ROOM.top}" width="${ROOM.right - ROOM.left}" height="${ROOM.floor - ROOM.top}" fill="${flat.room}"/>
+  <path d="M${ROOM.left} ${ROOM.top}H${ROOM.right}V${ROOM.floor}H${ROOM.left}Z${WALLS5.map((x) => `M${x} ${ROOM.top}V${ROOM.floor}`).join("")}" stroke="${flat.inWall}" stroke-width="5" fill="none" stroke-linejoin="round"/>
+  <path d="M46 101L200 26L354 101" fill="none" stroke="${roof[0]}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M${ROOM.left} ${ROOM.floor - 2}H${ROOM.right}" stroke="${flat.floor}" stroke-width="5"/>`;
+  var livingRoom = ({ model, palette: { flat } }) => {
+    const isOn = isActive(model.power.home);
+    const { x, y: y2 } = LAMP3;
+    const light = isOn ? `<path class="lit" d="M${x} ${y2 - 1}L160 212H240Z" fill="${flat.sun}" fill-opacity="${flat.lampLight}"/>` : "";
+    return `${light}
+    <path d="M${x} ${ROOM.top}V${y2 - 11}" stroke="${flat.inWall}" stroke-width="2"/>
+    <path d="M${x - 11} ${y2}a11 11 0 0 1 22 0Z" fill="${isOn ? flat.sun : flat.off}"/>
+    <path d="M170 200v-10a6 6 0 0 1 6-6h48a6 6 0 0 1 6 6v10ZM164 208v-12a5 5 0 0 1 9 0v6h54v-6a5 5 0 0 1 9 0v12Z" fill="${flat.sofa}"/>`;
+  };
+  var garage = ({ inWall, room }) => `<rect x="${GARAGE.left}" y="${GARAGE.top}" width="${GARAGE.right - GARAGE.left}" height="${GARAGE.floor - GARAGE.top}" fill="${room}" stroke="${inWall}" stroke-width="5" stroke-linejoin="round"/>`;
+  var applianceTop = (index) => APPLIANCE.first + index * APPLIANCE.step;
+  var applianceShapes = ({ model, palette }) => model.appliances.shown.map(({ name, isOn }, index) => {
+    const icon2 = applianceIcon(name).replace(/^<svg[^>]*>|<\/svg>$/g, "");
+    const size = APPLIANCE.icon / 26;
+    return `<g transform="translate(${APPLIANCE.x} ${applianceTop(index)}) scale(${size.toFixed(3)})" fill="none" stroke="${isOn ? palette.home : palette.flat.off}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon2}</g>`;
+  }).join("");
+  var applianceLabels = ({ model }) => model.appliances.shown.flatMap(({ entity, name, isOn, power }, index) => {
+    const top = applianceTop(index);
+    const { x, icon: icon2, room } = APPLIANCE;
+    const value = isOn ? powerText(power) : "Off";
+    return [
+      {
+        entity,
+        at: [x + icon2 + 5, top + 15],
+        room: room - icon2 - 5,
+        lines: [{ text: value, size: 10.5, weight: 700, color: isOn ? void 0 : DIM2 }]
+      },
+      { entity, at: [x, top + 33], room, isCut: true, lines: [{ text: name, size: 9.5, weight: 500 }] }
+    ];
+  });
+  var batteryLabels = (view) => {
+    const column2 = columnOf(view, "battery");
+    if (!column2) {
+      return [];
+    }
+    const { battery: power } = view.model.power;
+    const level = {
+      id: "level",
+      at: [72, 114],
+      room: 36,
+      lines: [{ text: column2.value, size: 14, weight: 700 }]
+    };
+    if (!isActive(power)) {
+      return [level];
+    }
+    const word = {
+      text: column2.state.short,
+      size: 10,
+      weight: 600,
+      color: stateColor(column2.state, view.palette)
+    };
+    const value = { text: powerText(power), size: 13, weight: 700, isValue: true };
+    return [level, { id: "battery", at: [4, 178], room: 56, lines: [value, word] }];
+  };
+  var PLACES = {
+    solar: { at: [200, 58], anchor: "middle", room: 96, size: 15, small: 10 },
+    home: { at: [200, 156], anchor: "middle", room: 88, size: 19, small: 10, name: false },
+    grid: { at: [397, 52], anchor: "end", room: 66, size: 15, small: 10 }
+  };
+  var INSIDE_HOUSE = {
+    height: (view) => cableDepth(view) + 10,
+    background: () => "",
+    draw: (view) => {
+      const { model, palette } = view;
+      const { flat } = palette;
+      const { parts } = model;
+      return [
+        `<path d="M${-BEYOND} ${ROOM.floor}H${BEYOND}v${BEYOND}H${-BEYOND}Z" fill="${flat.soil}"/>`,
+        roomShapes(view),
+        livingRoom(view),
+        hasGarage(view) ? garage(flat) : "",
+        applianceShapes(view),
+        parts.solar ? panelShapes(view, onRoof3, PANEL_GAP, { frame: palette.panelFrame }) : "",
+        parts.battery ? batteryShape2(BATTERY2, view, { stroke: flat.line, line: 1.6 }) : "",
+        parts.grid ? poleShape(POLE, model.cut ? palette.alert : flat.wood, { width: 3.4, wires: BEYOND }) : "",
+        vehicleShapes(view, SPOTS)
+      ].join("");
+    },
+    drawOver: (view) => inverterShape(INVERTER, view),
+    cables: (view) => {
+      const depth = cableDepth(view);
+      return [
+        {
+          id: "solar",
+          points: [
+            [112, 66],
+            [112, 124]
+          ]
+        },
+        {
+          id: "battery",
+          points: [
+            [BATTERY2.x + BATTERY2.width, 178],
+            [109, 178],
+            [109, 152]
+          ]
+        },
+        {
+          id: "home",
+          points: [
+            [124, 136],
+            [LAMP3.x, 136],
+            [LAMP3.x, LAMP3.y + 3]
+          ]
+        },
+        {
+          id: "grid",
+          points: [
+            [POLE.x, ROOM.floor - 8],
+            [POLE.x, depth],
+            [119, depth],
+            [119, 152]
+          ]
+        },
+        ...vehicleCables(view, SPOTS)
+      ];
+    },
+    cross: (view) => [354, cableDepth(view)],
+    labels: (view) => [
+      ...batteryLabels(view),
+      ...Object.entries(PLACES).flatMap(([id, { size, small, name, ...place }]) => {
+        const column2 = columnOf(view, id);
+        const halo = id === "home" ? view.palette.flat.room : void 0;
+        return column2 ? [{ id, ...place, halo, lines: linesOf(column2, view, { size, small, name }) }] : [];
+      }),
+      ...applianceLabels(view),
+      ...vehicleLabels(view, SPOTS)
+    ],
+    areas: (view) => [
+      {
+        id: "home",
+        box: { x: WALLS5[0], y: ROOM.top, width: WALLS5[1] - WALLS5[0], height: ROOM.floor - ROOM.top }
+      },
+      { id: "level", box: BATTERY2 },
+      { id: "grid", box: { x: POLE.x - 18, y: POLE.top, width: 36, height: ROOM.floor - POLE.top } },
+      ...panelAreas(view, onRoof3, PANEL_GAP),
+      ...vehicleAreas(view, SPOTS)
+    ]
+  };
+
+  // src/cards/house/flat/line.js
+  var GROUND = 232;
+  var WALLS6 = { left: 122, right: 278, top: 112 };
+  var BATTERY3 = { x: 30, y: 150, width: 42, height: GROUND - 152 };
+  var POLE2 = { x: 356, top: 128, ground: GROUND };
+  var HALF_FULL = 55;
+  var PANEL_GAP2 = 0.055;
+  var onRoof4 = onSlope([116, 106], [192, 46], 9);
+  var SPOTS2 = {
+    car: {
+      x: 286,
+      ground: GROUND - 1,
+      label: { at: [312, 246], room: 104 },
+      cable: [
+        [WALLS6.right, 222],
+        [288, 222]
+      ]
+    },
+    motorbike: {
+      x: 80,
+      ground: GROUND - 1,
+      label: { at: [97, 246], room: 90 },
+      cable: [
+        [WALLS6.left, 222],
+        [110, 222]
+      ]
+    }
+  };
+  var houseShape = (color, width) => `
+  <g fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M20 ${GROUND}H380" stroke-opacity=".5"/>
+    <path d="M${WALLS6.left} ${WALLS6.top}V${GROUND}M${WALLS6.right} ${WALLS6.top}V${GROUND}"/>
+    <path d="M104 118L200 42L296 118"/>
+  </g>`;
+  var lightInside = ({ windowLight }, isLight2) => `<rect class="lit" x="${WALLS6.left + 2}" y="${WALLS6.top + 2}" width="${WALLS6.right - WALLS6.left - 4}" height="${GROUND - WALLS6.top - 3}" fill="${windowLight}" fill-opacity="${isLight2 ? 0.16 : 0.08}"/>`;
+  var batteryLabels2 = (view) => {
+    const column2 = columnOf(view, "battery");
+    if (!column2) {
+      return [];
+    }
+    const { model, palette } = view;
+    const { battery: power } = model.power;
+    const level = {
+      id: "level",
+      at: [BATTERY3.x + BATTERY3.width / 2, model.level < HALF_FULL ? 174 : 210],
+      anchor: "middle",
+      room: BATTERY3.width - 6,
+      lines: [{ text: column2.value, size: 13, weight: 700 }]
+    };
+    const word = {
+      text: column2.state.short || wordOf(column2, view),
+      extra: column2.extra,
+      size: 10.5,
+      weight: 600,
+      color: stateColor(column2.state, palette)
+    };
+    const value = {
+      text: isActive(power) ? powerText(power) : column2.name,
+      size: 14,
+      weight: 700,
+      isValue: true
+    };
+    return [level, { id: "battery", at: [18, 127], room: 88, lines: word.text ? [value, word] : [value] }];
+  };
+  var PLACES2 = {
+    solar: { at: [18, 58], room: 92, size: 19 },
+    home: { at: [200, 160], anchor: "middle", room: WALLS6.right - WALLS6.left - 14, size: 25 },
+    grid: { at: [386, 84], anchor: "end", room: 88, size: 17 }
+  };
+  var lineHouse = ({ lineWidth, background = () => "", extras = () => "" }) => ({
+    height: ({ model }) => model.vehicles.length ? 252 : 240,
+    background,
+    draw: (view) => {
+      const { model, palette, isLight: isLight2 } = view;
+      const { parts } = model;
+      const { line: line2 } = palette.flat;
+      return [
+        model.isLit ? lightInside(palette, isLight2) : "",
+        houseShape(line2, lineWidth),
+        parts.solar ? panelShapes(view, onRoof4, PANEL_GAP2, { frame: line2 }) : "",
+        parts.battery ? batteryShape2(BATTERY3, view, { stroke: line2, line: lineWidth, glow: 0.55 }) : "",
+        parts.grid ? poleShape(POLE2, model.cut ? palette.alert : line2, { width: lineWidth + 0.4 }) : "",
+        vehicleShapes(view, SPOTS2),
+        extras(palette.flat)
+      ].join("");
+    },
+    cables: (view) => [
+      {
+        id: "solar",
+        points: [
+          [150, 86],
+          [150, 104],
+          [200, 104],
+          [200, 124]
+        ]
+      },
+      {
+        id: "battery",
+        points: [
+          [BATTERY3.x + BATTERY3.width, 204],
+          [152, 204]
+        ]
+      },
+      {
+        id: "grid",
+        points: [
+          [POLE2.x, 204],
+          [248, 204]
+        ]
+      },
+      ...vehicleCables(view, SPOTS2)
+    ],
+    cross: [303, 204],
+    labels: (view) => [
+      ...batteryLabels2(view),
+      ...Object.entries(PLACES2).flatMap(([id, { size, ...place }]) => {
+        const column2 = columnOf(view, id);
+        return column2 ? [{ id, ...place, lines: linesOf(column2, view, { size }) }] : [];
+      }),
+      ...vehicleLabels(view, SPOTS2)
+    ],
+    areas: (view) => [
+      { id: "home", box: { x: WALLS6.left, y: WALLS6.top, width: 156, height: GROUND - WALLS6.top } },
+      { id: "level", box: BATTERY3 },
+      { id: "grid", box: { x: POLE2.x - 18, y: POLE2.top, width: 36, height: GROUND - POLE2.top } },
+      ...panelAreas(view, onRoof4, PANEL_GAP2),
+      ...vehicleAreas(view, SPOTS2)
+    ]
+  });
+  var CELL = 14;
+  var paper = ({ size, scale, palette: { flat } }) => {
+    const step = CELL * scale;
+    const linesTo = (end, draw) => Array.from({ length: Math.ceil(end / step) }, (_, i) => draw((i * step).toFixed(1)));
+    const upright = linesTo(size.width, (x) => `M${x} 0V${size.height}`);
+    const level = linesTo(size.height, (y2) => `M0 ${y2}H${size.width}`);
+    return [
+      `<rect width="${size.width}" height="${size.height}" fill="${flat.paper}"/>`,
+      `<path d="${[...upright, ...level].join("")}" stroke="${flat.grid}" stroke-opacity=".07"/>`
+    ].join("");
+  };
+  var measures = ({ measure }) => `<path d="M${WALLS6.left} 238H${WALLS6.right}M${WALLS6.left} 235v6M${WALLS6.right} 235v6M302 44V${GROUND - 34}M298 44h8M298 ${GROUND - 34}h8" stroke="${measure}" stroke-width=".8" fill="none"/>`;
+  var LINE_HOUSE = lineHouse({ lineWidth: 2.4 });
+  var BLUEPRINT_HOUSE = lineHouse({ lineWidth: 1.6, background: paper, extras: measures });
+
+  // src/cards/house/flat/picture.js
+  var SKY = 16;
+  var GROUND2 = 150 + SKY;
+  var y = (value) => value + SKY;
+  var WALLS7 = { x: 122, y: y(66), width: 166, height: 84 };
+  var BATTERY4 = { x: 66, y: y(92), width: 30, height: 57 };
+  var INVERTER2 = { x: 160, y: y(88), width: 24, height: 29 };
+  var POLE3 = { x: 368, top: y(38), ground: GROUND2 };
+  var UNDERGROUND = GROUND2 + 13;
+  var WINDOWS3 = [224, 256];
+  var WINDOW2 = { y: y(88), width: 24, height: 26 };
+  var DAY2 = { from: 360, to: 1110 };
+  var SUN = { left: 24, right: 364, low: y(26), rise: 24, radius: 11 };
+  var BEYOND2 = 2e3;
+  var PANEL_GAP3 = 0.015;
+  var TEXT_ON_SOIL = GROUND2 + 30;
+  var onRoof5 = (along, up) => {
+    const [left, right] = [120 + 18 * up, 290 - 18 * up];
+    return [left + (right - left) * along, y(64 - 37 * up)];
+  };
+  var SPOTS3 = {
+    car: {
+      x: 298,
+      ground: GROUND2 + 1,
+      label: { at: [325, TEXT_ON_SOIL], room: 116 },
+      cable: [
+        [288, y(134)],
+        [302, y(141)]
+      ]
+    },
+    motorbike: {
+      x: 18,
+      ground: GROUND2 + 1,
+      label: { at: [42, TEXT_ON_SOIL], room: 78 },
+      cable: [
+        [122, y(146)],
+        [104, y(153)],
+        [56, y(153)],
+        [48, y(145)]
+      ]
+    }
+  };
+  var sunOrMoon = ({ model, palette: { flat } }) => {
+    if (model.isNight) {
+      return `<path class="moon" d="M60 ${y(12)}a13 13 0 1 0 12 18a10 10 0 0 1-12-18Z" fill="${flat.moon}"/>`;
+    }
+    const part = Math.max(0.03, Math.min(0.97, (model.minute - DAY2.from) / (DAY2.to - DAY2.from)));
+    const x = SUN.left + (SUN.right - SUN.left) * part;
+    const height = SUN.low - SUN.rise * Math.sin(Math.PI * part);
+    const circle2 = (radius, opacity) => `<circle class="sun" cx="${x.toFixed(1)}" cy="${height.toFixed(1)}" r="${radius}" fill="${flat.sun}" fill-opacity="${opacity}"/>`;
+    return circle2(SUN.radius * 1.6, 0.22) + circle2(SUN.radius, 1);
+  };
+  var ground = ({ grass, soil }) => `<path d="M${-BEYOND2} ${GROUND2}H${BEYOND2}v6H${-BEYOND2}Z" fill="${grass}"/><path d="M${-BEYOND2} ${GROUND2 + 6}H${BEYOND2}v${BEYOND2}H${-BEYOND2}Z" fill="${soil}"/>`;
+  var tree = ({ leaves, wood }) => `<path d="M36 ${GROUND2 - 20}V${GROUND2}" stroke="${wood}" stroke-width="4"/><circle cx="36" cy="${GROUND2 - 25}" r="15" fill="${leaves}"/>`;
+  var houseShape2 = ({ model, palette }) => {
+    const { flat, walls, roof, windowFrame } = palette;
+    const { x, width, height } = WALLS7;
+    const glass = model.isLit ? flat.glassLit : flat.glass;
+    const windows = WINDOWS3.map((left) => {
+      const [middle, centre] = [left + WINDOW2.width / 2, WINDOW2.y + WINDOW2.height / 2];
+      return `<rect x="${left}" y="${WINDOW2.y}" width="${WINDOW2.width}" height="${WINDOW2.height}" rx="2" fill="${glass}" stroke="${windowFrame}" stroke-width="2.4"/><path d="M${middle} ${WINDOW2.y}v${WINDOW2.height}M${left} ${centre}h${WINDOW2.width}" stroke="${windowFrame}" stroke-width="1.6"/>`;
+    });
+    return [
+      `<rect x="${x}" y="${WALLS7.y}" width="${width}" height="${height}" fill="${walls.gable[0]}"/>`,
+      `<rect x="${x}" y="${WALLS7.y}" width="${width}" height="8" fill="#000" fill-opacity=".1"/>`,
+      `<path d="M106 ${y(70)}L132 ${y(20)}H278L304 ${y(70)}Z" fill="${roof[0]}"/>`,
+      `<rect x="196" y="${y(101)}" width="21" height="49" rx="2" fill="${flat.door}"/>`,
+      `<circle cx="212" cy="${y(126)}" r="1.6" fill="${flat.glassLit}"/>`,
+      ...windows
+    ].join("");
+  };
+  var panelNumbers = (view) => {
+    if (!view.solarNumbers || view.model.solarSources.length < 2) {
+      return [];
+    }
+    const groups = panelGroups2(view, onRoof5, PANEL_GAP3);
+    const room = 150 / groups.length;
+    return groups.filter(({ power }) => power >= 0.02).map(({ id, from, to, power }) => ({
+      id,
+      at: onRoof5((from + to) / 2, 0.42),
+      anchor: "middle",
+      room,
+      halo: view.palette.panelEdge,
+      lines: [
+        { text: powerText(power), size: 12, weight: 700, isValue: true, color: view.palette.panelText }
+      ]
+    }));
+  };
+  var PICTURE_HOUSE = {
+    hasNumbersOnTop: true,
+    height: ({ model }) => model.vehicles.length ? TEXT_ON_SOIL + 4 : UNDERGROUND + 6,
+    background: ({ size, model, palette: { flat } }, layer) => `<rect width="${size.width}" height="${size.height}" fill="${layer.gradient(model.isNight ? flat.nightSky : flat.sky)}"/>`,
+    draw: (view) => {
+      const { model, palette } = view;
+      const { flat } = palette;
+      const { parts } = model;
+      const hasMotorbike = model.vehicles.some(({ id }) => id === "motorbike");
+      return [
+        sunOrMoon(view),
+        ground(flat),
+        hasMotorbike ? "" : tree(flat),
+        houseShape2(view),
+        parts.solar ? panelShapes(view, onRoof5, PANEL_GAP3, { frame: palette.panelFrame, rows: [0.24, 0.49, 0.75] }) : "",
+        parts.battery ? batteryShape2(BATTERY4, view, { stroke: flat.line }) : "",
+        parts.grid ? poleShape(POLE3, flat.wood, { width: 4, wires: BEYOND2 }) : "",
+        vehicleShapes(view, SPOTS3)
+      ].join("");
+    },
+    drawOver: (view) => inverterShape(INVERTER2, view),
+    cables: (view) => [
+      {
+        id: "solar",
+        points: [
+          [172, y(66)],
+          [172, y(90)]
+        ]
+      },
+      {
+        id: "battery",
+        points: [
+          [BATTERY4.x + BATTERY4.width, y(104)],
+          [162, y(104)]
+        ]
+      },
+      {
+        id: "home",
+        points: [
+          [182, y(95)],
+          [WINDOWS3[0] - 2, y(95)]
+        ]
+      },
+      {
+        id: "grid",
+        points: [
+          [POLE3.x, GROUND2 - 12],
+          [POLE3.x, UNDERGROUND],
+          [172, UNDERGROUND],
+          [172, y(115)]
+        ]
+      },
+      ...vehicleCables(view, SPOTS3)
+    ],
+    cross: [250, UNDERGROUND],
+    labels: (view) => [...panelNumbers(view), ...vehicleLabels(view, SPOTS3)],
+    areas: (view) => [
+      { id: "home", box: WALLS7 },
+      { id: "level", box: BATTERY4 },
+      { id: "grid", box: { x: POLE3.x - 18, y: POLE3.top, width: 36, height: GROUND2 - POLE3.top } },
+      ...panelAreas(view, onRoof5, PANEL_GAP3),
+      ...vehicleAreas(view, SPOTS3)
+    ]
+  };
+
+  // src/cards/house/flat/ring.js
+  var HOME = { x: 200, y: 148, radius: 54 };
+  var SMALL = 27;
+  var NODES = {
+    solar: { x: 200, y: 33 },
+    battery: { x: 59, y: 148 },
+    grid: { x: 341, y: 148 },
+    car: { x: 346, y: 36 },
+    motorbike: { x: 54, y: 36 }
+  };
+  var ICONS3 = {
+    solar: '<circle cx="13" cy="13" r="5"/><path d="M13 1v3M13 22v3M1 13h3M22 13h3M4.500 4.500l2 2M19.500 19.500l2 2M4.500 21.500l2-2M19.500 6.500l2-2"/>',
+    grid: '<path d="M7 25L11 2h4l4 23M5 8h16M7 14h12M9 14l9 10M17 14L8 24"/>',
+    car: '<path d="M2 17v-4l3-1 3-6h10l3 6 3 1v4zM6 12h14"/><circle cx="7.500" cy="18.500" r="2"/><circle cx="18.500" cy="18.500" r="2"/>',
+    motorbike: '<circle cx="6" cy="18" r="4"/><circle cx="20" cy="18" r="4"/><path d="M6 18l5-6h6l3 6M17 12l-1-4h4M9 12h4"/>'
+  };
+  var SPOTS4 = {
+    car: {
+      label: { at: [NODES.car.x, 80], room: 100 },
+      cable: [
+        [243, 111],
+        [322, 52]
+      ]
+    },
+    motorbike: {
+      label: { at: [NODES.motorbike.x, 80], room: 100 },
+      cable: [
+        [157, 111],
+        [78, 52]
+      ]
+    }
+  };
+  var arc = ({ x, y: y2, radius }, { from = 0, share, color, width }) => {
+    const whole = 2 * Math.PI * radius;
+    return `<circle cx="${x}" cy="${y2}" r="${radius}" fill="none" stroke="${color}" stroke-width="${width}" stroke-dasharray="${(whole * share).toFixed(1)} ${whole.toFixed(1)}" stroke-dashoffset="${(-whole * from).toFixed(1)}" transform="rotate(-90 ${x} ${y2})"/>`;
+  };
+  var sharesOf = ({ model, palette }) => {
+    const positive = (value) => Math.max(0, value || 0);
+    const home = positive(model.power.home);
+    if (!isActive(home)) {
+      return [];
+    }
+    const solar = Math.min(positive(model.power.solar), home);
+    const battery = Math.min(positive(model.power.battery), home - solar);
+    const rest = home - solar - battery;
+    return [
+      { share: solar / home, color: palette.solar },
+      { share: battery / home, color: palette.battery },
+      { share: rest / home, color: model.cut ? palette.battery : gridColor(model, palette) }
+    ].filter(({ share }) => share > 0.01);
+  };
+  var GAP3 = 8e-3;
+  var homeShape = (view) => {
+    const { flat } = view.palette;
+    const { x, y: y2, radius } = HOME;
+    const shares = sharesOf(view);
+    let from = 0;
+    const parts = shares.map(({ share, color }) => {
+      const part = arc(HOME, { from, share: shares.length > 1 ? share - GAP3 : 1, color, width: 7 });
+      from += share;
+      return part.replace("<circle", '<circle class="share"');
+    });
+    return `<circle cx="${x}" cy="${y2}" r="${radius}" fill="${flat.disc}" stroke="${flat.ring}" stroke-width="7"/>${parts.join("")}<path d="M186 128L200 116L214 128M189 126V139H211V126" fill="none" stroke="${INK2}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  };
+  var nodeShape = (id, color, { palette: { flat } }) => {
+    const { x, y: y2 } = NODES[id];
+    return `<circle cx="${x}" cy="${y2}" r="${SMALL}" fill="${flat.disc}" stroke="${color}" stroke-width="2.6"/><g transform="translate(${x - 13} ${y2 - 13})" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICONS3[id]}</g>`;
+  };
+  var batteryNode = ({ model, palette }) => {
+    const { flat } = palette;
+    const circle2 = { ...NODES.battery, radius: SMALL };
+    const track = `<circle cx="${circle2.x}" cy="${circle2.y}" r="${SMALL}" fill="${flat.disc}" stroke="${flat.ring}" stroke-width="5"/>`;
+    const share = (model.level || 0) / 100;
+    const charge = arc(circle2, { share, color: levelColor(model.alert, palette), width: 5 });
+    return track + charge.replace("<circle", '<circle class="charge"');
+  };
+  var PLACES3 = {
+    home: { at: [200, 163], anchor: "middle", room: 88, size: 20, small: 10, name: false },
+    grid: { at: [NODES.grid.x, 194], anchor: "middle", room: 112, size: 16 }
+  };
+  var batteryLabels3 = (view) => {
+    const column2 = columnOf(view, "battery");
+    if (!column2) {
+      return [];
+    }
+    const { battery: power } = view.model.power;
+    const { x, y: y2 } = NODES.battery;
+    const level = { text: column2.value, size: 14, weight: 700 };
+    const short = { ...column2, state: { ...column2.state, text: column2.state.short || column2.state.text } };
+    const value = isActive(power) ? powerText(power) : "0 W";
+    return [
+      { id: "level", at: [x, y2 + 5], anchor: "middle", room: 40, lines: [level] },
+      {
+        id: "battery",
+        at: [x, 194],
+        anchor: "middle",
+        room: 112,
+        lines: linesOf(short, view, { size: 16, value })
+      }
+    ];
+  };
+  var solarLabels = (view) => {
+    const column2 = columnOf(view, "solar");
+    if (!column2) {
+      return [];
+    }
+    const { vehicles, solarSources } = view.model;
+    const isThere2 = (id) => vehicles.some((vehicle) => vehicle.id === id);
+    const sum2 = solarSources.map(({ power }) => powerText(power)).join(" + ");
+    const hasSun = isActive(view.model.power.solar);
+    const showsSum = hasSun && view.solarSplit && solarSources.length > 1 && !isThere2("motorbike");
+    return [
+      {
+        id: "solar",
+        at: [236, 24],
+        room: isThere2("car") ? 76 : 150,
+        lines: linesOf(column2, view, { size: 17 })
+      },
+      ...showsSum ? [
+        {
+          id: "solar",
+          at: [164, 37],
+          anchor: "end",
+          room: 150,
+          lines: [{ text: sum2, size: 10, weight: 500 }]
+        }
+      ] : []
+    ];
+  };
+  var areaOf = (id, { x, y: y2, radius = SMALL }) => ({
+    id,
+    box: { x: x - radius, y: y2 - radius, width: 2 * radius, height: 2 * radius }
+  });
+  var RING_HOUSE = {
+    height: () => 226,
+    background: () => "",
+    draw: (view) => {
+      const { model, palette } = view;
+      const { parts, power, cut, vehicles } = model;
+      const { off } = palette.flat;
+      return [
+        homeShape(view),
+        parts.solar ? nodeShape("solar", isActive(power.solar) ? palette.solar : off, view) : "",
+        parts.battery ? batteryNode(view) : "",
+        parts.grid ? nodeShape("grid", cut || !isActive(power.grid) ? off : gridColor(model, palette), view) : "",
+        ...vehicles.map(({ id, isAway }) => nodeShape(id, isAway ? off : palette.vehicle, view))
+      ].join("");
+    },
+    cables: (view) => [
+      {
+        id: "solar",
+        points: [
+          [200, 62],
+          [200, 90]
+        ]
+      },
+      {
+        id: "battery",
+        points: [
+          [90, 148],
+          [142, 148]
+        ]
+      },
+      {
+        id: "grid",
+        points: [
+          [312, 148],
+          [258, 148]
+        ]
+      },
+      ...vehicleCables(view, SPOTS4)
+    ],
+    cross: [285, 148],
+    labels: (view) => [
+      ...batteryLabels3(view),
+      ...solarLabels(view),
+      ...Object.entries(PLACES3).flatMap(([id, { size, small, name, ...place }]) => {
+        const column2 = columnOf(view, id);
+        return column2 ? [{ id, ...place, lines: linesOf(column2, view, { size, small, name }) }] : [];
+      }),
+      ...vehicleLabels(view, SPOTS4)
+    ],
+    areas: ({ model: { vehicles } }) => [
+      areaOf("home", HOME),
+      areaOf("solar", NODES.solar),
+      areaOf("level", NODES.battery),
+      areaOf("grid", NODES.grid),
+      ...vehicles.map(({ id }) => areaOf(id, NODES[id]))
+    ]
+  };
+
+  // src/cards/house/flat/scene.js
+  var HOUSES2 = {
+    line: LINE_HOUSE,
+    picture: PICTURE_HOUSE,
+    inside: INSIDE_HOUSE,
+    blueprint: BLUEPRINT_HOUSE,
+    ring: RING_HOUSE
+  };
+  var isFlat = (view) => view in HOUSES2;
+  var WIDTH2 = 400;
+  var SIDE = 6;
+  var UNDER_DAY_BAR = 38;
+  var UNDER_NUMBERS = { usual: 88, narrow: 101 };
+  var MAIN_NUMBERS = ["battery", "level", "solar", "home", "grid"];
+  var TEXT = { units: 10.5, wanted: 10, most: 14, grow: 1.25, readable: 8.6 };
+  var FINGER = 26;
+  var flatPalette = ({ isLight: isLight2, config }) => {
+    const isBlueprint = config.view === "blueprint";
+    const index = isLight2 && !isBlueprint ? 0 : 1;
+    const flat = Object.fromEntries(Object.entries(FLAT_COLORS).map(([name, pair2]) => [name, pair2[index]]));
+    const { roof, walls, car_color: carColor } = config;
+    const palette = makePalette({ isLight: index === 0, roof, walls, carColor });
+    if (!isBlueprint) {
+      return { ...palette, flat };
+    }
+    const { dayBar, sellingText, peakText, gridText, lowText, vehicle } = BLUEPRINT;
+    const texts = { dayBar, sellingText, peakText, gridText, lowText, vehicle };
+    return { ...palette, ...texts, flat: { ...flat, ...BLUEPRINT } };
+  };
+  var textUnitFor = (unit, scale) => {
+    const [wanted, most] = [TEXT.wanted, TEXT.most].map((pixels) => pixels * scale / TEXT.units);
+    return Math.min(Math.max(unit, Math.min(unit * TEXT.grow, wanted)), most);
+  };
+  var placeHouse = (view, hasColumns) => {
+    const { size, scale, spaceBelow, isNarrow, flatHouse } = view;
+    const under = hasColumns ? UNDER_NUMBERS[isNarrow ? "narrow" : "usual"] : UNDER_DAY_BAR;
+    const top = under * scale;
+    const bottom = size.height - (spaceBelow - 10) * scale;
+    const height = flatHouse.height(view);
+    const unit = Math.max(0.05, Math.min((size.width - 2 * SIDE) / WIDTH2, (bottom - top) / height));
+    return {
+      hasColumns,
+      unit,
+      textUnit: textUnitFor(unit, scale),
+      left: (size.width - WIDTH2 * unit) / 2,
+      top: top + Math.max(0, bottom - top - height * unit) / 2
+    };
+  };
+  var makeFlatView = (model, { size, isLight: isLight2, card, spaceBelow, config }) => {
+    const scale = scaleFor(size);
+    const view = {
+      flatHouse: HOUSES2[config.view],
+      isBlueprint: config.view === "blueprint",
+      model,
+      size,
+      isLight: isLight2,
+      card,
+      scale,
+      spaceBelow,
+      isNarrow: isNarrowAt(size.width, scale),
+      hasPartLabels: true,
+      // the numbers at the top have a mark in their colour, and no line to the house
+      solarSplit: config.solar_split,
+      solarNumbers: config.solar_numbers,
+      showArrows: config.arrows,
+      lineStyle: config.line_style,
+      byPower: config.flow_speed,
+      palette: flatPalette({ isLight: isLight2, config })
+    };
+    const inside = placeHouse(view, false);
+    const isReadable = TEXT.units * inside.textUnit >= TEXT.readable * Math.min(1, scale);
+    const isInside = !view.flatHouse.hasNumbersOnTop && isReadable;
+    const place = isInside ? inside : placeHouse(view, true);
+    const camera = ([x, y2]) => [place.left + x * place.unit, place.top + y2 * place.unit];
+    return { ...view, ...place, camera };
+  };
+  var inUnits = ({ left, top, unit }, svg) => `<g transform="translate(${left.toFixed(1)} ${top.toFixed(1)}) scale(${unit.toFixed(4)})">${svg}</g>`;
+  var drawFlatHouse = (view, id) => {
+    const { flatHouse, camera } = view;
+    const layer = new Layer(camera, id);
+    layer.add(flatHouse.background(view, layer));
+    layer.add(inUnits(view, flatHouse.draw(view)));
+    return layer.toString();
+  };
+  var isThere = ({ parts, vehicles }, id) => {
+    const kind = { level: "battery", battery: "battery", solar: "solar", grid: "grid" }[id];
+    return kind ? parts[kind] : id === "home" || id.startsWith("solar-") || vehicles.some((item) => item.id === id);
+  };
+  var directed = ({ id, points }, power) => ["battery", "grid"].includes(id) && power < 0 ? [...points].reverse() : points;
+  var drawArrowAt = (layer, points, cable2, view) => {
+    const [from, to] = points.slice(-2);
+    drawArrow(layer, { from, to, color: cable2.color, isLarge: cable2.isPeak }, view);
+  };
+  var drawFlatFlow = (view, id) => {
+    const { flatHouse, camera, model, palette } = view;
+    const { power, cut, isPeak } = model;
+    const layer = new Layer(camera, id);
+    const colors = { ...palette, grid: gridColor(model, palette) };
+    const arrows = [];
+    for (const cable2 of flatHouse.cables(view).filter((item) => isThere(model, item.id))) {
+      const flow = cable2.power ?? power[cable2.id];
+      const points = directed(cable2, flow);
+      if (cable2.id === "grid" && cut) {
+        drawCutCable(layer, points, view);
+        continue;
+      }
+      const isBuying = cable2.id === "grid" && flow > 0;
+      const line2 = {
+        color: colors[cable2.id],
+        ...cable2,
+        points,
+        power: flow,
+        isMoving: isActive(flow),
+        isPeak: isPeak && isBuying
+      };
+      drawCable(layer, line2, view);
+      if (view.showArrows && line2.isMoving) {
+        arrows.push(() => drawArrowAt(layer, points, line2, view));
+      }
+    }
+    if (flatHouse.drawOver) {
+      layer.add(inUnits(view, flatHouse.drawOver(view)));
+    }
+    arrows.forEach((draw) => draw());
+    if (model.parts.grid && cut) {
+      const { cross } = flatHouse;
+      drawCross(layer, typeof cross === "function" ? cross(view) : cross, view);
+    }
+    return layer.toString();
+  };
+  var placedLabels = (view) => view.flatHouse.labels(view).filter(({ id }) => !view.hasColumns || !MAIN_NUMBERS.includes(id)).map((label) => placeLabel(label, view)).filter(Boolean);
+  var drawFlatLabels = (view) => {
+    const svg = drawTop(view) + placedLabels(view).map((label) => label.svg).join("");
+    if (!view.isBlueprint) {
+      return svg;
+    }
+    const { text: text2, dimText } = BLUEPRINT;
+    return `<g style="--primary-text-color:${text2};--secondary-text-color:${dimText}">${svg}</g>`;
+  };
+  var drawFlatLayers = (view, id) => ({
+    house: drawFlatHouse(view, `${id}h`),
+    flow: drawFlatFlow(view, `${id}f`),
+    labels: drawFlatLabels(view)
+  });
+  var cornersOf2 = ({ box, corners }) => corners || [
+    [box.x, box.y],
+    [box.x + box.width, box.y + box.height]
+  ];
+  var flatAreas = (view) => {
+    const { flatHouse, model, camera } = view;
+    const parts = flatHouse.areas(view).filter(({ id }) => isThere(model, id)).map((area) => {
+      const points = cornersOf2(area).map(camera);
+      const box = boxOf(points);
+      const shape = area.corners && points.map(([x, y2]) => [x - box.left, y2 - box.top]);
+      return { id: area.id, ...shape ? { ...box, shape } : atLeast(FINGER, box) };
+    });
+    const labels2 = placedLabels(view).filter(({ id }) => id).map(({ id, box }) => ({ id, ...box }));
+    return [...parts, ...labels2, ...view.hasColumns ? numberAreas(view) : []];
+  };
+
   // src/cards/house/drawing/parking.js
   var FRONT_Y = { usual: -2.05, behindPath: -3.3 };
   var CHARGER_Z = 0.42;
-  var frontLead = (chargerX, y, end) => {
+  var frontLead = (chargerX, y2, end) => {
     const [endX, endY, endZ] = end;
     return [
       [chargerX, -0.1, CHARGER_Z - 0.15],
       [chargerX, -0.4, 0.02],
-      [chargerX + 0.05, y + 1.75, 0.02],
+      [chargerX + 0.05, y2 + 1.75, 0.02],
       [endX, endY + 0.35, endZ + 0.05],
       end
     ];
@@ -9418,12 +10549,12 @@ dialog h3 {
     const chargerX = inverterX + 0.93;
     const bend = inverterX + 0.5;
     const x = inverterX + 0.75;
-    const y = hasPath ? FRONT_Y.behindPath : FRONT_Y.usual;
+    const y2 = hasPath ? FRONT_Y.behindPath : FRONT_Y.usual;
     const { bikeBesideCar } = parking;
-    const bike = hasBoth ? { x: x + bikeBesideCar.x, y: y + bikeBesideCar.y } : { x, y: y + 0.25 };
+    const bike = hasBoth ? { x: x + bikeBesideCar.x, y: y2 + bikeBesideCar.y } : { x, y: y2 + 0.25 };
     const bikeLabelX = bike.x + (hasBoth ? 0.55 : MOTORBIKE.length / 2 + 0.45);
     return {
-      corners: parking.frontCorners(y, hasBoth),
+      corners: parking.frontCorners(y2, hasBoth),
       charger: { x: chargerX, z: CHARGER_Z },
       feed: [
         [inverterX + 0.15, CABLE_Y, 0.74],
@@ -9435,14 +10566,14 @@ dialog h3 {
       spots: {
         car: {
           x,
-          y,
-          label: [x + CAR.length / 2 + 0.45, y - 0.72, 0],
-          lead: frontLead(chargerX, y, [x + 0.28, y + 0.75, 0.64])
+          y: y2,
+          label: [x + CAR.length / 2 + 0.45, y2 - 0.72, 0],
+          lead: frontLead(chargerX, y2, [x + 0.28, y2 + 0.75, 0.64])
         },
         motorbike: {
           ...bike,
-          label: [bikeLabelX, y - 0.72, 0],
-          lead: frontLead(chargerX, y, [bike.x + 0.62, bike.y + 0.05, 0.56])
+          label: [bikeLabelX, y2 - 0.72, 0],
+          lead: frontLead(chargerX, y2, [bike.x + 0.62, bike.y + 0.05, 0.56])
         }
       }
     };
@@ -9453,7 +10584,7 @@ dialog h3 {
     const x = -3.35;
     const label = [-2.2, 0.3, 0];
     const lying = [-0.6, 0.75, 0.03];
-    const { y, z } = GABLE_CHARGER;
+    const { y: y2, z } = GABLE_CHARGER;
     const bikeBesideCar = {
       x: -1.75,
       y: -0.25,
@@ -9475,8 +10606,8 @@ dialog h3 {
         [inverterX - 0.09, CABLE_Y, 0.68],
         [inverterX - 0.09, CABLE_Y, 0.03],
         [CABLE_Y, CABLE_Y, 0.03],
-        [CABLE_Y, y, 0.03],
-        [CABLE_Y, y, z - 0.22]
+        [CABLE_Y, y2, 0.03],
+        [CABLE_Y, y2, z - 0.22]
       ],
       arrow: { from: [1.2, CABLE_Y, 0.03], to: [0.6, CABLE_Y, 0.03] },
       spots: {
@@ -9485,12 +10616,12 @@ dialog h3 {
       }
     };
   };
-  var PLACES = { driveway, front };
+  var PLACES4 = { driveway, front };
   var parkingFor = ({ house, vehicles, chosen, hasPath, area, corners }) => {
     if (!vehicles.length) {
       return null;
     }
-    const make = (name) => PLACES[name](house, vehicles.length > 1, hasPath);
+    const make = (name) => PLACES4[name](house, vehicles.length > 1, hasPath);
     if (chosen !== "auto") {
       return make(chosen);
     }
@@ -9500,31 +10631,27 @@ dialog h3 {
   };
 
   // src/cards/house/drawing/scene.js
-  var USUAL2 = { width: 410, height: 262 };
-  var MAX_SCALE = 1.35;
-  var SMALLEST_WIDTH = 225;
-  var NARROW = 330;
-  var ROOM = {
+  var ROOM2 = {
     top: { over: 91, under: 0 },
     beside: { over: 62, under: 15 },
     both: { over: 117, under: 15 }
   };
-  var UNDER_DAY_BAR = 36;
-  var UNDER_NUMBERS = { usual: 86, narrow: 99 };
+  var UNDER_DAY_BAR2 = 36;
+  var UNDER_NUMBERS2 = { usual: 86, narrow: 99 };
   var POLE_MARGIN = 14;
-  var scaleFor = ({ width, height }) => {
-    const smallest = Math.min(1, width / SMALLEST_WIDTH);
-    return Math.max(smallest, Math.min(MAX_SCALE, width / USUAL2.width, height / USUAL2.height));
-  };
   var inOrder = (columns, ids) => [...columns].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
-  var makeView = (readings, { size, isLight: isLight2, card, spaceBelow, config }) => {
+  var makeView = (readings, options) => {
+    const { size, isLight: isLight2, card, spaceBelow, config } = options;
+    if (isFlat(config.view)) {
+      return makeFlatView(readings, options);
+    }
     const scale = scaleFor(size);
-    const isNarrow = size.width / scale < NARROW;
+    const isNarrow = isNarrowAt(size.width, scale);
     const hasColumns = config.labels !== "beside";
     const house = HOUSES[config.view];
     const model = { ...readings, columns: inOrder(readings.columns, house.columns) };
     const gridLine = withEnd(house.gridLines[config.grid_line], config.grid_pole);
-    const room = ROOM[config.labels];
+    const room = ROOM2[config.labels];
     const area = {
       left: 0,
       right: size.width * 0.99,
@@ -9553,7 +10680,7 @@ dialog h3 {
       hasColumns,
       hasPartLabels: config.labels !== "top",
       labelSpace: {
-        top: (hasColumns ? UNDER_NUMBERS[isNarrow ? "narrow" : "usual"] : UNDER_DAY_BAR) * scale,
+        top: (hasColumns ? UNDER_NUMBERS2[isNarrow ? "narrow" : "usual"] : UNDER_DAY_BAR2) * scale,
         bottom: size.height - (spaceBelow - 12) * scale
       },
       solarSplit: config.solar_split,
@@ -9571,17 +10698,15 @@ dialog h3 {
       palette: makePalette({ isLight: isLight2, roof: config.roof, walls: config.walls, carColor: config.car_color })
     };
   };
-  var drawLayers = (view, id) => ({
-    house: drawHouse(view, `${id}h`),
-    flow: drawFlow(view, `${id}f`),
-    labels: drawLabels(view) + drawVehicleLabels(view)
-  });
-  var boxOf = (projected) => {
-    const xs = projected.map(([x]) => x);
-    const ys = projected.map(([, y]) => y);
-    const left = Math.min(...xs);
-    const top = Math.min(...ys);
-    return { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
+  var drawLayers = (view, id) => {
+    if (view.flatHouse) {
+      return drawFlatLayers(view, id);
+    }
+    return {
+      house: drawHouse(view, `${id}h`),
+      flow: drawFlow(view, `${id}f`),
+      labels: drawLabels(view) + drawVehicleLabels(view)
+    };
   };
   var boxAround = (points, camera) => boxOf(points.map(camera));
   var solarAreas = (view) => {
@@ -9591,17 +10716,8 @@ dialog h3 {
     return panelGroups(view).map((group2) => {
       const outline = groupOutline(group2, view, TAP_MARGIN);
       const box = boxOf(outline);
-      return { id: group2.id, ...box, shape: outline.map(([x, y]) => [x - box.left, y - box.top]) };
+      return { id: group2.id, ...box, shape: outline.map(([x, y2]) => [x - box.left, y2 - box.top]) };
     });
-  };
-  var atLeast = (size, { left, top, width, height }) => {
-    const [moreWidth, moreHeight] = [width, height].map((side) => Math.max(0, size - side));
-    return {
-      left: left - moreWidth / 2,
-      top: top - moreHeight / 2,
-      width: width + moreWidth,
-      height: height + moreHeight
-    };
   };
   var pictureAreas = (view) => {
     const { camera, house, gridLine } = view;
@@ -9617,50 +10733,20 @@ dialog h3 {
       parts.grid && { id: "grid", ...atLeast(2 * POLE_MARGIN, boxAround(gridLine.tap, camera)) }
     ].filter(Boolean);
   };
-  var batteryAreas = ({ left, width }, { scale, isNarrow }) => {
-    const top = (offset) => (NUMBERS_TOP + offset) * scale;
-    const height = (value) => value * scale;
-    const areas = [{ id: "level", left, top: top(-14), width, height: height(18) }];
-    if (isNarrow) {
-      return [
-        { ...areas[0], height: height(31) },
-        { id: "battery", left, top: top(17), width, height: height(13) },
-        { id: "batteryVoltage", left, top: top(30), width, height: height(18) }
-      ];
-    }
-    const name = 47 * scale;
-    return [
-      ...areas,
-      { id: "level", left, top: top(4), width: name, height: height(13) },
-      { id: "batteryVoltage", left: left + name, top: top(3), width: width - name, height: height(16) },
-      { id: "battery", left, top: top(17), width, height: height(15) }
-    ];
-  };
-  var vehicleAreas = (view) => [
+  var vehicleAreas2 = (view) => [
     ...view.model.vehicles.map((vehicle) => ({
       id: vehicle.id,
       ...boxAround(vehicleOutline(vehicle, view), view.camera)
     })),
     ...vehicleLabelBoxes(view)
   ];
-  var numberAreas = (view) => {
-    const { model, size, scale } = view;
-    const positions = columnPositions(model.columns, size.width);
-    return model.columns.flatMap(({ id }, index) => {
-      const left = positions[index];
-      const width = (positions[index + 1] ?? size.width) - left - 2;
-      if (id === "battery") {
-        return batteryAreas({ left, width }, view);
-      }
-      return [{ id, left, top: (NUMBERS_TOP - 13) * scale, width, height: 44 * scale }];
-    });
-  };
-  var tapAreas = (view) => [
+  var houseAreas = (view) => [
     ...pictureAreas(view),
-    ...vehicleAreas(view),
+    ...vehicleAreas2(view),
     ...view.hasPartLabels ? partLabels(view).map(({ id, box }) => ({ id, ...box })) : [],
     ...view.hasColumns ? numberAreas(view) : []
   ];
+  var tapAreas = (view) => view.flatHouse ? flatAreas(view) : houseAreas(view);
 
   // src/cards/house/house.css
   var house_default = '/* The picture takes the room that is left. In a box of its own height the tiles and totals give way first. */\nha-card {\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  height: 100%;\n  position: relative;\n  overflow: hidden;\n  background: var(--c-card);\n  color: var(--c-ink);\n  border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--c-line));\n  border-radius: var(--ha-card-border-radius, 12px);\n  box-shadow: var(--ha-card-box-shadow, none);\n  font-family: var(\n    --ha-font-family-body,\n    var(--paper-font-body1_-_font-family, Roboto, system-ui, sans-serif)\n  );\n  font-size: 13px;\n  line-height: 1.3;\n  font-variant-numeric: tabular-nums;\n  container: card / inline-size;\n}\n\n.scene {\n  position: relative;\n  flex: 1 1 auto;\n  aspect-ratio: 1.36;\n  width: 100%;\n  min-height: 236px;\n  max-height: 470px;\n}\n.bare .scene {\n  min-height: 0;\n}\n.layer {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  pointer-events: none;\n  font-family: inherit;\n}\n.layer text {\n  font-variant-numeric: tabular-nums;\n}\n.areas button {\n  position: absolute;\n  border-radius: 8px;\n}\n.areas button:focus-visible {\n  outline-offset: -2px;\n}\n\n/* The light on the cables moves 20 pixels a second: 28 in 1.4 seconds, or 24 in 1.2 (see speed.js) */\n.flow {\n  stroke-linecap: round;\n  stroke-dasharray: 7 21;\n  animation: flow 1.4s linear infinite;\n}\n.flow.large {\n  stroke-dasharray: 9 23;\n  animation-name: flow-large;\n}\n.flow.dots {\n  stroke-dasharray: 3 9;\n  animation: flow-dots 1.2s linear infinite;\n}\n/* These carry their own lengths and time (see strokes.js and lightning.js) */\n.flow.travel {\n  stroke-dashoffset: var(--from);\n  animation: travel var(--time) linear infinite;\n}\n.flow.bolt {\n  stroke-dashoffset: calc(var(--from) - 70px); /* where it stands still for those who want no movement */\n  animation: bolt var(--time) cubic-bezier(0.3, 0.1, 0.6, 1) var(--delay) infinite both;\n}\n.breath {\n  animation: breath 3.2s ease-in-out infinite;\n}\n.pulse {\n  animation: pulse 1s ease-in-out infinite;\n}\n@keyframes flow-dots {\n  to {\n    stroke-dashoffset: -24;\n  }\n}\n@keyframes travel {\n  from {\n    stroke-dashoffset: var(--from);\n  }\n  to {\n    stroke-dashoffset: var(--to);\n  }\n}\n/* shoots along the line, flickers a little, and fades where it has arrived */\n@keyframes bolt {\n  0% {\n    stroke-dashoffset: var(--from);\n    opacity: 0;\n  }\n  5% {\n    opacity: 1;\n  }\n  22% {\n    opacity: 0.72;\n  }\n  27% {\n    opacity: 1;\n  }\n  58% {\n    stroke-dashoffset: var(--to);\n    opacity: 1;\n  }\n  66% {\n    opacity: 0.6;\n  }\n  70% {\n    opacity: 0.85;\n  }\n  92%,\n  100% {\n    stroke-dashoffset: var(--to);\n    opacity: 0;\n  }\n}\n@keyframes breath {\n  50% {\n    stroke-opacity: 0.12;\n  }\n}\n@keyframes pulse {\n  50% {\n    opacity: 0.35;\n  }\n}\n@keyframes flow {\n  to {\n    stroke-dashoffset: -28;\n  }\n}\n@keyframes flow-large {\n  to {\n    stroke-dashoffset: -32;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .flow.flow,\n  .breath,\n  .pulse {\n    animation: none;\n  }\n}\n\n/* Tiles: under the picture with a drawing, or small and on the picture in a low card */\n.appliances {\n  flex: none;\n  display: flex;\n  gap: 8px;\n  padding: 8px 13px 0;\n}\nha-card:not(.compact) .appliances:has(+ .totals:empty) {\n  padding-bottom: 12px;\n}\n.appliances:empty,\n.totals:empty {\n  display: none;\n}\n.tile {\n  flex: 1 1 0;\n  min-width: 0;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 7px 11px;\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--c-ink) 8%, var(--c-card));\n  text-align: start;\n  white-space: nowrap;\n}\n.tile .icon {\n  flex: none;\n  width: 24px;\n  height: 24px;\n  color: var(--c-dim);\n  stroke-width: 1.8;\n}\n.tile.on .icon {\n  color: #3aa9ea;\n}\n.tile span {\n  min-width: 0;\n}\n.tile b,\n.tile small {\n  display: block;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  font-size: 13px;\n}\n.tile b {\n  font-weight: 600;\n}\n.tile small {\n  color: var(--c-dim);\n}\n.tile.more {\n  flex: none;\n  font-weight: 600;\n}\n.tile > i {\n  display: none;\n  flex: none;\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: #3aa9ea;\n}\n.tile.alert {\n  flex: none;\n  position: relative;\n  gap: 6px;\n  height: 22px;\n  padding: 0 8px;\n  border-radius: 7px;\n  font-size: 11.5px;\n  font-weight: 500;\n}\n.tile.alert::after {\n  content: "";\n  position: absolute;\n  inset: -10px 0 -4px;\n}\n.tile.alert > i {\n  display: block;\n  background: #f2a93b;\n}\n.tile.critical > i {\n  background: #ff4141;\n}\n.notice {\n  position: absolute;\n  left: 9px;\n  bottom: 4px;\n}\n.appliances .alert,\n.compact .notice {\n  display: none;\n}\n\n.compact .appliances {\n  position: absolute;\n  left: 9px;\n  right: 9px;\n  bottom: 38px;\n  gap: 5px;\n  padding: 0;\n}\n/* two lines of totals under the tiles instead of one */\n.compact .appliances:has(+ .totals.tight) {\n  bottom: 53px;\n}\n.compact .appliances:has(+ .totals:empty),\n.bare.compact .appliances:has(+ .totals) {\n  bottom: 5px;\n}\n.compact .tile,\n.compact .appliances .alert {\n  flex: 0 1 auto;\n  display: flex;\n  gap: 6px;\n  height: 22px;\n  padding: 0 8px;\n  border-radius: 7px;\n}\n/* the names of the appliances get shorter, the warning does not */\n.compact .appliances .alert {\n  flex: none;\n}\n.compact .tile .icon {\n  display: none;\n}\n.compact .tile > i {\n  display: block;\n}\n.compact .tile:not(.on, .alert, .more) {\n  display: none;\n}\n.compact .tile span {\n  display: flex;\n  gap: 4px;\n}\n.compact .tile b,\n.compact .tile small {\n  font-size: 11.5px;\n  font-weight: 500;\n}\n.compact .tile small {\n  flex: none;\n  color: inherit;\n}\n\n.totals {\n  flex: none;\n  display: flex;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 8px 14px 10px;\n}\n.bare .totals {\n  display: none;\n}\n.totals button {\n  min-width: 0;\n  display: flex;\n  align-items: baseline;\n  gap: 5px;\n  white-space: nowrap;\n}\n.totals span {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  color: var(--c-dim);\n}\n.totals b {\n  flex: none;\n  font-size: 14px;\n  font-weight: 600;\n}\n.totals button:last-child:not(:first-child) b {\n  color: var(--amber);\n}\n.totals.tight button {\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 0;\n}\n.totals.tight span {\n  max-width: 100%;\n}\n\n.none {\n  display: grid;\n  gap: 6px;\n  padding: 18px;\n}\n.none b {\n  font-size: 16px;\n  font-weight: 600;\n}\n.none span {\n  color: var(--c-dim);\n}\n\n@container card (min-width: 460px) {\n  .appliances {\n    padding: 8px 17px 0;\n  }\n  .totals {\n    padding: 9px 17px 12px;\n    font-size: 13.5px;\n  }\n}\n@container card (max-width: 300px) {\n  .appliances {\n    gap: 6px;\n    padding: 8px 9px 0;\n  }\n  .tile {\n    gap: 6px;\n    padding: 7px;\n  }\n  .totals {\n    gap: 6px;\n    padding: 7px 10px 9px;\n    font-size: 11.5px;\n  }\n  .totals b {\n    font-size: 12px;\n  }\n}\n\n/* The window with everything that is running */\n.row {\n  display: flex;\n  justify-content: space-between;\n  gap: 12px;\n  width: 100%;\n  min-height: 44px;\n  align-items: center;\n  border-top: 1px solid var(--c-line);\n  font-size: 15px;\n  text-align: start;\n}\n.row b {\n  flex: none;\n  font-weight: 600;\n}\n';
@@ -9963,19 +11049,6 @@ dialog h3 {
   };
   var openRunning = (root, running, showMore) => Dialog.isOpen(root) ? null : new RunningAppliances(root, running, showMore).open();
 
-  // src/cards/house/appliance-icons.js
-  var AIR_CONDITIONER = '<rect x="1" y="4" width="24" height="10" rx="3"/><path d="M5 10h16M7 18q2 2 0 5M13 18q2 2 0 5M19 18q2 2 0 5"/>';
-  var PUMP = '<circle cx="11" cy="14" r="8"/><path d="M11 9v5l4 3M19 10h6v-6M4 24h15"/>';
-  var PLUG2 = '<path d="M9 2v6M17 2v6M5 8h16v4a8 8 0 0 1-16 0zM13 20v5"/>';
-  var ICONS2 = [
-    { pattern: /\b(ac|a\/c|air.?con\w*|klima\w*)\b/i, drawing: AIR_CONDITIONER },
-    { pattern: /motor|pump/i, drawing: PUMP }
-  ];
-  var applianceIcon = (name) => {
-    const { drawing } = ICONS2.find(({ pattern }) => pattern.test(name)) || { drawing: PLUG2 };
-    return `<svg class="icon" viewBox="0 0 26 26" aria-hidden="true">${drawing}</svg>`;
-  };
-
   // src/cards/house/view.js
   var LAYERS = ["house", "flow", "labels"];
   var frameView2 = () => `
@@ -10021,7 +11094,7 @@ dialog h3 {
 
   // src/cards/house/card.js
   var SPACE_BELOW = { usual: 16, withTiles: 34 };
-  var SMALLEST3 = 60;
+  var SMALLEST4 = 60;
   var cardCount2 = 0;
   var areaLabels = ({ columns, batteryVoltage, solarSources, vehicles }) => {
     const say = (id) => {
@@ -10121,7 +11194,7 @@ dialog h3 {
     _drawPicture(model) {
       const scene = this.card.querySelector(".scene");
       const size = { width: scene.clientWidth, height: scene.clientHeight };
-      if (Math.min(size.width, size.height) < SMALLEST3) {
+      if (Math.min(size.width, size.height) < SMALLEST4) {
         return;
       }
       const isCompact = this.card.classList.contains("compact");
@@ -10269,12 +11342,13 @@ dialog h3 {
     ["grey", "Grey"],
     ["black", "Black"]
   ]);
-  var placeFields = [
-    field.pick("vehicle_place", "Where they stand", [
-      ["auto", "What fits best"],
-      ["driveway", "On the driveway"],
-      ["front", "In front of the house"]
-    ]),
+  var placeField = field.pick("vehicle_place", "Where they stand", [
+    ["auto", "What fits best"],
+    ["driveway", "On the driveway"],
+    ["front", "In front of the house"]
+  ]);
+  var placeFields = (data) => [
+    ...has3dHouse(data) ? [placeField] : [],
     field.on(
       "home_without_charging",
       "Take charging off the Home number",
@@ -10286,13 +11360,22 @@ dialog h3 {
     ...data.car ? [...vehicleFields("car"), carColorField] : [],
     field.on("motorbike", "Show an electric motorbike"),
     ...data.motorbike ? vehicleFields("motorbike") : [],
-    ...vehiclesOf(data).length ? placeFields : []
+    ...vehiclesOf(data).length ? placeFields(data) : []
   ];
   var vehiclesSummary = (data) => {
     const names = { car: "Car", motorbike: "Motorbike" };
     const shown = vehiclesOf(data).map((id) => names[id]);
     return shown.length === 2 ? "Both" : shown[0] || "None";
   };
+  var VIEW_CHOICES2 = [
+    ["side", "3D, from the side"],
+    ["front", "3D, from the front"],
+    ["picture", "Flat: colour picture"],
+    ["line", "Flat: line drawing"],
+    ["inside", "Flat: look inside"],
+    ["blueprint", "Flat: blueprint"],
+    ["ring", "Flat: ring, without a house"]
+  ];
   var batteryLookFields = [
     field.pick("battery_look", "Battery", [
       ["line", "Graphite, with a bright line of light"],
@@ -10325,33 +11408,51 @@ dialog h3 {
       data.grid_line === "wire" && data.grid_pole === "cabinet" ? "The cabinet needs the paved path. The overhead wire shows the thin grey pole" : ""
     )
   ];
-  var lookSchema3 = (data) => [
-    field.pick("view", "View", [
-      ["side", "Side view"],
-      ["front", "Front view"]
-    ]),
-    field.pick("labels", "Labels", [
-      ["top", "At the top"],
-      ["beside", "Beside each part"],
-      ["both", "Both"]
-    ]),
-    field.pick("roof", "Roof", [
+  var labelsField = field.pick("labels", "Labels", [
+    ["top", "At the top"],
+    ["beside", "Beside each part"],
+    ["both", "Both"]
+  ]);
+  var PAINT_FIELDS = {
+    roof: field.pick("roof", "Roof", [
       ["charcoal", "Charcoal"],
       ["terracotta", "Terracotta"],
       ["slate", "Slate blue"]
     ]),
-    field.pick("walls", "Walls", [
+    walls: field.pick("walls", "Walls", [
       ["blue", "Soft blue"],
       ["white", "White"],
       ["sand", "Sand"]
-    ]),
-    field.pick("inverter", "Inverter", [
-      ["large", "Large, with lights on its screen"],
-      ["medium", "Medium, with a simple screen"],
-      ["plain", "Plain box"]
-    ]),
-    ...data.battery ? batteryLookFields : [],
-    ...data.grid ? gridLookFields(data) : [],
+    ])
+  };
+  var inverterField = field.pick("inverter", "Inverter", [
+    ["large", "Large, with lights on its screen"],
+    ["medium", "Medium, with a simple screen"],
+    ["plain", "Plain box"]
+  ]);
+  var houseFields = (data) => {
+    if (!has3dHouse(data)) {
+      return FLAT_VIEWS[data.view].map((name) => PAINT_FIELDS[name]);
+    }
+    return [
+      labelsField,
+      PAINT_FIELDS.roof,
+      PAINT_FIELDS.walls,
+      inverterField,
+      ...data.battery ? batteryLookFields : [],
+      ...data.grid ? gridLookFields(data) : []
+    ];
+  };
+  var speedField = field.pick("line_speed", "Speed of the lines", [
+    ["very_slow", "Very slow"],
+    ["slow", "Slow"],
+    ["normal", "Normal"],
+    ["fast", "Fast"],
+    ["very_fast", "Very fast"]
+  ]);
+  var lookSchema3 = (data) => [
+    field.pick("view", "View", VIEW_CHOICES2),
+    ...houseFields(data),
     field.pick("line_style", "Moving lines", [
       ["dashes", "Glowing dashes"],
       ["narrow", "Narrow glowing dashes"],
@@ -10364,15 +11465,7 @@ dialog h3 {
     ]),
     field.on("arrows", "Arrow tips on the lines"),
     field.on("flow_speed", "Faster lines with more power, or a thicker calm line"),
-    ...data.flow_speed ? [] : [
-      field.pick("line_speed", "Speed of the lines", [
-        ["very_slow", "Very slow"],
-        ["slow", "Slow"],
-        ["normal", "Normal"],
-        ["fast", "Fast"],
-        ["very_fast", "Very fast"]
-      ])
-    ]
+    ...data.flow_speed ? [] : [speedField]
   ];
   var partSummary = (isShown, isSet, text2) => {
     if (!isShown) {
@@ -10382,6 +11475,12 @@ dialog h3 {
   };
   var ROOF_WORDS = { charcoal: "Charcoal", terracotta: "Terracotta", slate: "Slate blue" };
   var WALL_WORDS = { blue: "soft blue", white: "white", sand: "sand" };
+  var lookSummary = (data) => {
+    if (!has3dHouse(data)) {
+      return VIEW_CHOICES2.find(([view]) => view === data.view)[1];
+    }
+    return `${ROOF_WORDS[data.roof]} roof, ${WALL_WORDS[data.walls]} walls`;
+  };
   var SECTIONS3 = [
     {
       id: "solar",
@@ -10440,7 +11539,7 @@ dialog h3 {
       id: "look",
       icon: "palette",
       title: "Look",
-      summary: (data) => `${ROOF_WORDS[data.roof]} roof, ${WALL_WORDS[data.walls]} walls`,
+      summary: lookSummary,
       schema: lookSchema3
     }
   ];
@@ -11105,18 +12204,18 @@ dialog h3 {
   };
 
   // src/cards/prayer/skyline.js
-  var dome = (x, width, ground) => {
+  var dome = (x, width, ground2) => {
     const half = width / 2;
-    const base = ground - width * 0.42;
-    const shoulder = ground - width * 0.85;
-    const neck = ground - width * 0.95;
-    const tip = ground - width * 1.28;
-    return `<path d="M${x - half} ${ground}V${base}C${x - width * 0.62} ${shoulder} ${x - width * 0.12} ${neck} ${x} ${tip}C${x + width * 0.12} ${neck} ${x + width * 0.62} ${shoulder} ${x + half} ${base}V${ground}z"/>`;
+    const base = ground2 - width * 0.42;
+    const shoulder = ground2 - width * 0.85;
+    const neck = ground2 - width * 0.95;
+    const tip = ground2 - width * 1.28;
+    return `<path d="M${x - half} ${ground2}V${base}C${x - width * 0.62} ${shoulder} ${x - width * 0.12} ${neck} ${x} ${tip}C${x + width * 0.12} ${neck} ${x + width * 0.62} ${shoulder} ${x + half} ${base}V${ground2}z"/>`;
   };
-  var minaret = (x, height, ground) => {
-    const top = ground - height;
-    const balcony = ground - height * 0.72;
-    return `<path d="M${x - 4} ${ground}V${top}H${x + 4}V${ground}zM${x - 7} ${balcony}h14v4h-14zM${x - 5.5} ${top}h11L${x} ${top - 16}z"/>`;
+  var minaret = (x, height, ground2) => {
+    const top = ground2 - height;
+    const balcony = ground2 - height * 0.72;
+    return `<path d="M${x - 4} ${ground2}V${top}H${x + 4}V${ground2}zM${x - 7} ${balcony}h14v4h-14zM${x - 5.5} ${top}h11L${x} ${top - 16}z"/>`;
   };
   var SHAPES = [
     minaret(214, 46, 62),

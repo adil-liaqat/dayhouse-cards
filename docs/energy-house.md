@@ -32,11 +32,25 @@ The words say what happens now: charging, buying, selling, at peak, or no power.
 
 Choose the view, the roof, the walls and the kind of moving lines. The card follows your light or dark theme.
 
-### Side view or front view
+### Views
 
 ![The same house from the side and from the front](images/energy-house-views.png)
 
-With **View** you see the house from its long side, or from a corner with the garage and the gable. Both show the same, and all other settings work in both.
+**In 3D** you see the house from its long side (`side`), or from a corner with the garage and the gable (`front`). Both show the same, and all other settings work in both.
+
+![The five flat houses: colour picture, line drawing, look inside, blueprint and ring, and the 3D house to compare](images/energy-house-flat.png)
+
+**Flat** there are five more, for a calmer or a smaller card:
+
+| In the settings | `view`      | What it looks like                                                                                                                |
+| --------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Colour picture  | `picture`   | A house from the front. The sun moves over the sky, the moon comes at night, and the cable of the grid runs under the ground      |
+| Line drawing    | `line`      | A thin outline with each number at its place                                                                                      |
+| Look inside     | `inside`    | The house cut open: battery and inverter, the living room, and the two appliances that use most. Vehicles stand in a garage below |
+| Blueprint       | `blueprint` | The line drawing as a building plan, blue in every theme                                                                          |
+| Ring            | `ring`      | No house. The ring around the home shows how much of its power comes from solar, battery and grid                                 |
+
+They have the same numbers, warnings, moving lines and vehicles as the 3D house, and a tap opens the same sensors. In a small card the numbers move to the top, so they stay easy to read. The colour picture uses your roof and walls, and the look inside your roof. The settings for labels, inverter, battery, grid line and grid pole are for the 3D house.
 
 ### Inverter and battery
 
@@ -157,7 +171,7 @@ Every setting is on the card's settings screen. The names below are for YAML.
 | `vehicle_place`                                     | `auto`           | `auto`, `driveway` or `front`                                                                                     |
 | `home_without_charging`                             | `false`          | Takes the charging power off the Home number                                                                      |
 | `labels`                                            | `top`            | `top`, `beside` or `both`. See [Labels](#labels)                                                                  |
-| `view`                                              | `side`           | `side` or `front`                                                                                                 |
+| `view`                                              | `side`           | `side`, `front`, `picture`, `line`, `inside`, `blueprint` or `ring`. See [Views](#views)                          |
 | `roof`                                              | `charcoal`       | `charcoal`, `terracotta` or `slate`                                                                               |
 | `walls`                                             | `blue`           | `blue`, `white` or `sand`                                                                                         |
 | `inverter`                                          | `large`          | `large`, `medium` or `plain`. See [Inverter and battery](#inverter-and-battery)                                   |

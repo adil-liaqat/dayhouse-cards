@@ -121,6 +121,19 @@ const PICTURES = {
     ...TODAY,
     energy: "sunny",
   })),
+  "energy-house-flat": ["picture", "line", "inside", "blueprint", "ring", "side"].map((view) => ({
+    card: "house",
+    config: {
+      ...HOUSE,
+      ...CAR,
+      appliances: HOUSE.appliances.slice(0, 2),
+      totals: [],
+      view,
+      solar_numbers: true,
+    },
+    ...TODAY,
+    energy: "charging",
+  })),
   "energy-house-labels": ["beside", "both"].map((labels) => ({
     card: "house",
     config: { ...HOUSE, ...CAR, labels, vehicle_place: "driveway" },

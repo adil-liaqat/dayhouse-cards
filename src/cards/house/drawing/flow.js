@@ -52,7 +52,7 @@ const cable = (id, points, color, power) => ({
 });
 
 // An arrow at `to` that points away from `from`
-const drawArrow = (layer, { from, to, color, isLarge }, { card, scale }) => {
+export const drawArrow = (layer, { from, to, color, isLarge }, { card, scale }) => {
   const [x, y] = layer.camera(to);
   const [fromX, fromY] = layer.camera(from);
   const angle = (Math.atan2(y - fromY, x - fromX) * 180) / Math.PI;
@@ -107,8 +107,8 @@ const drawArrows = (layer, view) => {
 };
 
 // A red cross on the cable during a power cut
-const drawCross = (layer, { palette, card, scale, gridLine }) => {
-  const [x, y] = layer.camera(gridLine.cross).map(round);
+export const drawCross = (layer, place, { palette, card, scale }) => {
+  const [x, y] = layer.camera(place).map(round);
   const half = round(3.6 * scale);
   layer.add(
     `<circle cx="${x}" cy="${y}" r="${round(9 * scale)}" fill="${palette.alert}" stroke="${card}" stroke-width="${round(2 * scale)}"/><path d="M${x - half} ${y - half}l${2 * half} ${2 * half}m0 ${-2 * half}l${-2 * half} ${2 * half}" stroke="#fff" stroke-width="${round(2.2 * scale)}" stroke-linecap="round"/>`,
@@ -130,7 +130,7 @@ export const drawFlow = (view, id) => {
     drawArrows(layer, view);
   }
   if (model.parts.grid && model.cut) {
-    drawCross(layer, view);
+    drawCross(layer, view.gridLine.cross, view);
   }
   return layer.toString();
 };

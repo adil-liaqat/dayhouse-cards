@@ -179,11 +179,17 @@ const drawColumns = (view) => {
   });
 };
 
-export const drawLabels = (view) =>
+// The line with the peak hours, the day, and the numbers when they are at the top
+export const drawTop = (view) =>
   [
     drawTopLine(view),
     view.model.peakBar ? drawDayBar(view) : "",
     ...(view.hasColumns ? drawColumns(view) : []),
+  ].join("");
+
+export const drawLabels = (view) =>
+  [
+    drawTop(view),
     drawPanelNumbers(view, view.hasPartLabels ? partLabels(view) : []),
     view.hasPartLabels ? drawPartLabels(view) : "",
   ].join("");

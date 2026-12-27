@@ -48,7 +48,7 @@ export const DEFAULTS = {
 };
 
 export const LABELS = ["top", "beside", "both"];
-export const VIEWS = ["side", "front"];
+export const VIEWS = ["side", "front", "picture", "line", "inside", "blueprint", "ring"];
 export const ROOFS = ["charcoal", "terracotta", "slate"];
 export const WALLS = ["blue", "white", "sand"];
 export const LINE_STYLES = ["dashes", "narrow", "dots", "comets", "lightning", "shooting", "beads", "calm"];
@@ -61,6 +61,9 @@ export const GRID_POLES = ["none", "simple", "wires", "transformer", "tower", "c
 export const CAR_COLORS = ["white", "red", "blue", "grey", "black"];
 export const VEHICLE_PLACES = ["auto", "driveway", "front"];
 export const VEHICLES = ["car", "motorbike"];
+// Which settings of the look a view has; the others belong to the 3D house only
+export const FLAT_VIEWS = { picture: ["roof", "walls"], line: [], inside: ["roof"], blueprint: [], ring: [] };
+export const has3dHouse = ({ view }) => !(view in FLAT_VIEWS);
 const CHOICES = {
   view: VIEWS,
   labels: LABELS,

@@ -115,6 +115,13 @@ for (const view of ["side", "front"]) {
 // PART=0..1 runs half of them, so that they can run side by side
 const part = process.env.PART;
 let testCount = 0;
+const FLAT_VIEWS = ["picture", "line", "inside", "blueprint", "ring"];
+for (const view of FLAT_VIEWS) {
+  VARIANTS[`flat: ${view}`] = { ...HOUSE, view, solar_numbers: true };
+  VARIANTS[`flat: ${view}, with vehicles`] = { ...FOUR_SOURCES, ...CAR, ...MOTORBIKE, view, arrows: true };
+}
+VARIANTS["flat: line without a battery"] = { ...HOUSE, view: "line", battery: false };
+VARIANTS["flat: ring with only the grid"] = { ...HOUSE, view: "ring", solar: false, battery: false };
 const run = (name, check) => {
   if (part !== undefined && testCount++ % 2 !== Number(part)) {
     return;
@@ -947,6 +954,149 @@ run("the grid can be tapped with every pole, and its line reaches the edge witho
     [HOUSE, GRID_POLES],
   );
   assert.deepEqual(problems, []);
+});
+
+run("a flat house says the same as the 3D house, and opens the same sensors", async (page) => {
+  const problems = await page.evaluate(
+    async ([config, views]) => {
+      const found = [];
+      let opened = [];
+      addEventListener("hass-more-info", (event) => opened.push(event.detail.entityId));
+      const look = async (view, width, energy) => {
+        const card = house({ ...config, view }, { width, height: 460, hass: { moment: energy } });
+        await wait();
+        const areas = [...card.shadowRoot.querySelectorAll(".areas button")];
+        const says = [...new Set(areas.map((area) => `${area.dataset.v}: ${area.ariaLabel}`))].sort();
+        opened = [];
+        areas.forEach((area) => area.click());
+        const moving = [...card.shadowRoot.querySelectorAll(".flow")].map((line) => line.dataset.flow);
+        const scene = q(card, ".scene").getBoundingClientRect();
+        const isOutside = areas.some((area) => {
+          const { left, right, top, bottom } = area.getBoundingClientRect();
+          return (
+            left < scene.left - 2 || right > scene.right + 2 || top < scene.top || bottom > scene.bottom + 2
+          );
+        });
+        card.parentElement.remove();
+        return { says, moving: new Set(moving), opened: new Set(opened), isOutside };
+      };
+      for (const energy of ["charging", "evening", "cut"]) {
+        for (const width of [240, 380, 620]) {
+          const usual = await look("side", width, energy);
+          for (const view of views) {
+            const flat = await look(view, width, energy);
+            const name = `${view} ${width} ${energy}`;
+            const needed = ["solar", "home", "grid", "level", "car", "motorbike"];
+            const missing = needed.filter((id) => !flat.says.some((text) => text.startsWith(`${id}:`)));
+            if (
+              missing.length ||
+              flat.says.some((text) => !usual.says.includes(text) && !/^solar/.test(text))
+            ) {
+              found.push(`${name} says ${flat.says.filter((text) => !usual.says.includes(text))} ${missing}`);
+            }
+            const lines = [...usual.moving].filter((id) => id !== "home" && id !== "charger");
+            if (lines.some((id) => !flat.moving.has(id))) {
+              found.push(`${name} moves ${[...flat.moving]}, not ${lines}`);
+            }
+            if ([...flat.opened].some((id) => !usual.opened.has(id)) || flat.isOutside) {
+              found.push(`${name} opens ${[...flat.opened]}, outside ${flat.isOutside}`);
+            }
+          }
+        }
+      }
+      return found;
+    },
+    [{ ...HOUSE, ...CAR, ...MOTORBIKE }, FLAT_VIEWS],
+  );
+  assert.deepEqual(problems, []);
+});
+
+run("the numbers are easy to read on the colours of a flat house", async (page) => {
+  const problems = await page.evaluate(
+    async (config) => {
+      const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      const luminance = (color) => {
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).map((value) => {
+          const part = value / 255;
+          return part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const contrast = (a, b) => {
+        const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+        return (light + 0.05) / (dark + 0.05);
+      };
+      const found = [];
+      for (const isLight of [false, true]) {
+        theme(isLight);
+        for (const view of ["picture", "blueprint", "inside"]) {
+          for (const energy of ["charging", "evening", "cut"]) {
+            moment("2026-12-23", energy === "evening" ? 1200 : 792);
+            const card = house({ ...config, view }, { width: 420, height: 480, hass: { moment: energy } });
+            await wait();
+            const house_ = q(card, '[data-layer="house"]');
+            const sky = [...house_.querySelectorAll("linearGradient stop")].map((stop) =>
+              stop.getAttribute("stop-color"),
+            );
+            const paper = house_.querySelector("rect").getAttribute("fill");
+            const card_ = isLight ? "#fff" : "#1c1c1c";
+            const behind = { picture: sky.slice(0, 2), blueprint: [paper], inside: [card_] }[view];
+            for (const text of card.shadowRoot.querySelectorAll('[data-layer="labels"] text')) {
+              const isVehicle = /Away|^\d+%( ·|$)|Full/.test(text.textContent) && view === "picture";
+              if (text.getAttribute("stroke") || (isVehicle && !/^\d+%$/.test(text.textContent))) {
+                continue; // these have an outline, or stand on the ground
+              }
+              const color = getComputedStyle(text).fill;
+              const least = Math.min(...behind.map((color_) => contrast(color, color_)));
+              const isLarge = parseFloat(getComputedStyle(text).fontSize) >= 14; // needs less contrast
+              if (least < (isLarge ? 3 : 4)) {
+                found.push(
+                  `${view} ${isLight ? "light" : "dark"} ${energy} "${text.textContent}" ${least.toFixed(1)}`,
+                );
+              }
+            }
+            card.parentElement.remove();
+          }
+        }
+      }
+      theme(false);
+      return [...new Set(found)];
+    },
+    { ...HOUSE, ...CAR, ...MOTORBIKE },
+  );
+  assert.deepEqual(problems, []);
+});
+
+run("the flat houses: sun and moon, light in the house, and the ring", async (page) => {
+  const result = await page.evaluate(async (config) => {
+    const look = async (view, energy, minute, read) => {
+      moment("2026-12-23", minute);
+      const card = house({ ...config, view }, { width: 400, height: 460, hass: { moment: energy } });
+      await wait();
+      const out = read((selector) => [...card.shadowRoot.querySelectorAll(selector)]);
+      card.parentElement.remove();
+      return out;
+    };
+    const sunAt = (minute) =>
+      look("picture", "sunny", minute, (all) => Number(all(".sun")[0]?.getAttribute("cx")));
+    const [morning, noon, afternoon] = [await sunAt(480), await sunAt(735), await sunAt(960)];
+    return {
+      sunMoves: morning < noon && noon < afternoon,
+      night: await look("picture", "evening", 1200, (all) => [all(".sun").length, all(".moon").length]),
+      lit: [
+        await look("line", "sunny", 792, (all) => all(".lit").length),
+        await look("line", "evening", 1200, (all) => all(".lit").length),
+      ],
+      ring: [
+        await look("ring", "sunny", 792, (all) => all(".share").length),
+        await look("ring", "evening", 1200, (all) => all(".share").length),
+      ],
+      small: await look("line", "sunny", 792, (all) => all('[data-layer="labels"] text').length > 8),
+    };
+  }, HOUSE);
+  assert.deepEqual(result, { sunMoves: true, night: [0, 1], lit: [0, 1], ring: [1, 2], small: true });
 });
 
 run("the screen and the lamps of the inverter follow the house", async (page) => {

@@ -18,7 +18,7 @@ import {
 } from "../../shared/energy-settings.js";
 import { field } from "../../shared/fields.js";
 import { isSame, setUnlessDefault } from "../../shared/settings.js";
-import { DEFAULTS, normalize, vehiclesOf } from "./config.js";
+import { DEFAULTS, FLAT_VIEWS, has3dHouse, normalize, vehiclesOf } from "./config.js";
 
 const NAMED_LISTS = ["appliances", "totals"];
 
@@ -130,12 +130,13 @@ const carColorField = field.pick("car_color", "Colour of the car", [
   ["grey", "Grey"],
   ["black", "Black"],
 ]);
-const placeFields = [
-  field.pick("vehicle_place", "Where they stand", [
-    ["auto", "What fits best"],
-    ["driveway", "On the driveway"],
-    ["front", "In front of the house"],
-  ]),
+const placeField = field.pick("vehicle_place", "Where they stand", [
+  ["auto", "What fits best"],
+  ["driveway", "On the driveway"],
+  ["front", "In front of the house"],
+]);
+const placeFields = (data) => [
+  ...(has3dHouse(data) ? [placeField] : []),
   field.on(
     "home_without_charging",
     "Take charging off the Home number",
@@ -147,7 +148,7 @@ const vehiclesSchema = (data) => [
   ...(data.car ? [...vehicleFields("car"), carColorField] : []),
   field.on("motorbike", "Show an electric motorbike"),
   ...(data.motorbike ? vehicleFields("motorbike") : []),
-  ...(vehiclesOf(data).length ? placeFields : []),
+  ...(vehiclesOf(data).length ? placeFields(data) : []),
 ];
 const vehiclesSummary = (data) => {
   const names = { car: "Car", motorbike: "Motorbike" };
@@ -155,6 +156,15 @@ const vehiclesSummary = (data) => {
   return shown.length === 2 ? "Both" : shown[0] || "None";
 };
 
+const VIEW_CHOICES = [
+  ["side", "3D, from the side"],
+  ["front", "3D, from the front"],
+  ["picture", "Flat: colour picture"],
+  ["line", "Flat: line drawing"],
+  ["inside", "Flat: look inside"],
+  ["blueprint", "Flat: blueprint"],
+  ["ring", "Flat: ring, without a house"],
+];
 const batteryLookFields = [
   field.pick("battery_look", "Battery", [
     ["line", "Graphite, with a bright line of light"],
@@ -189,33 +199,52 @@ const gridLookFields = (data) => [
       : "",
   ),
 ];
-const lookSchema = (data) => [
-  field.pick("view", "View", [
-    ["side", "Side view"],
-    ["front", "Front view"],
-  ]),
-  field.pick("labels", "Labels", [
-    ["top", "At the top"],
-    ["beside", "Beside each part"],
-    ["both", "Both"],
-  ]),
-  field.pick("roof", "Roof", [
+const labelsField = field.pick("labels", "Labels", [
+  ["top", "At the top"],
+  ["beside", "Beside each part"],
+  ["both", "Both"],
+]);
+const PAINT_FIELDS = {
+  roof: field.pick("roof", "Roof", [
     ["charcoal", "Charcoal"],
     ["terracotta", "Terracotta"],
     ["slate", "Slate blue"],
   ]),
-  field.pick("walls", "Walls", [
+  walls: field.pick("walls", "Walls", [
     ["blue", "Soft blue"],
     ["white", "White"],
     ["sand", "Sand"],
   ]),
-  field.pick("inverter", "Inverter", [
-    ["large", "Large, with lights on its screen"],
-    ["medium", "Medium, with a simple screen"],
-    ["plain", "Plain box"],
-  ]),
-  ...(data.battery ? batteryLookFields : []),
-  ...(data.grid ? gridLookFields(data) : []),
+};
+const inverterField = field.pick("inverter", "Inverter", [
+  ["large", "Large, with lights on its screen"],
+  ["medium", "Medium, with a simple screen"],
+  ["plain", "Plain box"],
+]);
+// Each view has other settings of its own
+const houseFields = (data) => {
+  if (!has3dHouse(data)) {
+    return FLAT_VIEWS[data.view].map((name) => PAINT_FIELDS[name]);
+  }
+  return [
+    labelsField,
+    PAINT_FIELDS.roof,
+    PAINT_FIELDS.walls,
+    inverterField,
+    ...(data.battery ? batteryLookFields : []),
+    ...(data.grid ? gridLookFields(data) : []),
+  ];
+};
+const speedField = field.pick("line_speed", "Speed of the lines", [
+  ["very_slow", "Very slow"],
+  ["slow", "Slow"],
+  ["normal", "Normal"],
+  ["fast", "Fast"],
+  ["very_fast", "Very fast"],
+]);
+const lookSchema = (data) => [
+  field.pick("view", "View", VIEW_CHOICES),
+  ...houseFields(data),
   field.pick("line_style", "Moving lines", [
     ["dashes", "Glowing dashes"],
     ["narrow", "Narrow glowing dashes"],
@@ -228,17 +257,7 @@ const lookSchema = (data) => [
   ]),
   field.on("arrows", "Arrow tips on the lines"),
   field.on("flow_speed", "Faster lines with more power, or a thicker calm line"),
-  ...(data.flow_speed
-    ? []
-    : [
-        field.pick("line_speed", "Speed of the lines", [
-          ["very_slow", "Very slow"],
-          ["slow", "Slow"],
-          ["normal", "Normal"],
-          ["fast", "Fast"],
-          ["very_fast", "Very fast"],
-        ]),
-      ]),
+  ...(data.flow_speed ? [] : [speedField]),
 ];
 
 const partSummary = (isShown, isSet, text) => {
@@ -249,6 +268,13 @@ const partSummary = (isShown, isSet, text) => {
 };
 const ROOF_WORDS = { charcoal: "Charcoal", terracotta: "Terracotta", slate: "Slate blue" };
 const WALL_WORDS = { blue: "soft blue", white: "white", sand: "sand" };
+
+const lookSummary = (data) => {
+  if (!has3dHouse(data)) {
+    return VIEW_CHOICES.find(([view]) => view === data.view)[1];
+  }
+  return `${ROOF_WORDS[data.roof]} roof, ${WALL_WORDS[data.walls]} walls`;
+};
 
 export const SECTIONS = [
   {
@@ -310,7 +336,7 @@ export const SECTIONS = [
     id: "look",
     icon: "palette",
     title: "Look",
-    summary: (data) => `${ROOF_WORDS[data.roof]} roof, ${WALL_WORDS[data.walls]} walls`,
+    summary: lookSummary,
     schema: lookSchema,
   },
 ];

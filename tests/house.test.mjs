@@ -360,3 +360,21 @@ test("the grid pole: its setting, and the cabinet only with the paved path", () 
   assert.match(helpFor({ grid_pole: "cabinet", grid_line: "wire" }), /needs the paved path/);
   assert.equal(helpFor({ grid: false }), undefined);
 });
+
+test("the settings of the look fit the view", () => {
+  const { schema, summary } = SECTIONS.find(({ id }) => id === "look");
+  const vehicles = SECTIONS.find(({ id }) => id === "vehicles");
+  const namesFor = (config, part = schema) => part(toForm(config)).map(({ name }) => name);
+  const lines = ["line_style", "arrows", "flow_speed"];
+  assert.deepEqual(namesFor({ view: "picture" }), ["view", "roof", "walls", ...lines]);
+  assert.deepEqual(namesFor({ view: "inside" }), ["view", "roof", ...lines]);
+  assert.deepEqual(namesFor({ view: "ring" }), ["view", ...lines]);
+  assert.ok(["labels", "inverter", "battery_look", "grid_pole"].every((name) => namesFor({}).includes(name)));
+  assert.equal(summary(toForm({ view: "ring" })), "Flat: ring, without a house");
+  const places = ["side", "line"].map((view) => namesFor({ view, car_level: "sensor.a" }, vehicles.schema));
+  assert.deepEqual(
+    places.map((names) => names.includes("vehicle_place")),
+    [true, false],
+  );
+  assert.equal(normalize({ view: "round" }).view, "side");
+});
