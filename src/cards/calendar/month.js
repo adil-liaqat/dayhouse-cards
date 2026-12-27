@@ -85,6 +85,16 @@ export const weekendColumns = ({ config, first }) =>
     ? DAYS.map((_, column) => column).filter((column) => config.weekend.includes(DAYS[(first + column) % 7]))
     : [];
 
+// The names above the columns: which is that of today, in the month of today only, and which are of a grey weekend
+export const nameMarks = ({ config, first, today, month, current }) =>
+  DAYS.map((_, column) => {
+    const day = (first + column) % 7;
+    return {
+      isToday: Number(month) === Number(current) && today.getDay() === day,
+      isSoft: config.soft_weekend && config.weekend.includes(DAYS[day]),
+    };
+  });
+
 // [5, 6] is one band of two columns, [0, 6] are two bands
 export const bandsOf = (columns) => {
   const bands = [];
@@ -111,7 +121,7 @@ const dayModel = (date, situation) => {
     date: date.getDate(),
     out: isOutside,
     today: dayDiff(date, today) === 0,
-    isSoft: isWeekend(date, config) && !config.highlight_weekend,
+    isSoft: isWeekend(date, config) && (config.soft_weekend || !config.highlight_weekend),
     hijri: hijri && (isFirst ? shortMonth(hijri.month, config.spelling) : String(hijri.day)),
     firstOf: isFirst,
     kind: kindOf({ eid, fast, isHoliday }),

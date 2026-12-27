@@ -1,7 +1,7 @@
 // The calendar card: one size, readable, months, the window of a day, settings, and what happens when something is missing.
 import assert from "node:assert/strict";
 import test, { after } from "node:test";
-import { C, LINES, LOOKS } from "./calendar-looks.mjs";
+import { C, LINES, LOOKS, NAMES } from "./calendar-looks.mjs";
 import { close, open } from "./page.mjs";
 after(close);
 const run = (name, f) =>
@@ -19,6 +19,7 @@ for (const [name, conf] of Object.entries({
   none: { ...C, upcoming: false, color_guide: false },
   nohijri: { ...C, hijri: false },
   "lines, bars and a band": { ...C, ...LINES },
+  "thin names and a grey weekend": { ...C, ...LINES, ...NAMES },
   "bars without Hijri dates": { ...C, event_style: "bars", hijri: false },
 })) {
   run(`one size and no cut text: ${name}`, async (p) => {

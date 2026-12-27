@@ -56,10 +56,12 @@ const dayView = (day, { day_details: canOpen, event_style: style }) => {
     : `<div class="${dayClasses(day)}" role="img" ${label}>${content}</div>`;
 };
 
-const weekdayView = ({ letter, short }, { weekday_names: style }) =>
-  style === "short"
-    ? `<span class="dw" data-s="${esc(letter)}">${esc(short)}</span>`
-    : `<span class="dw">${esc(letter)}</span>`;
+const weekdayView = ({ letter, short }, { isToday, isSoft }, { weekday_names: length }) => {
+  const className = ["dw", isToday && "is-today", isSoft && "is-soft"].filter(Boolean).join(" ");
+  return length === "short"
+    ? `<span class="${className}" data-s="${esc(letter)}">${esc(short)}</span>`
+    : `<span class="${className}">${esc(letter)}</span>`;
+};
 
 // Weekend days beside each other share one band. The columns of the grid count from 1.
 const bandView = ({ from, length }) =>
@@ -71,22 +73,31 @@ const fastBandView = ({ week, from, length, isStart, isEnd }) => {
   return `<span class="${className}" style="grid-row:${week + 2} / ${week + 3};grid-column:${from + 1} / span ${length}"></span>`;
 };
 
-const monthClasses = ({ hijri, event_style: style, week_lines: hasLines, ramadan_style: ramadan }) =>
+const monthClasses = ({
+  names_style: names,
+  soft_weekend: isSoft,
+  hijri,
+  event_style: style,
+  week_lines: hasLines,
+  ramadan_style: ramadan,
+}) =>
   [
     "mg",
     hijri && "hj",
     (hasLines || style === "bars") && "numbers",
     hasLines && "week-lines",
     ramadan === "band" && "one-band",
+    names === "today" && "thin-names",
+    isSoft && "soft-weekend",
   ]
     .filter(Boolean)
     .join(" ");
 
-const monthView = ({ days, weeks, weekend, fastBands }, { config, weekdays }) => `<div
-  class="${monthClasses(config)}" style="grid-template-rows:18px repeat(${weeks},minmax(0,1fr))">
+const monthView = ({ days, weeks, weekend, names, fastBands }, { config, weekdays }) => `<div
+  class="${monthClasses(config)}" style="grid-template-rows:var(--names) repeat(${weeks},minmax(0,1fr))">
   ${bandsOf(weekend).map(bandView).join("")}
   ${fastBands.map(fastBandView).join("")}
-  ${weekdays.map((name) => weekdayView(name, config)).join("")}
+  ${weekdays.map((name, column) => weekdayView(name, names[column], config)).join("")}
   ${days.map((day) => dayView(day, config)).join("")}
 </div>`;
 

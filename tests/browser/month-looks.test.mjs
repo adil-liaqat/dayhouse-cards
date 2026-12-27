@@ -127,3 +127,37 @@ run("the names of the days have three letters where they fit", async (page) => {
     assert.equal(await namesAt(380, look), "M T W T F S S");
   }
 });
+
+run(
+  "the name of today is blue, and a grey weekend is thinner and lighter than the other days",
+  async (page) => {
+    const stylesOf = (look) =>
+      page.evaluate(
+        async (config) => {
+          moment("2026-12-23", 792);
+          const card = cal(config, { width: 380 });
+          await wait(20);
+          const styleOf = (element) => {
+            const { color, fontWeight } = getComputedStyle(element);
+            return `${color} ${fontWeight}`;
+          };
+          const names = [...card.shadowRoot.querySelectorAll(".dw")];
+          return {
+            names: names.map(styleOf),
+            today: names.findIndex((name) => name.matches(".is-today")),
+            weekday: styleOf(q(card, '[data-v="2026-12-16"]')),
+            weekend: styleOf(q(card, '[data-v="2026-12-19"]')),
+          };
+        },
+        { ...C, week_start: "monday", ...look },
+      );
+    const { names, today, weekday, weekend } = await stylesOf({ names_style: "today", soft_weekend: true });
+    assert.equal(today, 2);
+    assert.equal(new Set(names).size, 3, "weekdays, today and the weekend");
+    assert.match(weekend, / 400$/);
+    assert.notEqual(weekend, weekday);
+    const usual = await stylesOf({});
+    assert.equal(new Set(usual.names).size, 1);
+    assert.equal(usual.weekend, usual.weekday);
+  },
+);

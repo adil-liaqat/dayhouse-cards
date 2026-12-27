@@ -6,6 +6,7 @@ export const C = {
 
 // The month with lines, bars for the events, and Ramadan as one band
 export const LINES = { event_style: "bars", week_lines: true, ramadan_style: "band" };
+export const NAMES = { weekday_names: "short", names_style: "today", soft_weekend: true };
 
 // The views beside the month, each as the first one
 const VIEWS = ["month", "week", "day"];

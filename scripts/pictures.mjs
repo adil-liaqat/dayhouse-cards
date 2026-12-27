@@ -18,7 +18,14 @@ const WEEK = {
   calendars: [...CALENDAR.calendars, "calendar.school"],
   views: ["month", "week", "day"],
 };
-const LINES = { event_style: "bars", week_lines: true, ramadan_style: "band" };
+const LINES = {
+  event_style: "bars",
+  week_lines: true,
+  ramadan_style: "band",
+  weekday_names: "short",
+  names_style: "today",
+  soft_weekend: true,
+};
 const ENERGY = {
   solar_power: ["sensor.solar_power_1", "sensor.solar_power_2"],
   battery_level: "sensor.battery_level",

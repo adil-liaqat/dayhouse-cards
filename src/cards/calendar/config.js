@@ -23,8 +23,10 @@ export const DEFAULTS = {
   event_style: "dots", // dots | bars: a bar under the day with a piece for each event
   week_lines: false, // a line above every week of the month
   weekday_names: "letter", // letter: M | short: Mon, or M in a card without room
+  names_style: "plain", // plain: small and grey | today: thin, with that of today in blue
   week_start: "auto", // auto | monday | sunday | saturday
   weekend: ["saturday", "sunday"],
+  soft_weekend: false, // the names and dates of these days thin and grey
   highlight_weekend: true, // a band behind these days; without it their numbers are in a softer colour
   month_picker: true, // a tap on the name of the month
   older_months: true,
@@ -45,6 +47,7 @@ const CHOICES = {
   ramadan_style: ["days", "band"],
   event_style: ["dots", "bars"],
   weekday_names: ["letter", "short"],
+  names_style: ["plain", "today"],
   week_start: ["auto", "monday", "sunday", "saturday"],
 };
 const LIMITS = {

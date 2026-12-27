@@ -210,6 +210,13 @@ test("the weekend", () => {
     plain.days.slice(0, 7).map((day) => day.isSoft),
     [false, false, false, false, false, true, true],
   );
+  const names = model("2026-12-23", { soft_weekend: true }, { first: monday }).names;
+  assert.deepEqual(
+    names.map(({ isToday, isSoft }) => [isToday, isSoft]),
+    [0, 1, 2, 3, 4, 5, 6].map((column) => [column === 2, column > 4]),
+  );
+  const later = model("2026-12-23", {}, { first: monday, month: "2027-01-01" }).names;
+  assert.ok(!later.some(({ isToday, isSoft }) => isToday || isSoft));
   assert.deepEqual(bandsOf([5, 6]), [{ from: 5, length: 2 }]);
   assert.deepEqual(bandsOf([0, 5, 6]), [
     { from: 0, length: 1 },

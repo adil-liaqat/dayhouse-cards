@@ -126,3 +126,50 @@
   height: 4px;
   margin-top: 1px;
 }
+
+/* Thin names of the days, with that of today in blue */
+.mg {
+  --names: 18px;
+  --grey: var(--c-dim);
+  --today-name: #8db8ff;
+}
+.lt .mg {
+  --grey: #6b6e73;
+  --today-name: #1f5fc4;
+}
+.thin-names {
+  --names: 24px;
+}
+.thin-names .dw {
+  align-self: center;
+  justify-self: center;
+  max-width: calc(100% - 4px);
+  margin-inline: 0;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--c-ink);
+}
+.thin-names .dw.is-today {
+  padding: 2px 4px;
+  border-radius: 6px;
+  font-weight: 600;
+  color: var(--today-name);
+  background: color-mix(in srgb, #2a6fdb 18%, transparent);
+}
+.lt .thin-names .dw.is-today {
+  background: color-mix(in srgb, #2a6fdb 13%, transparent);
+}
+
+/* The weekend steps back: its names and dates are thin and grey */
+.dw.is-soft:not(.is-today) {
+  font-weight: 400;
+  color: var(--grey);
+}
+.soft-weekend .dc:is(.we, .om):not(.today, .hol, .eid) {
+  font-weight: 400;
+}
+.soft-weekend .we:not(.today, .hol, .eid, .fast),
+.soft-weekend .we:not(.today, .hol, .eid, .fast) small:not(.f1) {
+  color: var(--grey);
+}

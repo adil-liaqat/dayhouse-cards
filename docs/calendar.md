@@ -53,7 +53,7 @@ Tap a day of Ramadan to see Sehri and Iftar of the whole month. When the moon wa
 
 ## Lines, bars and one band
 
-Under **Look** and **Hijri date and Ramadan** you can choose how the month looks: dots or colour bars for the events, lines between the weeks, and Ramadan as separate days or as one band. Each works with the others.
+Under **Look** and **Hijri date and Ramadan** you can choose how the month looks: dots or colour bars for the events, lines between the weeks, and Ramadan as separate days or as one band. The names of the days can be thin, with that of today in blue, and the weekend can be grey. Each works with the others.
 
 ![Left: lines and colour bars. Right: Ramadan as one band](images/calendar-looks.png)
 
@@ -80,9 +80,11 @@ Every setting is on the card's settings screen. The names below are for YAML.
 | `event_style`                                      | `dots`               | How the month shows events: `dots`, or `bars` for a bar under the day with a piece for each event                       |
 | `week_lines`                                       | `false`              | A line above every week of the month                                                                                    |
 | `weekday_names`                                    | `letter`             | `letter` for M, T, W, or `short` for Mon, Tue, Wed. In a card without room for these, it stays one letter               |
+| `names_style`                                      | `plain`              | `plain` for small grey names of the days, or `today` for thin ones with the name of today in blue                       |
 | `week_start`                                       | `auto`               | `monday`, `sunday`, `saturday`, or as in Home Assistant                                                                 |
 | `weekend`                                          | `[saturday, sunday]` | The days of the weekend                                                                                                 |
 | `highlight_weekend`                                | `true`               | A soft band behind the weekend. Off: the numbers of these days are in a softer colour                                   |
+| `soft_weekend`                                     | `false`              | The names and dates of the weekend are thin and grey                                                                    |
 | `month_picker`                                     | `true`               | A tap on the name of the month opens a window to go to any month, up to 20 years back or ahead                          |
 | `older_months`                                     | `true`               | The left arrow goes back before this month                                                                              |
 | `swipe`                                            | `true`               | A swipe changes the month, week or day                                                                                  |

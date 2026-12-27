@@ -152,12 +152,21 @@ const lookSchema = (data) => [
     ["letter", "One letter: M"],
     ["short", "Three letters: Mon"],
   ]),
+  field.pick("names_style", "Look of these names", [
+    ["plain", "Small and grey"],
+    ["today", "Thin, with today in blue"],
+  ]),
   field.several(
     "weekend",
     "Weekend days",
     WEEKEND_DAYS.map((day) => [day, capitalize(day)]),
   ),
-  ...(data.weekend?.length ? [field.on("highlight_weekend", "Highlight the weekend")] : []),
+  ...(data.weekend?.length
+    ? [
+        field.on("highlight_weekend", "Highlight the weekend"),
+        field.on("soft_weekend", "Names and dates of the weekend in grey"),
+      ]
+    : []),
   field.on("month_picker", "Tap the month name to go to any month or year"),
   field.on("older_months", "Show older months", "Off: the calendar starts at this month"),
   field.on("swipe", "Swipe to change the month, week or day"),
