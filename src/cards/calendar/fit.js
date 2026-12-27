@@ -4,6 +4,8 @@ import { hide, isCut, useShortText } from "../../shared/measure.js";
 
 const LINE_HEIGHT = 20;
 const LOWEST_WEEK = { withHijri: 28, dateOnly: 18 };
+const BAR = 6; // what the bar of a day needs below its number
+const ROOMY_WEEK = 42; // a lower week with bars has less room around them
 
 const fitTitle = (card) => {
   const title = card.querySelector(".tt b");
@@ -47,10 +49,12 @@ const fitHeight = (card) => {
   const month = card.querySelector(".mg");
   const lines = card.querySelector(".fs");
   const day = month.querySelector(".dc:not(.om)");
+  const hasBars = Boolean(day.querySelector(".event-bar"));
   const isLow = () => {
     const showsHijri = month.matches(".hj:not(.no)");
     const lowest = showsHijri ? LOWEST_WEEK.withHijri : LOWEST_WEEK.dateOnly;
-    return card.scrollHeight > card.clientHeight + 1 || day.clientHeight < lowest;
+    const needed = hasBars ? lowest + BAR : lowest;
+    return card.scrollHeight > card.clientHeight + 1 || day.clientHeight < needed;
   };
   if (isLow()) {
     hide(card.querySelector(".lg"));
@@ -68,6 +72,7 @@ const fitHeight = (card) => {
   if (isLow()) {
     hide(card.querySelector(".ch"));
   }
+  month.classList.toggle("low", month.matches(".numbers") && day.clientHeight < ROOMY_WEEK);
 };
 
 export const fit = (card) => {

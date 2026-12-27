@@ -112,6 +112,14 @@ const hijriSchema = (data) => [
     ["ramzan", "Ramzan"],
   ]),
   field.on("ramadan", `Colour ${capitalize(data.spelling)} and Eid`),
+  ...(data.ramadan
+    ? [
+        field.pick("ramadan_style", `${capitalize(data.spelling)} in the month`, [
+          ["days", "Each number"],
+          ["band", "One band"],
+        ]),
+      ]
+    : []),
 ];
 
 const upcomingSchema = (data) => {
@@ -129,6 +137,11 @@ const upcomingSchema = (data) => {
 };
 
 const lookSchema = (data) => [
+  field.pick("event_style", "Events in the month", [
+    ["dots", "Dots"],
+    ["bars", "Colour bars"],
+  ]),
+  field.on("week_lines", "Lines between the weeks"),
   field.pick("week_start", "Week starts on", [
     ["auto", "Same as Home Assistant"],
     ["monday", "Monday"],

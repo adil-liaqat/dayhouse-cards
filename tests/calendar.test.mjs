@@ -6,7 +6,7 @@ import { readEvents } from "../src/cards/calendar/events.js";
 import { calendarModel, withEids } from "../src/cards/calendar/model.js";
 import { dayPlan, stillToCome } from "../src/cards/calendar/day-plan.js";
 import { besideEachOther, fullHours, hoursFor, withoutNights } from "../src/cards/calendar/hours.js";
-import { bandsOf, gridOf } from "../src/cards/calendar/month.js";
+import { bandsOf, fastBands, gridOf } from "../src/cards/calendar/month.js";
 import { monthsAround, nextPeriod, periodOf } from "../src/cards/calendar/period.js";
 import { fastTimes, sunMinutes } from "../src/shared/sun.js";
 import { hijriCalendar } from "../src/shared/hijri.js";
@@ -215,6 +215,30 @@ test("the weekend", () => {
     { from: 0, length: 1 },
     { from: 5, length: 2 },
   ]);
+});
+test("the looks of the month", () => {
+  const event = (cal, name, day) => ({ cal, name, a: D(day), b: addDays(D(day), 1), start: null });
+  const events = [
+    event("calendar.h", "Holiday", "2026-12-25"),
+    event("calendar.f", "One", "2026-12-25"),
+    event("calendar.f", "Two", "2026-12-25"),
+  ];
+  const dayOf = (conf) =>
+    model("2026-12-23", conf, { events }).days.find((day) => day.key === dayKey(D("2026-12-25")));
+  assert.deepEqual([dayOf({}).dots.length, dayOf({}).pieces.length], [1, 0]);
+  const withBars = dayOf({ event_style: "bars" });
+  assert.deepEqual([withBars.dots.length, withBars.pieces.length], [0, 3]);
+
+  assert.deepEqual(model("2027-02-18").fastBands, []);
+  const february = model("2027-02-18", { ramadan_style: "band" }).fastBands;
+  const march = model("2027-03-02", { ramadan_style: "band" }).fastBands;
+  assert.equal(february[0].isStart, true);
+  assert.ok([...february.slice(1), ...march].every((band) => !band.isStart));
+  assert.equal(march.at(-1).isEnd, true);
+  assert.ok(february.every((band) => !band.isEnd));
+  const fasts = [...february, ...march].reduce((sum, { length }) => sum + length, 0);
+  assert.ok(fasts === 29 || fasts === 30, `${fasts} fasts`);
+  assert.deepEqual(fastBands([]), []);
 });
 test("settings", () => {
   const c = normalize({

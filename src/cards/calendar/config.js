@@ -16,9 +16,12 @@ export const DEFAULTS = {
   spelling: "ramadan",
   hijri: true,
   ramadan: true, // colours Ramadan and Eid
+  ramadan_style: "days", // days: each one coloured | band: one band from the first fast to the last
   upcoming: true,
   upcoming_count: 3,
   upcoming_days: 60,
+  event_style: "dots", // dots | bars: a bar under the day with a piece for each event
+  week_lines: false, // a line above every week of the month
   week_start: "auto", // auto | monday | sunday | saturday
   weekend: ["saturday", "sunday"],
   highlight_weekend: true, // a band behind these days; without it their numbers are in a softer colour
@@ -38,6 +41,8 @@ const CHOICES = {
   day_style: ["hours", "list"],
   month_start: ["calculated", "saudi", "pakistan"],
   spelling: ["ramadan", "ramzan"],
+  ramadan_style: ["days", "band"],
+  event_style: ["dots", "bars"],
   week_start: ["auto", "monday", "sunday", "saturday"],
 };
 const LIMITS = {

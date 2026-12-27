@@ -51,6 +51,12 @@ Tap a day of Ramadan to see Sehri and Iftar of the whole month. When the moon wa
 
 ![The window of a day in Ramadan with Sehri and Iftar](images/calendar-day.png)
 
+## Lines, bars and one band
+
+Under **Look** and **Hijri date and Ramadan** you can choose how the month looks: dots or colour bars for the events, lines between the weeks, and Ramadan as separate days or as one band. Each works with the others.
+
+![Left: lines and colour bars. Right: Ramadan as one band](images/calendar-looks.png)
+
 ## Settings
 
 Every setting is on the card's settings screen. The names below are for YAML.
@@ -58,7 +64,7 @@ Every setting is on the card's settings screen. The names below are for YAML.
 | Setting                                            | Default              | What it does                                                                                                            |
 | -------------------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `holidays`                                         | none                 | A calendar whose days are coloured                                                                                      |
-| `calendars`                                        | none                 | Calendars whose days get a dot. Each can have a `color` and a `name` in YAML                                            |
+| `calendars`                                        | none                 | Calendars whose days get a dot or a bar. Each can have a `color` and a `name` in YAML                                   |
 | `views`                                            | `[month]`            | Any of `month`, `week` and `day`. With more than one there is a switch under the title                                  |
 | `first_view`                                       | `month`              | The view the card opens with                                                                                            |
 | `week_style`                                       | `list`               | `list` for a list of days, `hours` for seven columns                                                                    |
@@ -68,8 +74,11 @@ Every setting is on the card's settings screen. The names below are for YAML.
 | `month_start`, `move_date`, `ask_moon`, `spelling` |                      | The same as on the prayer card. The answer on day 29, and a month moved by a day, count for both cards and for everyone |
 | `hijri`                                            | `true`               | Shows Hijri dates                                                                                                       |
 | `ramadan`                                          | `true`               | Colours Ramadan and Eid                                                                                                 |
+| `ramadan_style`                                    | `days`               | `days` colours each day of Ramadan, `band` draws one band from the first fast to the last                               |
 | `upcoming`                                         | `true`               | Shows what comes next under the month                                                                                   |
 | `upcoming_count`, `upcoming_days`                  | `3`, `60`            | How many lines, and how many days ahead                                                                                 |
+| `event_style`                                      | `dots`               | How the month shows events: `dots`, or `bars` for a bar under the day with a piece for each event                       |
+| `week_lines`                                       | `false`              | A line above every week of the month                                                                                    |
 | `week_start`                                       | `auto`               | `monday`, `sunday`, `saturday`, or as in Home Assistant                                                                 |
 | `weekend`                                          | `[saturday, sunday]` | The days of the weekend                                                                                                 |
 | `highlight_weekend`                                | `true`               | A soft band behind the weekend. Off: the numbers of these days are in a softer colour                                   |

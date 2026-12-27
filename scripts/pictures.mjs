@@ -18,6 +18,7 @@ const WEEK = {
   calendars: [...CALENDAR.calendars, "calendar.school"],
   views: ["month", "week", "day"],
 };
+const LINES = { event_style: "bars", week_lines: true, ramadan_style: "band" };
 const ENERGY = {
   solar_power: ["sensor.solar_power_1", "sensor.solar_power_2"],
   battery_level: "sensor.battery_level",
@@ -63,6 +64,10 @@ const PICTURES = {
   "calendar-ramadan": [
     { card: "cal", config: CALENDAR, day: "2027-02-18", minute: NOON },
     { card: "cal", config: CALENDAR, day: "2027-03-10", minute: 430 },
+  ],
+  "calendar-looks": [
+    { card: "cal", config: { ...WEEK, views: ["month"], ...LINES }, ...TODAY },
+    { card: "cal", config: { ...WEEK, views: ["month"], ...LINES }, day: "2027-02-18", minute: NOON },
   ],
   "calendar-week-day": [
     { card: "cal", config: { ...WEEK, first_view: "week" }, ...TODAY },

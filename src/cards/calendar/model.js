@@ -5,7 +5,7 @@ import { addDays, dayDiff, firstOfMonth } from "../../shared/time.js";
 import { EID_COLOR, FAST, HOLIDAY, TODAY } from "./colors.js";
 import { byTime } from "./events.js";
 import { monthLines } from "./lines.js";
-import { gridOf, hijriTitle, monthDays, weekendColumns } from "./month.js";
+import { fastBands, gridOf, hijriTitle, monthDays, weekendColumns } from "./month.js";
 
 const RAMADAN = 9;
 const EID_DAYS = 3;
@@ -35,17 +35,18 @@ export const withEids = (events, calendar, from, to, isWanted) => {
   return [...events.filter((event) => !isGuess(event)), ...eids].sort(byTime);
 };
 
-// What the colours mean, as [name, colour, is a dot]
+// What the colours mean, as [name, colour, how an event is drawn]
 const colorGuide = ({ config }, days) => {
   const has = (kind) => days.some((day) => day.kind.startsWith(kind));
   const eid = days.some((day) => day.kind === "eid adha") ? "adha" : "fitr";
   const showsHoliday = config.holidays && (has("hol") || !(has("fast") || has("eid")));
+  const mark = config.event_style === "bars" ? "bar" : "dot";
   return [
     ["Today", TODAY],
     has("fast") && [monthName(RAMADAN, config.spelling), FAST],
     has("eid") && ["Eid", EID_COLOR[eid]],
     showsHoliday && ["Holiday", HOLIDAY],
-    ...config.calendars.map(({ label, name, entity, color }) => [label || name || entity, color, true]),
+    ...config.calendars.map(({ label, name, entity, color }) => [label || name || entity, color, mark]),
   ].filter(Boolean);
 };
 
@@ -72,6 +73,7 @@ export const calendarModel = ({ admin = false, evening = false, ...input }) => {
     days,
     weeks: cells / 7,
     weekend: weekendColumns(situation),
+    fastBands: config.ramadan_style === "band" ? fastBands(days) : [],
     lines: monthLines(situation, length),
     rows: config.upcoming ? config.upcoming_count : 0,
     guide: config.color_guide ? colorGuide(situation, days) : null,

@@ -1,6 +1,6 @@
 (() => {
   // package.json
-  var version = "1.2.0";
+  var version = "1.3.0";
 
   // src/shared/ask.css
   var ask_default = '.ask {\n  position: absolute !important;\n  inset: auto 8px 8px;\n  z-index: 1;\n  min-height: calc(84px * var(--z, 1));\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 12px;\n  border-radius: 12px;\n  background: color-mix(in srgb, #9575cd 34%, var(--c-card));\n  font-size: 14px;\n  line-height: 1.3;\n  cursor: default;\n}\n.ask b {\n  flex: 1;\n  font-weight: 600;\n}\n.ask button {\n  flex: none;\n  min-width: 56px;\n  height: 44px;\n  border-radius: 10px;\n  background: var(--c-card);\n  font-weight: 600;\n}\n.told {\n  color: var(--fast);\n  font-weight: 600;\n}\n.told button {\n  position: relative;\n  color: var(--c-link);\n  text-decoration: underline;\n  font-weight: 500;\n  margin-inline-start: 6px;\n}\n.lt .told button {\n  color: color-mix(in srgb, var(--c-link) 60%, var(--c-ink));\n}\n.told button::after {\n  content: "";\n  position: absolute;\n  inset: -12px -8px;\n}\n.lo .ask {\n  min-height: 72px;\n}\n@container card (max-width:285px) {\n  .ask {\n    flex-wrap: wrap;\n    gap: 6px;\n    padding: 8px 9px;\n    font-size: 12.5px;\n    line-height: 1.25;\n  }\n  .ask b {\n    flex: 1 1 100%;\n  }\n  .ask button {\n    flex: 1;\n    min-width: 0;\n    height: 38px;\n  }\n}\n';
@@ -1236,9 +1236,15 @@
     hijri: true,
     ramadan: true,
     // colours Ramadan and Eid
+    ramadan_style: "days",
+    // days: each one coloured | band: one band from the first fast to the last
     upcoming: true,
     upcoming_count: 3,
     upcoming_days: 60,
+    event_style: "dots",
+    // dots | bars: a bar under the day with a piece for each event
+    week_lines: false,
+    // a line above every week of the month
     week_start: "auto",
     // auto | monday | sunday | saturday
     weekend: ["saturday", "sunday"],
@@ -1260,6 +1266,8 @@
     day_style: ["hours", "list"],
     month_start: ["calculated", "saudi", "pakistan"],
     spelling: ["ramadan", "ramzan"],
+    ramadan_style: ["days", "band"],
+    event_style: ["dots", "bars"],
     week_start: ["auto", "monday", "sunday", "saturday"]
   };
   var LIMITS = {
@@ -1528,6 +1536,8 @@
   // src/cards/calendar/fit.js
   var LINE_HEIGHT = 20;
   var LOWEST_WEEK = { withHijri: 28, dateOnly: 18 };
+  var BAR = 6;
+  var ROOMY_WEEK = 42;
   var fitTitle = (card) => {
     const title = card.querySelector(".tt b");
     const hijri = card.querySelector(".tt small");
@@ -1565,10 +1575,12 @@
     const month = card.querySelector(".mg");
     const lines = card.querySelector(".fs");
     const day = month.querySelector(".dc:not(.om)");
+    const hasBars = Boolean(day.querySelector(".event-bar"));
     const isLow = () => {
       const showsHijri = month.matches(".hj:not(.no)");
       const lowest = showsHijri ? LOWEST_WEEK.withHijri : LOWEST_WEEK.dateOnly;
-      return card.scrollHeight > card.clientHeight + 1 || day.clientHeight < lowest;
+      const needed = hasBars ? lowest + BAR : lowest;
+      return card.scrollHeight > card.clientHeight + 1 || day.clientHeight < needed;
     };
     if (isLow()) {
       hide(card.querySelector(".lg"));
@@ -1586,6 +1598,7 @@
     if (isLow()) {
       hide(card.querySelector(".ch"));
     }
+    month.classList.toggle("low", month.matches(".numbers") && day.clientHeight < ROOMY_WEEK);
   };
   var fit = (card) => {
     fitTitle(card);
@@ -1812,6 +1825,8 @@
   // src/cards/calendar/month.js
   var RAMADAN2 = 9;
   var MAX_DOTS = 3;
+  var MAX_PIECES = 5;
+  var WEEK = 7;
   var SHORT_MONTHS = [
     "Muhr",
     "Safr",
@@ -1852,6 +1867,7 @@
     const colors = events.filter((event) => !event.eid && event.cal !== config.holidays).map((event) => eventColor(event, config));
     return [...new Set(colors.filter(Boolean))].slice(0, MAX_DOTS);
   };
+  var piecesOf = (events, config) => events.filter((event) => !event.eid).map((event) => eventColor(event, config)).filter(Boolean).slice(0, MAX_PIECES);
   var emptyDay = { hijri: null, eid: null, fast: 0, events: [] };
   var contentOf = (date, { config, calendar, events }) => ({
     hijri: config.hijri ? calendar.of(date) : null,
@@ -1889,13 +1905,32 @@
       hijri: hijri && (isFirst ? shortMonth(hijri.month, config.spelling) : String(hijri.day)),
       firstOf: isFirst,
       kind: kindOf({ eid, fast, isHoliday }),
-      dots: dotsOf(events, config),
+      fast,
+      isLastFast: Boolean(fast) && !situation.calendar.fast(addDays(date, 1)),
+      dots: config.event_style === "dots" ? dotsOf(events, config) : [],
+      pieces: config.event_style === "bars" ? piecesOf(events, config) : [],
       label: dayLabel(date, content, situation)
     };
   };
   var monthDays = (situation) => {
     const { from, cells } = gridOf(situation.month, situation.first);
     return Array.from({ length: cells }, (_, index) => dayModel(addDays(from, index), situation));
+  };
+  var fastBands = (days) => {
+    const weeks = Array.from(
+      { length: days.length / WEEK },
+      (_, week) => days.slice(week * WEEK, (week + 1) * WEEK)
+    );
+    return weeks.map((week, index) => {
+      const fasts = week.filter((day) => day.fast);
+      return {
+        week: index,
+        from: week.indexOf(fasts[0]),
+        length: fasts.length,
+        isStart: fasts[0]?.fast === 1,
+        isEnd: Boolean(fasts.at(-1)?.isLastFast)
+      };
+    }).filter(({ length }) => length);
   };
   var hijriTitle = ({ config, calendar, month }, length) => {
     const first = calendar.of(month);
@@ -2061,12 +2096,13 @@
     const has = (kind) => days.some((day) => day.kind.startsWith(kind));
     const eid = days.some((day) => day.kind === "eid adha") ? "adha" : "fitr";
     const showsHoliday = config.holidays && (has("hol") || !(has("fast") || has("eid")));
+    const mark = config.event_style === "bars" ? "bar" : "dot";
     return [
       ["Today", TODAY],
       has("fast") && [monthName(RAMADAN4, config.spelling), FAST],
       has("eid") && ["Eid", EID_COLOR[eid]],
       showsHoliday && ["Holiday", HOLIDAY],
-      ...config.calendars.map(({ label, name, entity, color }) => [label || name || entity, color, true])
+      ...config.calendars.map(({ label, name, entity, color }) => [label || name || entity, color, mark])
     ].filter(Boolean);
   };
   var moonQuestion = ({ config, calendar, today }, isEvening) => {
@@ -2086,6 +2122,7 @@
       days,
       weeks: cells / 7,
       weekend: weekendColumns(situation),
+      fastBands: config.ramadan_style === "band" ? fastBands(days) : [],
       lines: monthLines(situation, length),
       rows: config.upcoming ? config.upcoming_count : 0,
       guide: config.color_guide ? colorGuide(situation, days) : null,
@@ -2098,6 +2135,9 @@
 
   // src/cards/calendar/marks.css
   var marks_default = '/* The weekend: a soft band behind its days */\n.mg {\n  position: relative;\n  isolation: isolate;\n}\n.weekend-band {\n  position: absolute;\n  z-index: -1;\n  inset: 0;\n  border-radius: 10px;\n}\n.weekend-band,\n.column.is-weekend:not(.hol, .fast, .eid),\n.plan-row.is-weekend:not(.hol, .fast, .eid) {\n  background-color: color-mix(in srgb, #7986cb 17%, transparent);\n}\n.dw.is-weekend {\n  color: color-mix(in srgb, #7986cb 55%, var(--c-ink));\n}\n\n/* The mouse over a day: a tint over its own colour, and a ring. Not on touch screens, where it would stay after a tap. */\n@media (hover: hover) {\n  button[data-act="day"] {\n    --tint: color-mix(in srgb, var(--c-ink) 11%, transparent);\n    --ring: color-mix(in srgb, #4db6ac 75%, var(--c-ink));\n  }\n  button.dc.today {\n    --tint: rgb(255 255 255 / 14%);\n    --ring: rgb(255 255 255 / 75%);\n  }\n  button[data-act="day"][data-v]:hover {\n    background-image: linear-gradient(var(--tint), var(--tint));\n    box-shadow: inset 0 0 0 1.5px var(--ring);\n  }\n}\n';
+
+  // src/cards/calendar/month-looks.css
+  var month_looks_default = "/* The looks of the month: lines between the weeks, bars for the events, and Ramadan as one band. */\n\n/* With lines or bars, only the number of a day is coloured, not its whole place */\n.mg.numbers {\n  gap: 0;\n}\n.numbers .dw {\n  align-self: center;\n  padding: 0;\n}\n.numbers .dc {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n}\n.numbers .dc > span {\n  display: grid;\n  justify-items: center;\n  width: min(34px, 100%);\n  padding: 2px 0;\n  border-radius: 8px;\n}\n.numbers .dc:is(.hol, .fast, .eid, .today) {\n  background-color: transparent;\n}\n.numbers .hol > span {\n  background: color-mix(in srgb, #4db6ac 24%, transparent);\n}\n.numbers .fast > span {\n  background: var(--fast-tint);\n}\n.numbers .eid > span {\n  background: var(--eidb);\n}\n.numbers .dc.today > span {\n  background: #2a6fdb;\n}\n\n/* Lines between the weeks */\n.week-lines .dc {\n  border-top: 1px solid color-mix(in srgb, var(--c-ink) 14%, var(--c-card));\n  border-radius: 0;\n}\n.week-lines .om {\n  opacity: 1;\n}\n.week-lines .om > span {\n  opacity: 0.3;\n}\n.lt .week-lines .om > span {\n  opacity: 0.62;\n}\n.week-lines .weekend-band {\n  border-radius: 0;\n}\n\n/* A bar under the day, with a piece for each event */\n.event-bar {\n  flex: none;\n  display: flex;\n  max-width: calc(100% - 4px);\n  height: 5px;\n  margin-top: 3px;\n  border-radius: 3px;\n  overflow: hidden;\n}\n.event-bar b {\n  flex: 0 1 9px;\n  width: 9px;\n}\n.event-bar b:only-child {\n  flex-basis: 14px;\n}\n.lg i.bar {\n  width: 12px;\n  height: 5px;\n}\n\n/* Ramadan as one band */\n.mg {\n  --fast-tint: color-mix(in srgb, #9575cd 26%, transparent);\n}\n.lt .mg {\n  --fast-tint: color-mix(in srgb, #7e57c2 17%, transparent);\n}\n.fast-band {\n  position: absolute;\n  z-index: -1;\n  inset: 0;\n  background: var(--fast-tint);\n}\n.fast-band.is-start,\n.mg:not(.week-lines) .fast-band {\n  border-start-start-radius: 10px;\n  border-end-start-radius: 10px;\n}\n.fast-band.is-end,\n.mg:not(.week-lines) .fast-band {\n  border-start-end-radius: 10px;\n  border-end-end-radius: 10px;\n}\n.numbers:not(.week-lines) .fast-band {\n  inset: 1px 0;\n}\n.one-band .dc.fast:not(.today),\n.one-band .dc.fast:not(.today) > span {\n  background-color: transparent;\n}\n.one-band .dc.fast:not(.today) {\n  color: var(--c-ink);\n}\n.one-band .dc.fast:not(.today) small {\n  color: var(--fast);\n  font-weight: 500;\n}\n.week-lines.one-band .dc.fast {\n  border-top-color: color-mix(in srgb, #7e57c2 40%, var(--c-card));\n}\n\n/* Low weeks: less room around the number and the bar */\n.low .dc > span {\n  padding: 0;\n}\n.low .event-bar {\n  height: 4px;\n  margin-top: 1px;\n}\n";
 
   // src/cards/calendar/period.css
   var period_default = '/* The switch between month, week and day */\n.views {\n  flex: none;\n  display: flex;\n  gap: 2px;\n  height: 28px;\n  padding: 2px;\n  border-radius: 9px;\n  background: var(--c-tile);\n}\n.views button {\n  position: relative;\n  flex: 1;\n  border-radius: 7px;\n  font-size: 12.5px;\n  font-weight: 500;\n  color: var(--c-dim);\n}\n.views button::after {\n  content: "";\n  position: absolute;\n  inset: -6px 0;\n}\n.views [aria-pressed="true"] {\n  background: color-mix(in srgb, #4db6ac 24%, var(--c-card));\n  color: var(--teal2);\n  font-weight: 600;\n}\n\n/* The week and the day take the room of the month with its lines */\n.period {\n  flex: 1 1 auto;\n  min-height: 0;\n  max-height: 780px;\n  display: flex;\n}\n.period > * {\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n.date-cell {\n  display: grid;\n  place-content: center;\n  text-align: center;\n  line-height: 1.12;\n  border-radius: 9px;\n}\n.date-cell span {\n  font-size: 10.5px;\n  font-weight: 600;\n  color: var(--c-dim);\n}\n.date-cell b {\n  font-size: 16px;\n  font-weight: 600;\n}\n.date-cell small {\n  font-size: 9.5px;\n  color: var(--c-dim);\n}\n.date-cell.is-today {\n  background: #2a6fdb;\n  color: #fff;\n}\n.date-cell.is-today * {\n  color: inherit;\n}\n.period :is(.hol, .fast, .eid) .date-cell:not(.is-today) * {\n  color: inherit;\n}\n\n/* The week as a list */\n.week-list {\n  gap: 2px;\n}\n.plan-row {\n  flex: 1 1 0;\n  min-height: 0;\n  width: 100%;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding-right: 8px;\n  border-radius: 9px;\n  text-align: start;\n  overflow: hidden;\n}\n.plan-row + .plan-row:not(.hol, .fast, .eid) {\n  box-shadow: 0 -1px 0 var(--c-line);\n}\n.plan-row:not(.hol, .fast, .eid) {\n  border-radius: 0;\n}\n/* on a coloured day the grey text is a little stronger */\n.plan-row:is(.hol, .fast, .eid) :is(time, .plan-none, .plan-more) {\n  color: color-mix(in srgb, var(--c-dim) 70%, var(--c-ink));\n}\n.plan-row .date-cell {\n  flex: none;\n  align-self: stretch;\n  width: 46px;\n  margin: 1px 0;\n}\n.plan-row.is-past .plan-line,\n.plan-row.is-past .date-cell {\n  opacity: 0.6;\n}\n.lt .plan-row.is-past :is(.plan-line, .date-cell) {\n  opacity: 0.85;\n}\n.no-hijri small {\n  display: none;\n}\n.flat .date-cell {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 4px;\n}\n.flat .date-cell b {\n  font-size: 13px;\n}\n.flat .plan-line {\n  height: 14px;\n  line-height: 14px;\n  font-size: 12px;\n}\n.plan-lines {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  color: var(--c-ink);\n}\n.plan-line {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  height: 18px;\n  font-size: 12.5px;\n  white-space: nowrap;\n}\n.plan-line i {\n  flex: none;\n  width: 3px;\n  height: 13px;\n  border-radius: 2px;\n}\n.plan-line time {\n  flex: none;\n  font-size: 11.5px;\n  color: var(--c-dim);\n}\n.plan-line span {\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.plan-none {\n  font-size: 12px;\n  color: var(--c-dim);\n}\n.plan-more {\n  flex: none;\n  font-style: normal;\n  font-size: 11.5px;\n  font-weight: 600;\n  color: var(--c-dim);\n}\n.iftar {\n  flex: none;\n  font-size: 11.5px;\n  font-weight: 600;\n  line-height: 1.25;\n  text-align: end;\n  color: var(--fast);\n}\n.flat .iftar br {\n  display: none;\n}\n\n/* Sehri and Iftar */\n.fast-tiles {\n  flex: none;\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 8px;\n  margin-bottom: 8px;\n}\n.fast-tiles div {\n  padding: 7px 11px;\n  border-radius: 10px;\n  font-size: 11.5px;\n  background: color-mix(in srgb, #9575cd 26%, transparent);\n  color: var(--fast);\n}\n.lt .fast-tiles div {\n  background: color-mix(in srgb, #7e57c2 17%, transparent);\n}\n.fast-tiles b {\n  display: block;\n  font-size: 17px;\n  font-weight: 600;\n  line-height: 1.2;\n}\n\n/* The day as a list */\n.day-items {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n}\n.day-item {\n  flex: none;\n  width: 100%;\n  height: 46px;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 0 11px;\n  border-radius: 10px;\n  text-align: start;\n  background: var(--c-tile);\n}\n.day-item i {\n  flex: none;\n  width: 4px;\n  height: 27px;\n  border-radius: 2px;\n}\n.day-item > span {\n  flex: 1;\n  min-width: 0;\n}\n.day-item b {\n  display: block;\n  font-size: 13.5px;\n  font-weight: 600;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.day-item small {\n  display: block;\n  font-size: 11.5px;\n  font-weight: 400;\n  color: var(--c-dim);\n}\n.day-item em {\n  flex: none;\n  font-style: normal;\n  font-size: 12.5px;\n  font-weight: 600;\n  text-align: end;\n}\n.day-empty {\n  flex: 1;\n  display: grid;\n  place-content: center;\n  font-size: 13.5px;\n  color: var(--c-dim);\n}\n.day-more:not(:empty) {\n  flex: none;\n  padding-top: 4px;\n  font-size: 12px;\n  font-weight: 600;\n  text-align: center;\n  color: var(--c-dim);\n}\n.next-day {\n  flex: none;\n  margin-top: 6px;\n  padding-top: 7px;\n  border-top: 1px solid var(--c-line);\n  font-size: 12px;\n  color: var(--c-dim);\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.next-day b {\n  font-weight: 600;\n  color: var(--c-ink);\n  margin-inline-end: 6px;\n}\n\n/* Between hours */\n.hours {\n  --names: 36px;\n}\n.heads,\n.all-day {\n  flex: none;\n  display: grid;\n  grid-template-columns: var(--names) repeat(var(--days), minmax(0, 1fr));\n  gap: 2px;\n  margin-bottom: 4px;\n}\n.head {\n  width: 100%;\n  border-radius: 9px;\n}\n.head .date-cell {\n  padding: 3px 0;\n}\n.all-day div {\n  display: flex;\n  gap: 4px;\n  min-width: 0;\n}\n.day-bar {\n  min-width: 0;\n  height: 18px;\n  padding: 0 5px;\n  border-radius: 5px;\n  font-size: 10.5px;\n  font-weight: 600;\n  line-height: 18px;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  background: color-mix(in srgb, var(--event) 32%, var(--c-card));\n}\n.one-day .day-bar {\n  height: 22px;\n  padding: 0 8px;\n  font-size: 12px;\n  line-height: 22px;\n}\n.hour-grid {\n  flex: 1;\n  min-height: 0;\n  margin: 7px 0;\n  display: grid;\n  grid-template-columns: var(--names) minmax(0, 1fr);\n}\n.hour-names {\n  position: relative;\n}\n.hour-names span {\n  position: absolute;\n  right: 6px;\n  transform: translateY(-50%);\n  font-size: 9.5px;\n  color: var(--c-dim);\n  white-space: nowrap;\n}\n.columns {\n  position: relative;\n  display: grid;\n  grid-template-columns: repeat(var(--days), minmax(0, 1fr));\n  gap: 2px;\n}\n.columns > hr {\n  position: absolute;\n  left: 0;\n  right: 0;\n  margin: 0;\n  border: 0;\n  border-top: 1px solid var(--c-line);\n  opacity: 0.75;\n}\n.column {\n  position: relative;\n  border-radius: 6px;\n}\n.block {\n  position: absolute;\n  padding: 2px 3px 0 6px;\n  border: solid var(--c-card);\n  border-width: 0 1px 1px 0;\n  border-radius: 5px;\n  font-size: 10px;\n  font-weight: 600;\n  line-height: 1.15;\n  text-align: start;\n  color: var(--c-ink);\n  overflow: hidden;\n  background: linear-gradient(90deg, var(--event) 3px, transparent 3px)\n    color-mix(in srgb, var(--event) 30%, var(--c-card));\n}\nbutton.block {\n  display: flex;\n  align-items: center;\n}\n.block.low {\n  padding-top: 0;\n}\n.one-day .block span,\n.block.low span {\n  min-width: 0;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: clip;\n}\n.block.lowest {\n  font-size: 9px;\n  line-height: 1;\n}\n.one-day .block {\n  padding-left: 10px;\n  border-radius: 7px;\n  font-size: 12.5px;\n}\n.one-day .block.lowest {\n  font-size: 10px;\n}\n\n.block time {\n  flex: none;\n  white-space: nowrap;\n  margin-inline-start: 7px;\n  font-size: 11.5px;\n  font-weight: 400;\n}\n.block.lowest time {\n  font-size: inherit;\n}\n.now-line {\n  position: absolute;\n  z-index: 1;\n  left: -3px;\n  right: 0;\n  height: 2px;\n  margin: 0;\n  border: 0;\n  border-radius: 1px;\n  background: #ef5350;\n  overflow: visible;\n  pointer-events: none;\n}\n.now-line::before {\n  content: "";\n  position: absolute;\n  left: -3px;\n  top: -3px;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: #ef5350;\n}\n.with-prayers .columns {\n  padding-right: 77px;\n}\n.prayer-line {\n  position: absolute;\n  left: 0;\n  right: 77px;\n  border-top: 1px dashed color-mix(in srgb, var(--teal) 60%, transparent);\n}\n.prayer-line > span {\n  position: absolute;\n  top: -7px;\n  left: calc(100% + 4px);\n  font-size: 10px;\n  white-space: nowrap;\n  color: var(--teal);\n}\n@container card (min-width: 480px) {\n  .plan-line {\n    font-size: 13.5px;\n  }\n  .date-cell b {\n    font-size: 17px;\n  }\n  .hours:not(.one-day) .block:not(.lowest) {\n    font-size: 11.5px;\n  }\n}\n@container card (max-width: 260px) {\n  .iftar {\n    display: none;\n  }\n  .heads .date-cell b {\n    font-size: 12px;\n  }\n  .heads .date-cell small {\n    font-size: 8.5px;\n  }\n  .plan-row {\n    gap: 6px;\n  }\n  .plan-row .date-cell {\n    width: 36px;\n  }\n  .hours {\n    --names: 30px;\n  }\n  .one-day .block time {\n    display: none;\n  }\n}\n';
@@ -2213,7 +2253,7 @@
   };
 
   // src/cards/calendar/period-model.js
-  var WEEK = 7;
+  var WEEK2 = 7;
   var PRAYERS = [
     ["fajr", "Fajr"],
     ["dhuhr", "Dhuhr"],
@@ -2267,7 +2307,7 @@
     const { config, view, from, last, now, away, back } = situation;
     const isDay = view === "day";
     const plans = Array.from(
-      { length: isDay ? 1 : WEEK },
+      { length: isDay ? 1 : WEEK2 },
       (_, index) => dayPlan(addDays(from, index), situation)
     );
     const style = isDay ? config.day_style : config.week_style;
@@ -2622,20 +2662,35 @@
     return `<div class="views" role="group" aria-label="View">${buttons.join("")}</div>`;
   };
   var dayClasses = (day) => ["dc", day.out && "om", day.isSoft && "we", day.kind, day.today && "today"].filter(Boolean).join(" ");
-  var dayView = (day, canOpen) => {
+  var dayView = (day, { day_details: canOpen, event_style: style }) => {
+    const hasBars = style === "bars";
     const hijri = day.hijri ? `<small class="${day.firstOf ? "f1" : ""}">${esc(day.hijri)}</small>` : "";
     const dots2 = day.dots.map((color) => `<u style="background:${color}"></u>`).join("");
-    const content = `<span>${day.date}${hijri}</span>${dots2 ? `<i>${dots2}</i>` : ""}`;
+    const pieces = day.pieces.map((color) => `<b style="background:${color}"></b>`).join("");
+    const bar = hasBars ? `<em class="event-bar">${pieces}</em>` : "";
+    const content = `<span>${day.date}${hijri}</span>${dots2 ? `<i>${dots2}</i>` : ""}${bar}`;
     const label = `aria-label="${esc(day.label)}"`;
     return canOpen ? `<button type="button" class="${dayClasses(day)}" data-act="day" data-v="${day.key}" ${label}>${content}</button>` : `<div class="${dayClasses(day)}" role="img" ${label}>${content}</div>`;
   };
   var weekdayView = (name, isWeekend2) => `<span class="dw ${isWeekend2 ? "is-weekend" : ""}">${esc(name)}</span>`;
   var bandView = ({ from, length }) => `<span class="weekend-band" style="grid-column:${from + 1} / span ${length}"></span>`;
-  var monthView = ({ days, weeks, weekend }, { config, weekdays }) => `<div
-  class="mg ${config.hijri ? "hj" : ""}" style="grid-template-rows:18px repeat(${weeks},minmax(0,1fr))">
+  var fastBandView = ({ week, from, length, isStart, isEnd }) => {
+    const className = ["fast-band", isStart && "is-start", isEnd && "is-end"].filter(Boolean).join(" ");
+    return `<span class="${className}" style="grid-row:${week + 2} / ${week + 3};grid-column:${from + 1} / span ${length}"></span>`;
+  };
+  var monthClasses = ({ hijri, event_style: style, week_lines: hasLines, ramadan_style: ramadan }) => [
+    "mg",
+    hijri && "hj",
+    (hasLines || style === "bars") && "numbers",
+    hasLines && "week-lines",
+    ramadan === "band" && "one-band"
+  ].filter(Boolean).join(" ");
+  var monthView = ({ days, weeks, weekend, fastBands: fastBands2 }, { config, weekdays }) => `<div
+  class="${monthClasses(config)}" style="grid-template-rows:18px repeat(${weeks},minmax(0,1fr))">
   ${bandsOf(weekend).map(bandView).join("")}
+  ${fastBands2.map(fastBandView).join("")}
   ${weekdays.map((name, column2) => weekdayView(name, weekend.includes(column2))).join("")}
-  ${days.map((day) => dayView(day, config.day_details)).join("")}
+  ${days.map((day) => dayView(day, config)).join("")}
 </div>`;
   var lineView2 = ({ color, text: text2, short, right, tone = "" }) => `<div class="cf">${color ? `<i style="background:${color}"></i>` : ""}<span${short ? ` data-s="${esc(short)}"` : ""}>${esc(text2)}</span><em class="${tone}">${esc(right)}</em></div>`;
   var linesView = ({ rows, lines, said }) => {
@@ -2648,7 +2703,7 @@
   };
   var guideView = (guide) => {
     const items = guide.map(
-      ([name, color, isDot]) => `<span><i class="${isDot ? "dot" : ""}" style="background:${color}"></i>${esc(name)}</span>`
+      ([name, color, mark = ""]) => `<span><i class="${mark}" style="background:${color}"></i>${esc(name)}</span>`
     );
     return `<div class="lg">${items.join("")}</div>`;
   };
@@ -2701,7 +2756,7 @@
       this._window?.redraw();
     });
     get css() {
-      return calendar_default + period_default + marks_default;
+      return calendar_default + period_default + marks_default + month_looks_default;
     }
     getCardSize() {
       return 7;
@@ -3176,7 +3231,13 @@
       ["ramadan", "Ramadan"],
       ["ramzan", "Ramzan"]
     ]),
-    field.on("ramadan", `Colour ${capitalize(data.spelling)} and Eid`)
+    field.on("ramadan", `Colour ${capitalize(data.spelling)} and Eid`),
+    ...data.ramadan ? [
+      field.pick("ramadan_style", `${capitalize(data.spelling)} in the month`, [
+        ["days", "Each number"],
+        ["band", "One band"]
+      ])
+    ] : []
   ];
   var upcomingSchema = (data) => {
     const show = field.on("upcoming", "Show what comes next under the month");
@@ -3192,6 +3253,11 @@
     ];
   };
   var lookSchema = (data) => [
+    field.pick("event_style", "Events in the month", [
+      ["dots", "Dots"],
+      ["bars", "Colour bars"]
+    ]),
+    field.on("week_lines", "Lines between the weeks"),
     field.pick("week_start", "Week starts on", [
       ["auto", "Same as Home Assistant"],
       ["monday", "Monday"],
@@ -8230,7 +8296,7 @@ dialog h3 {
 
   // src/cards/house/drawing/house.js
   var FRAME3 = 0.06;
-  var BAR = 0.03;
+  var BAR2 = 0.03;
   var fillOf = (layer, paint) => Array.isArray(paint) ? layer.gradient(paint) : paint;
   var drawGround = (layer, { size, house, model, palette, isLight: isLight2, card, scale }) => {
     if (!isLight2) {
@@ -8312,8 +8378,8 @@ dialog h3 {
     const frame = { from: from - FRAME3, to: to + FRAME3, bottom: bottom - FRAME3, top: top + FRAME3 };
     pane(frame, 0.01, frameColor);
     pane({ from, to, bottom, top }, 0.02, glass);
-    pane({ from: center - BAR, to: center + BAR, bottom, top }, 0.03, frameColor);
-    pane({ from, to, bottom: middle - BAR, top: middle + BAR }, 0.03, frameColor);
+    pane({ from: center - BAR2, to: center + BAR2, bottom, top }, 0.03, frameColor);
+    pane({ from, to, bottom: middle - BAR2, top: middle + BAR2 }, 0.03, frameColor);
   };
   var drawWindows = (layer, { house, model, palette }) => {
     const glass = layer.gradient(model.isLit ? palette.windowLit : palette.windowDark);

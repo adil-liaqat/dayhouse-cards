@@ -6,6 +6,8 @@ import { DAYS } from "./config.js";
 
 const RAMADAN = 9;
 const MAX_DOTS = 3;
+const MAX_PIECES = 5; // of a bar
+const WEEK = 7;
 const SHORT_MONTHS = [
   "Muhr",
   "Safr",
@@ -59,6 +61,14 @@ const dotsOf = (events, config) => {
   return [...new Set(colors.filter(Boolean))].slice(0, MAX_DOTS);
 };
 
+// A bar has a piece for every event, also for a holiday. Eid has a colour of its own.
+const piecesOf = (events, config) =>
+  events
+    .filter((event) => !event.eid)
+    .map((event) => eventColor(event, config))
+    .filter(Boolean)
+    .slice(0, MAX_PIECES);
+
 const emptyDay = { hijri: null, eid: null, fast: 0, events: [] };
 export const contentOf = (date, { config, calendar, events }) => ({
   hijri: config.hijri ? calendar.of(date) : null,
@@ -105,7 +115,10 @@ const dayModel = (date, situation) => {
     hijri: hijri && (isFirst ? shortMonth(hijri.month, config.spelling) : String(hijri.day)),
     firstOf: isFirst,
     kind: kindOf({ eid, fast, isHoliday }),
-    dots: dotsOf(events, config),
+    fast,
+    isLastFast: Boolean(fast) && !situation.calendar.fast(addDays(date, 1)),
+    dots: config.event_style === "dots" ? dotsOf(events, config) : [],
+    pieces: config.event_style === "bars" ? piecesOf(events, config) : [],
     label: dayLabel(date, content, situation),
   };
 };
@@ -113,6 +126,25 @@ const dayModel = (date, situation) => {
 export const monthDays = (situation) => {
   const { from, cells } = gridOf(situation.month, situation.first);
   return Array.from({ length: cells }, (_, index) => dayModel(addDays(from, index), situation));
+};
+
+// Ramadan as a band in every week: [{ week, from, length, isStart, isEnd }], counted from 0
+export const fastBands = (days) => {
+  const weeks = Array.from({ length: days.length / WEEK }, (_, week) =>
+    days.slice(week * WEEK, (week + 1) * WEEK),
+  );
+  return weeks
+    .map((week, index) => {
+      const fasts = week.filter((day) => day.fast);
+      return {
+        week: index,
+        from: week.indexOf(fasts[0]),
+        length: fasts.length,
+        isStart: fasts[0]?.fast === 1,
+        isEnd: Boolean(fasts.at(-1)?.isLastFast),
+      };
+    })
+    .filter(({ length }) => length);
 };
 
 // "Jumada II, Rajab 1448", and without the year for narrow cards

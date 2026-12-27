@@ -4,6 +4,9 @@ export const C = {
   calendars: ["calendar.family", "calendar.work", "calendar.birthdays"],
 };
 
+// The month with lines, bars for the events, and Ramadan as one band
+export const LINES = { event_style: "bars", week_lines: true, ramadan_style: "band" };
+
 // The views beside the month, each as the first one
 const VIEWS = ["month", "week", "day"];
 export const LOOKS = {

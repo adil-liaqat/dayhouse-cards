@@ -43,10 +43,13 @@ const switchView = ({ config, view }) => {
 const dayClasses = (day) =>
   ["dc", day.out && "om", day.isSoft && "we", day.kind, day.today && "today"].filter(Boolean).join(" ");
 
-const dayView = (day, canOpen) => {
+const dayView = (day, { day_details: canOpen, event_style: style }) => {
+  const hasBars = style === "bars"; // also on a day without events, so that all numbers are on one line
   const hijri = day.hijri ? `<small class="${day.firstOf ? "f1" : ""}">${esc(day.hijri)}</small>` : "";
   const dots = day.dots.map((color) => `<u style="background:${color}"></u>`).join("");
-  const content = `<span>${day.date}${hijri}</span>${dots ? `<i>${dots}</i>` : ""}`;
+  const pieces = day.pieces.map((color) => `<b style="background:${color}"></b>`).join("");
+  const bar = hasBars ? `<em class="event-bar">${pieces}</em>` : "";
+  const content = `<span>${day.date}${hijri}</span>${dots ? `<i>${dots}</i>` : ""}${bar}`;
   const label = `aria-label="${esc(day.label)}"`;
   return canOpen
     ? `<button type="button" class="${dayClasses(day)}" data-act="day" data-v="${day.key}" ${label}>${content}</button>`
@@ -60,11 +63,29 @@ const weekdayView = (name, isWeekend) =>
 const bandView = ({ from, length }) =>
   `<span class="weekend-band" style="grid-column:${from + 1} / span ${length}"></span>`;
 
-const monthView = ({ days, weeks, weekend }, { config, weekdays }) => `<div
-  class="mg ${config.hijri ? "hj" : ""}" style="grid-template-rows:18px repeat(${weeks},minmax(0,1fr))">
+// The end is given too, or the band would reach the bottom of the month
+const fastBandView = ({ week, from, length, isStart, isEnd }) => {
+  const className = ["fast-band", isStart && "is-start", isEnd && "is-end"].filter(Boolean).join(" ");
+  return `<span class="${className}" style="grid-row:${week + 2} / ${week + 3};grid-column:${from + 1} / span ${length}"></span>`;
+};
+
+const monthClasses = ({ hijri, event_style: style, week_lines: hasLines, ramadan_style: ramadan }) =>
+  [
+    "mg",
+    hijri && "hj",
+    (hasLines || style === "bars") && "numbers",
+    hasLines && "week-lines",
+    ramadan === "band" && "one-band",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+const monthView = ({ days, weeks, weekend, fastBands }, { config, weekdays }) => `<div
+  class="${monthClasses(config)}" style="grid-template-rows:18px repeat(${weeks},minmax(0,1fr))">
   ${bandsOf(weekend).map(bandView).join("")}
+  ${fastBands.map(fastBandView).join("")}
   ${weekdays.map((name, column) => weekdayView(name, weekend.includes(column))).join("")}
-  ${days.map((day) => dayView(day, config.day_details)).join("")}
+  ${days.map((day) => dayView(day, config)).join("")}
 </div>`;
 
 const lineView = ({ color, text, short, right, tone = "" }) =>
@@ -82,8 +103,8 @@ const linesView = ({ rows, lines, said }) => {
 
 const guideView = (guide) => {
   const items = guide.map(
-    ([name, color, isDot]) =>
-      `<span><i class="${isDot ? "dot" : ""}" style="background:${color}"></i>${esc(name)}</span>`,
+    ([name, color, mark = ""]) =>
+      `<span><i class="${mark}" style="background:${color}"></i>${esc(name)}</span>`,
   );
   return `<div class="lg">${items.join("")}</div>`;
 };

@@ -1,0 +1,128 @@
+/* The looks of the month: lines between the weeks, bars for the events, and Ramadan as one band. */
+
+/* With lines or bars, only the number of a day is coloured, not its whole place */
+.mg.numbers {
+  gap: 0;
+}
+.numbers .dw {
+  align-self: center;
+  padding: 0;
+}
+.numbers .dc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.numbers .dc > span {
+  display: grid;
+  justify-items: center;
+  width: min(34px, 100%);
+  padding: 2px 0;
+  border-radius: 8px;
+}
+.numbers .dc:is(.hol, .fast, .eid, .today) {
+  background-color: transparent;
+}
+.numbers .hol > span {
+  background: color-mix(in srgb, #4db6ac 24%, transparent);
+}
+.numbers .fast > span {
+  background: var(--fast-tint);
+}
+.numbers .eid > span {
+  background: var(--eidb);
+}
+.numbers .dc.today > span {
+  background: #2a6fdb;
+}
+
+/* Lines between the weeks */
+.week-lines .dc {
+  border-top: 1px solid color-mix(in srgb, var(--c-ink) 14%, var(--c-card));
+  border-radius: 0;
+}
+.week-lines .om {
+  opacity: 1;
+}
+.week-lines .om > span {
+  opacity: 0.3;
+}
+.lt .week-lines .om > span {
+  opacity: 0.62;
+}
+.week-lines .weekend-band {
+  border-radius: 0;
+}
+
+/* A bar under the day, with a piece for each event */
+.event-bar {
+  flex: none;
+  display: flex;
+  max-width: calc(100% - 4px);
+  height: 5px;
+  margin-top: 3px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.event-bar b {
+  flex: 0 1 9px;
+  width: 9px;
+}
+.event-bar b:only-child {
+  flex-basis: 14px;
+}
+.lg i.bar {
+  width: 12px;
+  height: 5px;
+}
+
+/* Ramadan as one band */
+.mg {
+  --fast-tint: color-mix(in srgb, #9575cd 26%, transparent);
+}
+.lt .mg {
+  --fast-tint: color-mix(in srgb, #7e57c2 17%, transparent);
+}
+.fast-band {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--fast-tint);
+}
+.fast-band.is-start,
+.mg:not(.week-lines) .fast-band {
+  border-start-start-radius: 10px;
+  border-end-start-radius: 10px;
+}
+.fast-band.is-end,
+.mg:not(.week-lines) .fast-band {
+  border-start-end-radius: 10px;
+  border-end-end-radius: 10px;
+}
+.numbers:not(.week-lines) .fast-band {
+  inset: 1px 0;
+}
+.one-band .dc.fast:not(.today),
+.one-band .dc.fast:not(.today) > span {
+  background-color: transparent;
+}
+.one-band .dc.fast:not(.today) {
+  color: var(--c-ink);
+}
+.one-band .dc.fast:not(.today) small {
+  color: var(--fast);
+  font-weight: 500;
+}
+.week-lines.one-band .dc.fast {
+  border-top-color: color-mix(in srgb, #7e57c2 40%, var(--c-card));
+}
+
+/* Low weeks: less room around the number and the bar */
+.low .dc > span {
+  padding: 0;
+}
+.low .event-bar {
+  height: 4px;
+  margin-top: 1px;
+}
