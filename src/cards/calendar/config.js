@@ -22,6 +22,7 @@ export const DEFAULTS = {
   upcoming_days: 60,
   event_style: "dots", // dots | bars: a bar under the day with a piece for each event
   week_lines: false, // a line above every week of the month
+  weekday_names: "letter", // letter: M | short: Mon, or M in a card without room
   week_start: "auto", // auto | monday | sunday | saturday
   weekend: ["saturday", "sunday"],
   highlight_weekend: true, // a band behind these days; without it their numbers are in a softer colour
@@ -43,6 +44,7 @@ const CHOICES = {
   spelling: ["ramadan", "ramzan"],
   ramadan_style: ["days", "band"],
   event_style: ["dots", "bars"],
+  weekday_names: ["letter", "short"],
   week_start: ["auto", "monday", "sunday", "saturday"],
 };
 const LIMITS = {

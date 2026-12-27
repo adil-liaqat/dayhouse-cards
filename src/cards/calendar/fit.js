@@ -37,6 +37,14 @@ const fitTexts = (card) => {
   });
 };
 
+// Mon, Tue, Wed only when every name has room, else M, T, W
+const fitWeekdays = (card) => {
+  const names = [...card.querySelectorAll(".dw[data-s]")];
+  if (names.some(isCut)) {
+    names.forEach(useShortText);
+  }
+};
+
 // The colour guide keeps to one line
 const fitGuide = (guide) => {
   while (guide.children.length > 1 && isCut(guide)) {
@@ -82,6 +90,7 @@ export const fit = (card) => {
     return;
   }
   fitTexts(card);
+  fitWeekdays(card);
   const guide = card.querySelector(".lg");
   if (guide) {
     fitGuide(guide);

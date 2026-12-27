@@ -148,6 +148,10 @@ const lookSchema = (data) => [
     ["sunday", "Sunday"],
     ["saturday", "Saturday"],
   ]),
+  field.pick("weekday_names", "Names of the days", [
+    ["letter", "One letter: M"],
+    ["short", "Three letters: Mon"],
+  ]),
   field.several(
     "weekend",
     "Weekend days",

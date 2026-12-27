@@ -108,3 +108,22 @@ run("lines between the weeks, with dots as well", async (page) => {
   assert.equal(lines.bars, 0);
   assert.ok(lines.dots > 0);
 });
+
+run("the names of the days have three letters where they fit", async (page) => {
+  const namesAt = (width, look) =>
+    page.evaluate(
+      async ({ config, width }) => {
+        moment("2026-12-23", 792);
+        const card = cal(config, { width });
+        await wait(20);
+        return [...card.shadowRoot.querySelectorAll(".dw")].map((name) => name.textContent).join(" ");
+      },
+      { config: { ...C, week_start: "monday", ...look }, width },
+    );
+  for (const look of [{}, LINES]) {
+    const short = { ...look, weekday_names: "short" };
+    assert.equal(await namesAt(380, short), "Mon Tue Wed Thu Fri Sat Sun");
+    assert.equal(await namesAt(183, short), "M T W T F S S");
+    assert.equal(await namesAt(380, look), "M T W T F S S");
+  }
+});

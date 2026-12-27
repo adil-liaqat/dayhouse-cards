@@ -79,6 +79,7 @@ Every setting is on the card's settings screen. The names below are for YAML.
 | `upcoming_count`, `upcoming_days`                  | `3`, `60`            | How many lines, and how many days ahead                                                                                 |
 | `event_style`                                      | `dots`               | How the month shows events: `dots`, or `bars` for a bar under the day with a piece for each event                       |
 | `week_lines`                                       | `false`              | A line above every week of the month                                                                                    |
+| `weekday_names`                                    | `letter`             | `letter` for M, T, W, or `short` for Mon, Tue, Wed. In a card without room for these, it stays one letter               |
 | `week_start`                                       | `auto`               | `monday`, `sunday`, `saturday`, or as in Home Assistant                                                                 |
 | `weekend`                                          | `[saturday, sunday]` | The days of the weekend                                                                                                 |
 | `highlight_weekend`                                | `true`               | A soft band behind the weekend. Off: the numbers of these days are in a softer colour                                   |

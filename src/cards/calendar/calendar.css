@@ -144,6 +144,10 @@ ha-card {
   align-self: end;
   padding-bottom: 2px;
 }
+.dw[data-s] {
+  margin-inline: 2px;
+  white-space: nowrap;
+}
 .dc {
   position: relative;
   display: grid;

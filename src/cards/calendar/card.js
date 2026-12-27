@@ -163,9 +163,10 @@ export class DayhouseCalendarCard extends DayhouseCard {
       back: this._canShow(nextPeriod(view, date, first, -1)),
       evening: minutesOf(now) >= this._sunset(today, prayerTimes, place),
     });
-    const weekdays = Array.from({ length: 7 }, (_, index) =>
-      text(addDays(A_SUNDAY, first + index), { weekday: "narrow" }),
-    );
+    const weekdays = Array.from({ length: 7 }, (_, index) => {
+      const day = addDays(A_SUNDAY, first + index);
+      return { letter: text(day, { weekday: "narrow" }), short: text(day, { weekday: "short" }) };
+    });
     return { html: calendarView(model, { config, view, weekdays, clock, names }), className: "" };
   }
 
