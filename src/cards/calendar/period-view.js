@@ -149,5 +149,6 @@ const hoursView = ({ grid, isDay }, options) => {
 export const periodView = (model, options) => {
   const list = model.isDay ? dayList : weekList;
   const content = (model.grid ? hoursView : list)(model, options);
-  return `<div class="period" style="flex-basis:${heightOf(options.config)}px">${content}</div>`;
+  const className = options.config.weekend_color === "grey" ? "period grey-weekend" : "period";
+  return `<div class="${className}" style="flex-basis:${heightOf(options.config)}px">${content}</div>`;
 };

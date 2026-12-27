@@ -84,6 +84,7 @@ Every setting is on the card's settings screen. The names below are for YAML.
 | `week_start`                                       | `auto`               | `monday`, `sunday`, `saturday`, or as in Home Assistant                                                                 |
 | `weekend`                                          | `[saturday, sunday]` | The days of the weekend                                                                                                 |
 | `highlight_weekend`                                | `true`               | A soft band behind the weekend. Off: the numbers of these days are in a softer colour                                   |
+| `weekend_color`                                    | `violet`             | The colour of this band: `violet` or `grey`                                                                             |
 | `soft_weekend`                                     | `false`              | The names and dates of the weekend are thin and grey                                                                    |
 | `month_picker`                                     | `true`               | A tap on the name of the month opens a window to go to any month, up to 20 years back or ahead                          |
 | `older_months`                                     | `true`               | The left arrow goes back before this month                                                                              |

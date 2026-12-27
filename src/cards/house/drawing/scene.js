@@ -16,11 +16,11 @@ import { groupOutline, isSplit, panelGroups, TAP_MARGIN } from "./panels.js";
 import { parkingFor } from "./parking.js";
 import { drawVehicleLabels, vehicleLabelBoxes, vehicleOutline } from "./vehicles.js";
 
-// Over the house for the numbers and the label on the roof, and under it for the label of the battery
+// Over the house for the numbers (narrow cards have one line more) and the label on the roof, and under it for the label of the battery
 const ROOM = {
-  top: { over: 91, under: 0 },
-  beside: { over: 62, under: 15 },
-  both: { over: 117, under: 15 },
+  top: { over: 84, narrow: 98, under: 0 },
+  beside: { over: 62, narrow: 62, under: 15 },
+  both: { over: 117, narrow: 117, under: 15 },
 };
 const UNDER_DAY_BAR = 36;
 const UNDER_NUMBERS = { usual: 86, narrow: 99 }; // narrow cards have one line more
@@ -44,7 +44,7 @@ export const makeView = (readings, options) => {
   const area = {
     left: 0,
     right: size.width * 0.99,
-    top: room.over * scale,
+    top: room[isNarrow ? "narrow" : "over"] * scale,
     bottom: size.height - (spaceBelow + room.under) * scale,
   };
   const gridCorners = model.parts.grid ? gridLine.corners : [];

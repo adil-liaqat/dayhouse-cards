@@ -76,6 +76,7 @@ const fastBandView = ({ week, from, length, isStart, isEnd }) => {
 const monthClasses = ({
   names_style: names,
   soft_weekend: isSoft,
+  weekend_color: color,
   hijri,
   event_style: style,
   week_lines: hasLines,
@@ -89,6 +90,7 @@ const monthClasses = ({
     ramadan === "band" && "one-band",
     names === "today" && "thin-names",
     isSoft && "soft-weekend",
+    color === "grey" && "grey-weekend",
   ]
     .filter(Boolean)
     .join(" ");

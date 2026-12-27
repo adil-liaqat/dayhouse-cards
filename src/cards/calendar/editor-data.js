@@ -164,6 +164,14 @@ const lookSchema = (data) => [
   ...(data.weekend?.length
     ? [
         field.on("highlight_weekend", "Highlight the weekend"),
+        ...(data.highlight_weekend
+          ? [
+              field.pick("weekend_color", "Colour of the highlight", [
+                ["violet", "Blue-violet"],
+                ["grey", "Grey"],
+              ]),
+            ]
+          : []),
         field.on("soft_weekend", "Names and dates of the weekend in grey"),
       ]
     : []),

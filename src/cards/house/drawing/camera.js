@@ -1,5 +1,5 @@
 // Turns points of the house into points of the picture: a perspective view in which upright lines stay upright.
-const FILLED = 0.94; // of the area
+const FILLED = { width: 0.94, height: 0.99 }; // of the area
 const STEPS = 24;
 
 const projection = ({ eye, direction }) => {
@@ -23,7 +23,7 @@ const fit = (area, house, otherPoints) => {
   const height = Math.max(...ys) - top;
   const areaWidth = area.right - area.left;
   const areaHeight = area.bottom - area.top;
-  const scale = FILLED * Math.min(areaWidth / width, areaHeight / height);
+  const scale = Math.min((FILLED.width * areaWidth) / width, (FILLED.height * areaHeight) / height);
   const x0 = area.left + (areaWidth - width * scale) / 2 - left * scale;
   const y0 = area.top + (areaHeight - height * scale) * 0.6 - top * scale;
   return { project, scale, x0, y0 };

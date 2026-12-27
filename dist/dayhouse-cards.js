@@ -1,6 +1,6 @@
 (() => {
   // package.json
-  var version = "1.4.0";
+  var version = "1.5.0";
 
   // src/shared/ask.css
   var ask_default = '.ask {\n  position: absolute !important;\n  inset: auto 8px 8px;\n  z-index: 1;\n  min-height: calc(84px * var(--z, 1));\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 12px;\n  border-radius: 12px;\n  background: color-mix(in srgb, #9575cd 34%, var(--c-card));\n  font-size: 14px;\n  line-height: 1.3;\n  cursor: default;\n}\n.ask b {\n  flex: 1;\n  font-weight: 600;\n}\n.ask button {\n  flex: none;\n  min-width: 56px;\n  height: 44px;\n  border-radius: 10px;\n  background: var(--c-card);\n  font-weight: 600;\n}\n.told {\n  color: var(--fast);\n  font-weight: 600;\n}\n.told button {\n  position: relative;\n  color: var(--c-link);\n  text-decoration: underline;\n  font-weight: 500;\n  margin-inline-start: 6px;\n}\n.lt .told button {\n  color: color-mix(in srgb, var(--c-link) 60%, var(--c-ink));\n}\n.told button::after {\n  content: "";\n  position: absolute;\n  inset: -12px -8px;\n}\n.lo .ask {\n  min-height: 72px;\n}\n@container card (max-width:285px) {\n  .ask {\n    flex-wrap: wrap;\n    gap: 6px;\n    padding: 8px 9px;\n    font-size: 12.5px;\n    line-height: 1.25;\n  }\n  .ask b {\n    flex: 1 1 100%;\n  }\n  .ask button {\n    flex: 1;\n    min-width: 0;\n    height: 38px;\n  }\n}\n';
@@ -1254,6 +1254,8 @@
     weekend: ["saturday", "sunday"],
     soft_weekend: false,
     // the names and dates of these days thin and grey
+    weekend_color: "violet",
+    // of the band: violet | grey
     highlight_weekend: true,
     // a band behind these days; without it their numbers are in a softer colour
     month_picker: true,
@@ -1276,6 +1278,7 @@
     event_style: ["dots", "bars"],
     weekday_names: ["letter", "short"],
     names_style: ["plain", "today"],
+    weekend_color: ["violet", "grey"],
     week_start: ["auto", "monday", "sunday", "saturday"]
   };
   var LIMITS = {
@@ -2157,7 +2160,7 @@
   };
 
   // src/cards/calendar/marks.css
-  var marks_default = '/* The weekend: a soft band behind its days, under their names */\n.mg {\n  position: relative;\n  isolation: isolate;\n}\n.weekend-band {\n  position: absolute;\n  z-index: -1;\n  inset: 0;\n  grid-row: 2 / -1;\n  border-radius: 10px;\n}\n.weekend-band,\n.column.is-weekend:not(.hol, .fast, .eid),\n.plan-row.is-weekend:not(.hol, .fast, .eid) {\n  background-color: color-mix(in srgb, #7986cb 17%, transparent);\n}\n\n/* The mouse over a day: a tint over its own colour, and a ring. Not on touch screens, where it would stay after a tap. */\n@media (hover: hover) {\n  button[data-act="day"] {\n    --tint: color-mix(in srgb, var(--c-ink) 11%, transparent);\n    --ring: color-mix(in srgb, #4db6ac 75%, var(--c-ink));\n  }\n  button.dc.today {\n    --tint: rgb(255 255 255 / 14%);\n    --ring: rgb(255 255 255 / 75%);\n  }\n  button[data-act="day"][data-v]:hover {\n    background-image: linear-gradient(var(--tint), var(--tint));\n    box-shadow: inset 0 0 0 1.5px var(--ring);\n  }\n}\n';
+  var marks_default = '/* The colour of the weekend, for the month and the week */\n.mg,\n.period {\n  --weekend: color-mix(in srgb, #7986cb 17%, transparent);\n}\n.grey-weekend {\n  --weekend: color-mix(in srgb, var(--c-ink) 7%, transparent);\n}\n.lt .grey-weekend {\n  --weekend: color-mix(in srgb, var(--c-ink) 5%, transparent);\n}\n\n/* The weekend: a soft band behind its days, under their names */\n.mg {\n  position: relative;\n  isolation: isolate;\n}\n.weekend-band {\n  position: absolute;\n  z-index: -1;\n  inset: 0;\n  grid-row: 2 / -1;\n  border-radius: 10px;\n}\n.weekend-band,\n.column.is-weekend:not(.hol, .fast, .eid),\n.plan-row.is-weekend:not(.hol, .fast, .eid) {\n  background-color: var(--weekend);\n}\n\n/* The mouse over a day: a tint over its own colour, and a ring. Not on touch screens, where it would stay after a tap. */\n@media (hover: hover) {\n  button[data-act="day"] {\n    --tint: color-mix(in srgb, var(--c-ink) 11%, transparent);\n    --ring: color-mix(in srgb, #4db6ac 75%, var(--c-ink));\n  }\n  button.dc.today {\n    --tint: rgb(255 255 255 / 14%);\n    --ring: rgb(255 255 255 / 75%);\n  }\n  button[data-act="day"][data-v]:hover {\n    background-image: linear-gradient(var(--tint), var(--tint));\n    box-shadow: inset 0 0 0 1.5px var(--ring);\n  }\n}\n';
 
   // src/cards/calendar/month-looks.css
   var month_looks_default = "/* The looks of the month: lines between the weeks, bars for the events, and Ramadan as one band. */\n\n/* With lines or bars, only the number of a day is coloured, not its whole place */\n.mg.numbers {\n  gap: 0;\n}\n.numbers .dw {\n  align-self: center;\n  padding: 0;\n}\n.numbers .dc {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n}\n.numbers .dc > span {\n  display: grid;\n  justify-items: center;\n  width: min(34px, 100%);\n  padding: 2px 0;\n  border-radius: 8px;\n}\n.numbers .dc:is(.hol, .fast, .eid, .today) {\n  background-color: transparent;\n}\n.numbers .hol > span {\n  background: color-mix(in srgb, #4db6ac 24%, transparent);\n}\n.numbers .fast > span {\n  background: var(--fast-tint);\n}\n.numbers .eid > span {\n  background: var(--eidb);\n}\n.numbers .dc.today > span {\n  background: #2a6fdb;\n}\n\n/* Lines between the weeks */\n.week-lines .dc {\n  border-top: 1px solid color-mix(in srgb, var(--c-ink) 14%, var(--c-card));\n  border-radius: 0;\n}\n.week-lines .om {\n  opacity: 1;\n}\n.week-lines .om > span {\n  opacity: 0.3;\n}\n.lt .week-lines .om > span {\n  opacity: 0.62;\n}\n.week-lines .weekend-band {\n  border-radius: 0;\n}\n\n/* A bar under the day, with a piece for each event */\n.event-bar {\n  flex: none;\n  display: flex;\n  max-width: calc(100% - 4px);\n  height: 5px;\n  margin-top: 3px;\n  border-radius: 3px;\n  overflow: hidden;\n}\n.event-bar b {\n  flex: 0 1 9px;\n  width: 9px;\n}\n.event-bar b:only-child {\n  flex-basis: 14px;\n}\n.lg i.bar {\n  width: 12px;\n  height: 5px;\n}\n\n/* Ramadan as one band */\n.mg {\n  --fast-tint: color-mix(in srgb, #9575cd 26%, transparent);\n}\n.lt .mg {\n  --fast-tint: color-mix(in srgb, #7e57c2 17%, transparent);\n}\n.fast-band {\n  position: absolute;\n  z-index: -1;\n  inset: 0;\n  background: var(--fast-tint);\n}\n.fast-band.is-start,\n.mg:not(.week-lines) .fast-band {\n  border-start-start-radius: 10px;\n  border-end-start-radius: 10px;\n}\n.fast-band.is-end,\n.mg:not(.week-lines) .fast-band {\n  border-start-end-radius: 10px;\n  border-end-end-radius: 10px;\n}\n.numbers:not(.week-lines) .fast-band {\n  inset: 1px 0;\n}\n.one-band .dc.fast:not(.today),\n.one-band .dc.fast:not(.today) > span {\n  background-color: transparent;\n}\n.one-band .dc.fast:not(.today) {\n  color: var(--c-ink);\n}\n.one-band .dc.fast:not(.today) small {\n  color: var(--fast);\n  font-weight: 500;\n}\n.week-lines.one-band .dc.fast {\n  border-top-color: color-mix(in srgb, #7e57c2 40%, var(--c-card));\n}\n\n/* Low weeks: less room around the number and the bar */\n.low .dc > span {\n  padding: 0;\n}\n.low .event-bar {\n  height: 4px;\n  margin-top: 1px;\n}\n\n/* Thin names of the days, with that of today in blue */\n.mg {\n  --names: 18px;\n  --grey: var(--c-dim);\n  --today-name: #8db8ff;\n}\n.lt .mg {\n  --grey: #6b6e73;\n  --today-name: #1f5fc4;\n}\n.thin-names {\n  --names: 24px;\n}\n.thin-names .dw {\n  align-self: center;\n  justify-self: center;\n  max-width: calc(100% - 4px);\n  margin-inline: 0;\n  padding: 0;\n  font-size: 12px;\n  font-weight: 400;\n  color: var(--c-ink);\n}\n.thin-names .dw.is-today {\n  padding: 2px 4px;\n  border-radius: 6px;\n  font-weight: 600;\n  color: var(--today-name);\n  background: color-mix(in srgb, #2a6fdb 18%, transparent);\n}\n.lt .thin-names .dw.is-today {\n  background: color-mix(in srgb, #2a6fdb 13%, transparent);\n}\n\n/* The weekend steps back: its names and dates are thin and grey */\n.dw.is-soft:not(.is-today) {\n  font-weight: 400;\n  color: var(--grey);\n}\n.soft-weekend .dc:is(.we, .om):not(.today, .hol, .eid) {\n  font-weight: 400;\n}\n.soft-weekend .we:not(.today, .hol, .eid, .fast),\n.soft-weekend .we:not(.today, .hol, .eid, .fast) small:not(.f1) {\n  color: var(--grey);\n}\n";
@@ -2655,7 +2658,8 @@
   var periodView = (model, options) => {
     const list = model.isDay ? dayList : weekList;
     const content = (model.grid ? hoursView : list)(model, options);
-    return `<div class="period" style="flex-basis:${heightOf(options.config)}px">${content}</div>`;
+    const className = options.config.weekend_color === "grey" ? "period grey-weekend" : "period";
+    return `<div class="${className}" style="flex-basis:${heightOf(options.config)}px">${content}</div>`;
   };
 
   // src/cards/calendar/view.js
@@ -2707,6 +2711,7 @@
   var monthClasses = ({
     names_style: names,
     soft_weekend: isSoft,
+    weekend_color: color,
     hijri,
     event_style: style,
     week_lines: hasLines,
@@ -2718,7 +2723,8 @@
     hasLines && "week-lines",
     ramadan === "band" && "one-band",
     names === "today" && "thin-names",
-    isSoft && "soft-weekend"
+    isSoft && "soft-weekend",
+    color === "grey" && "grey-weekend"
   ].filter(Boolean).join(" ");
   var monthView = ({ days, weeks, weekend, names, fastBands: fastBands2 }, { config, weekdays }) => `<div
   class="${monthClasses(config)}" style="grid-template-rows:var(--names) repeat(${weeks},minmax(0,1fr))">
@@ -3314,6 +3320,12 @@
     ),
     ...data.weekend?.length ? [
       field.on("highlight_weekend", "Highlight the weekend"),
+      ...data.highlight_weekend ? [
+        field.pick("weekend_color", "Colour of the highlight", [
+          ["violet", "Blue-violet"],
+          ["grey", "Grey"]
+        ])
+      ] : [],
       field.on("soft_weekend", "Names and dates of the weekend in grey")
     ] : [],
     field.on("month_picker", "Tap the month name to go to any month or year"),
@@ -6650,7 +6662,7 @@ dialog h3 {
   var heightIn = ({ bottom, part }) => (height) => bottom + (height - bottom) * part;
 
   // src/cards/house/drawing/camera.js
-  var FILLED = 0.94;
+  var FILLED = { width: 0.94, height: 0.99 };
   var STEPS = 24;
   var projection = ({ eye, direction }) => {
     const length = Math.hypot(...direction);
@@ -6671,7 +6683,7 @@ dialog h3 {
     const height = Math.max(...ys) - top;
     const areaWidth = area.right - area.left;
     const areaHeight = area.bottom - area.top;
-    const scale = FILLED * Math.min(areaWidth / width, areaHeight / height);
+    const scale = Math.min(FILLED.width * areaWidth / width, FILLED.height * areaHeight / height);
     const x0 = area.left + (areaWidth - width * scale) / 2 - left * scale;
     const y0 = area.top + (areaHeight - height * scale) * 0.6 - top * scale;
     return { project, scale, x0, y0 };
@@ -10546,11 +10558,11 @@ dialog h3 {
     return Math.min(Math.max(unit, Math.min(unit * TEXT.grow, wanted)), most);
   };
   var placeHouse = (view, hasColumns) => {
-    const { size, scale, spaceBelow, isNarrow, flatHouse } = view;
-    const hasTilesOnPicture = spaceBelow > TILES;
+    const { size, scale, spaceBelow: spaceBelow2, isNarrow, flatHouse } = view;
+    const hasTilesOnPicture = spaceBelow2 > TILES;
     const under = hasColumns ? UNDER_NUMBERS[isNarrow ? "narrow" : "usual"] : UNDER_DAY_BAR;
     const top = under * scale;
-    const bottom = size.height - (spaceBelow - (hasTilesOnPicture ? 0 : UNDER_HOUSE)) * scale;
+    const bottom = size.height - (spaceBelow2 - (hasTilesOnPicture ? 0 : UNDER_HOUSE)) * scale;
     const height = flatHouse.height(view);
     const unit = Math.max(0.05, Math.min((size.width - 2 * SIDE) / WIDTH2, (bottom - top) / height));
     return {
@@ -10561,7 +10573,7 @@ dialog h3 {
       top: top + Math.max(0, bottom - top - height * unit) / 2
     };
   };
-  var makeFlatView = (model, { size, isLight: isLight2, card, spaceBelow, config }) => {
+  var makeFlatView = (model, { size, isLight: isLight2, card, spaceBelow: spaceBelow2, config }) => {
     const scale = scaleFor(size);
     const view = {
       flatHouse: HOUSES2[config.view],
@@ -10571,7 +10583,7 @@ dialog h3 {
       isLight: isLight2,
       card,
       scale,
-      spaceBelow,
+      spaceBelow: spaceBelow2,
       isNarrow: isNarrowAt(size.width, scale),
       hasPartLabels: true,
       // the numbers at the top have a mark in their colour, and no line to the house
@@ -10773,16 +10785,16 @@ dialog h3 {
 
   // src/cards/house/drawing/scene.js
   var ROOM2 = {
-    top: { over: 91, under: 0 },
-    beside: { over: 62, under: 15 },
-    both: { over: 117, under: 15 }
+    top: { over: 84, narrow: 98, under: 0 },
+    beside: { over: 62, narrow: 62, under: 15 },
+    both: { over: 117, narrow: 117, under: 15 }
   };
   var UNDER_DAY_BAR2 = 36;
   var UNDER_NUMBERS2 = { usual: 86, narrow: 99 };
   var POLE_MARGIN = 14;
   var inOrder = (columns, ids) => [...columns].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
   var makeView = (readings, options) => {
-    const { size, isLight: isLight2, card, spaceBelow, config } = options;
+    const { size, isLight: isLight2, card, spaceBelow: spaceBelow2, config } = options;
     if (isFlat(config.view)) {
       return makeFlatView(readings, options);
     }
@@ -10796,8 +10808,8 @@ dialog h3 {
     const area = {
       left: 0,
       right: size.width * 0.99,
-      top: room.over * scale,
-      bottom: size.height - (spaceBelow + room.under) * scale
+      top: room[isNarrow ? "narrow" : "over"] * scale,
+      bottom: size.height - (spaceBelow2 + room.under) * scale
     };
     const gridCorners = model.parts.grid ? gridLine.corners : [];
     const parking = parkingFor({
@@ -10822,7 +10834,7 @@ dialog h3 {
       hasPartLabels: config.labels !== "top",
       labelSpace: {
         top: (hasColumns ? UNDER_NUMBERS2[isNarrow ? "narrow" : "usual"] : UNDER_DAY_BAR2) * scale,
-        bottom: size.height - (spaceBelow - 12) * scale
+        bottom: size.height - (spaceBelow2 - 12) * scale
       },
       solarSplit: config.solar_split,
       solarNumbers: config.solar_numbers,
@@ -11234,7 +11246,15 @@ dialog h3 {
   }).join("");
 
   // src/cards/house/card.js
-  var SPACE_BELOW = { usual: 16, withTiles: 34 };
+  var SPACE_BELOW = { usual: 9, withTiles: 38 };
+  var SPACE_BELOW_FLAT = { usual: 16, withTiles: 34 };
+  var spaceBelow = ({ view, labels: labels2 }, vehicles, hasTiles) => {
+    if (isFlat(view)) {
+      return SPACE_BELOW_FLAT[hasTiles ? "withTiles" : "usual"];
+    }
+    const isGroundUsed = vehicles.length > 0 || labels2 !== "top";
+    return SPACE_BELOW[hasTiles && isGroundUsed ? "withTiles" : "usual"];
+  };
   var SMALLEST4 = 60;
   var cardCount2 = 0;
   var areaLabels = ({ columns, batteryVoltage, solarSources, vehicles }) => {
@@ -11346,7 +11366,7 @@ dialog h3 {
           size,
           isLight: isLight(this.card),
           card: "var(--c-card)",
-          spaceBelow: hasTilesOnPicture ? SPACE_BELOW.withTiles : SPACE_BELOW.usual,
+          spaceBelow: spaceBelow(this.config, model.vehicles, hasTilesOnPicture),
           config: this.config
         }
       );

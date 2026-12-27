@@ -25,6 +25,7 @@ const LINES = {
   weekday_names: "short",
   names_style: "today",
   soft_weekend: true,
+  weekend_color: "grey",
 };
 const ENERGY = {
   solar_power: ["sensor.solar_power_1", "sensor.solar_power_2"],

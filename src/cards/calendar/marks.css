@@ -1,3 +1,15 @@
+/* The colour of the weekend, for the month and the week */
+.mg,
+.period {
+  --weekend: color-mix(in srgb, #7986cb 17%, transparent);
+}
+.grey-weekend {
+  --weekend: color-mix(in srgb, var(--c-ink) 7%, transparent);
+}
+.lt .grey-weekend {
+  --weekend: color-mix(in srgb, var(--c-ink) 5%, transparent);
+}
+
 /* The weekend: a soft band behind its days, under their names */
 .mg {
   position: relative;
@@ -13,7 +25,7 @@
 .weekend-band,
 .column.is-weekend:not(.hol, .fast, .eid),
 .plan-row.is-weekend:not(.hol, .fast, .eid) {
-  background-color: color-mix(in srgb, #7986cb 17%, transparent);
+  background-color: var(--weekend);
 }
 
 /* The mouse over a day: a tint over its own colour, and a ring. Not on touch screens, where it would stay after a tap. */

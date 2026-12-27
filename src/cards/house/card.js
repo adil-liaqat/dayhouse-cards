@@ -6,13 +6,24 @@ import { isLight } from "../../shared/theme.js";
 import { makeClock } from "../../shared/time.js";
 import { normalize, partsOf, solarSourceId } from "./config.js";
 import { drawLayers, makeView, tapAreas } from "./drawing/scene.js";
+import { isFlat } from "./flat/scene.js";
 import { setFlowSpeed } from "./drawing/speed.js";
 import css from "./house.css";
 import { houseModel } from "./model.js";
 import { openRunning } from "./running.js";
 import { appliancesView, areasView, emptyView, frameView, LAYERS, noticeView, totalsView } from "./view.js";
 
-const SPACE_BELOW = { usual: 16, withTiles: 34 }; // under the house, for the tiles that lie on the picture
+// The room under the house. Tiles that lie on the picture cover the ground in front of the house, so it stays as large
+// as without them; only a vehicle or the label of the battery there must not be covered.
+const SPACE_BELOW = { usual: 9, withTiles: 38 };
+const SPACE_BELOW_FLAT = { usual: 16, withTiles: 34 };
+const spaceBelow = ({ view, labels }, vehicles, hasTiles) => {
+  if (isFlat(view)) {
+    return SPACE_BELOW_FLAT[hasTiles ? "withTiles" : "usual"];
+  }
+  const isGroundUsed = vehicles.length > 0 || labels !== "top";
+  return SPACE_BELOW[hasTiles && isGroundUsed ? "withTiles" : "usual"];
+};
 const SMALLEST = 60; // pixels; a picture this small is not drawn
 let cardCount = 0;
 
@@ -131,7 +142,7 @@ export class DayhouseHouseCard extends DayhouseCard {
         size,
         isLight: isLight(this.card),
         card: "var(--c-card)",
-        spaceBelow: hasTilesOnPicture ? SPACE_BELOW.withTiles : SPACE_BELOW.usual,
+        spaceBelow: spaceBelow(this.config, model.vehicles, hasTilesOnPicture),
         config: this.config,
       },
     );

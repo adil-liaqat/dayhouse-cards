@@ -127,3 +127,29 @@ run("without the window of a day, the mouse marks nothing", async (page) => {
   await page.mouse.move(x, y);
   assert.equal((await lookAt(page, ".dc.today")).backgroundImage, "none");
 });
+
+run("the highlight of the weekend can be grey, in the month and in the week", async (page) => {
+  const colorOf = (config, selector) =>
+    page.evaluate(
+      async ({ config, selector }) => {
+        moment("2026-12-16", 792);
+        const card = cal(config);
+        await wait(20);
+        const canvas = document.createElement("canvas").getContext("2d");
+        canvas.fillStyle = getComputedStyle(q(card, selector)).backgroundColor;
+        canvas.fillRect(0, 0, 1, 1);
+        return [...canvas.getImageData(0, 0, 1, 1).data];
+      },
+      { config: { ...C, holidays: "", ...config }, selector },
+    );
+  for (const [look, selector] of [
+    [{}, ".weekend-band"],
+    [LOOKS["week as a list"], ".plan-row.is-weekend"],
+    [LOOKS["week with hours"], ".column.is-weekend"],
+  ]) {
+    const [red, , blue, opacity] = await colorOf({ ...look, weekend_color: "grey" }, selector);
+    assert.ok(Math.abs(red - blue) < 25 && opacity > 0, `${selector}: ${red}, ${blue}, ${opacity}`);
+    const usual = await colorOf(look, selector);
+    assert.ok(usual[2] - usual[0] > 40, `${selector}: ${usual}`);
+  }
+});

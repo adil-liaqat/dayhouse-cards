@@ -27,6 +27,7 @@ export const DEFAULTS = {
   week_start: "auto", // auto | monday | sunday | saturday
   weekend: ["saturday", "sunday"],
   soft_weekend: false, // the names and dates of these days thin and grey
+  weekend_color: "violet", // of the band: violet | grey
   highlight_weekend: true, // a band behind these days; without it their numbers are in a softer colour
   month_picker: true, // a tap on the name of the month
   older_months: true,
@@ -48,6 +49,7 @@ const CHOICES = {
   event_style: ["dots", "bars"],
   weekday_names: ["letter", "short"],
   names_style: ["plain", "today"],
+  weekend_color: ["violet", "grey"],
   week_start: ["auto", "monday", "sunday", "saturday"],
 };
 const LIMITS = {

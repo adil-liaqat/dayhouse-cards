@@ -17,6 +17,7 @@ for browser in ${BROWSERS:-chromium webkit}; do
   export BROWSER=$browser
   # the longest ones first, in parts
   for part in 0 1; do PART=$part start "$browser-house-$part" tests/browser/house.test.mjs; done
+  start "$browser-house-size" tests/browser/house-size.test.mjs
   for part in 0 1 2; do PART=$part start "$browser-size-$part" tests/browser/size.test.mjs; done
   for name in use calendar marks month-looks period graph urdu box demo; do start "$browser-$name" "tests/browser/$name.test.mjs"; done
 done
