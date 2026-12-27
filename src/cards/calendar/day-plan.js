@@ -1,7 +1,7 @@
 // What is planned on one day, for the week and the day.
 import { addDays, dayDiff, dayKey, minutesOf } from "../../shared/time.js";
 import { eventColor } from "./colors.js";
-import { contentOf, dayLabel, kindOf } from "./month.js";
+import { contentOf, dayLabel, isWeekend, kindOf } from "./month.js";
 
 const DAY_MINUTES = 1440;
 const SHORTEST = 20; // minutes; a shorter event is drawn like this
@@ -20,8 +20,8 @@ const partOf = (event, date) => {
 };
 
 /**
- * { key, date, weekday, hijri, isToday, isPast, kind, fast, times: Sehri and Iftar, label,
- *   allDay: [{ name, color, cal }], timed: [{ …, from, to: in minutes, isRest: it began the day before }] }
+ * { key, date, weekday, hijri, isToday, isPast, isWeekend: highlighted, kind, fast,
+ *   times: Sehri and Iftar, label, allDay: [{ name, color, cal }], timed: [{ …, from, to: in minutes, isRest: it began the day before }] }
  */
 export const dayPlan = (date, situation) => {
   const { config, today, text, fastTimes } = situation;
@@ -41,6 +41,7 @@ export const dayPlan = (date, situation) => {
     hijri: hijri ? String(hijri.day) : "",
     isToday: dayDiff(date, today) === 0,
     isPast: date < today,
+    isWeekend: config.highlight_weekend && isWeekend(date, config),
     kind: kindOf({ eid, fast, isHoliday }),
     fast,
     times: fast ? fastTimes(date) : null,

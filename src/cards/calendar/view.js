@@ -1,5 +1,6 @@
 // The calendar card as HTML, from the model.
 import { icon } from "../../shared/icons.js";
+import { bandsOf } from "./month.js";
 import { periodView } from "./period-view.js";
 import { askView, toldView } from "../../shared/moon.js";
 import { esc } from "../../shared/theme.js";
@@ -40,7 +41,7 @@ const switchView = ({ config, view }) => {
 };
 
 const dayClasses = (day) =>
-  ["dc", day.out && "om", day.weekend && "we", day.kind, day.today && "today"].filter(Boolean).join(" ");
+  ["dc", day.out && "om", day.isSoft && "we", day.kind, day.today && "today"].filter(Boolean).join(" ");
 
 const dayView = (day, canOpen) => {
   const hijri = day.hijri ? `<small class="${day.firstOf ? "f1" : ""}">${esc(day.hijri)}</small>` : "";
@@ -52,9 +53,17 @@ const dayView = (day, canOpen) => {
     : `<div class="${dayClasses(day)}" role="img" ${label}>${content}</div>`;
 };
 
-const monthView = ({ days, weeks }, { config, weekdays }) => `<div
+const weekdayView = (name, isWeekend) =>
+  `<span class="dw ${isWeekend ? "is-weekend" : ""}">${esc(name)}</span>`;
+
+// Weekend days beside each other share one band. The columns of the grid count from 1.
+const bandView = ({ from, length }) =>
+  `<span class="weekend-band" style="grid-column:${from + 1} / span ${length}"></span>`;
+
+const monthView = ({ days, weeks, weekend }, { config, weekdays }) => `<div
   class="mg ${config.hijri ? "hj" : ""}" style="grid-template-rows:18px repeat(${weeks},minmax(0,1fr))">
-  ${weekdays.map((name) => `<span class="dw">${esc(name)}</span>`).join("")}
+  ${bandsOf(weekend).map(bandView).join("")}
+  ${weekdays.map((name, column) => weekdayView(name, weekend.includes(column))).join("")}
   ${days.map((day) => dayView(day, config.day_details)).join("")}
 </div>`;
 

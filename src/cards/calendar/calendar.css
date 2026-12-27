@@ -229,9 +229,6 @@ ha-card {
 .today u {
   box-shadow: 0 0 0 1px #fff;
 }
-button.dc:hover {
-  box-shadow: inset 0 0 0 1px var(--c-line);
-}
 .fs {
   flex: none;
   overflow: hidden;

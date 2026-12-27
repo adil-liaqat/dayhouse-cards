@@ -55,24 +55,25 @@ Tap a day of Ramadan to see Sehri and Iftar of the whole month. When the moon wa
 
 Every setting is on the card's settings screen. The names below are for YAML.
 
-| Setting                                            | Default    | What it does                                                                                                            |
-| -------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `holidays`                                         | none       | A calendar whose days are coloured                                                                                      |
-| `calendars`                                        | none       | Calendars whose days get a dot. Each can have a `color` and a `name` in YAML                                            |
-| `views`                                            | `[month]`  | Any of `month`, `week` and `day`. With more than one there is a switch under the title                                  |
-| `first_view`                                       | `month`    | The view the card opens with                                                                                            |
-| `week_style`                                       | `list`     | `list` for a list of days, `hours` for seven columns                                                                    |
-| `day_style`                                        | `hours`    | `hours`, or `list`                                                                                                      |
-| `prayer_times`                                     | `false`    | Prayer times between the hours of today                                                                                 |
-| `day_details`                                      | `true`     | Opens a day when it is tapped                                                                                           |
-| `month_start`, `move_date`, `ask_moon`, `spelling` |            | The same as on the prayer card. The answer on day 29, and a month moved by a day, count for both cards and for everyone |
-| `hijri`                                            | `true`     | Shows Hijri dates                                                                                                       |
-| `ramadan`                                          | `true`     | Colours Ramadan and Eid                                                                                                 |
-| `upcoming`                                         | `true`     | Shows what comes next under the month                                                                                   |
-| `upcoming_count`, `upcoming_days`                  | `3`, `60`  | How many lines, and how many days ahead                                                                                 |
-| `week_start`                                       | `auto`     | `monday`, `sunday`, `saturday`, or as in Home Assistant                                                                 |
-| `weekend`                                          | `[sunday]` | Days in a softer colour                                                                                                 |
-| `month_picker`                                     | `true`     | A tap on the name of the month opens a window to go to any month, up to 20 years back or ahead                          |
-| `older_months`                                     | `true`     | The left arrow goes back before this month                                                                              |
-| `swipe`                                            | `true`     | A swipe changes the month, week or day                                                                                  |
-| `color_guide`                                      | `true`     | The meaning of the colours at the bottom                                                                                |
+| Setting                                            | Default              | What it does                                                                                                            |
+| -------------------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `holidays`                                         | none                 | A calendar whose days are coloured                                                                                      |
+| `calendars`                                        | none                 | Calendars whose days get a dot. Each can have a `color` and a `name` in YAML                                            |
+| `views`                                            | `[month]`            | Any of `month`, `week` and `day`. With more than one there is a switch under the title                                  |
+| `first_view`                                       | `month`              | The view the card opens with                                                                                            |
+| `week_style`                                       | `list`               | `list` for a list of days, `hours` for seven columns                                                                    |
+| `day_style`                                        | `hours`              | `hours`, or `list`                                                                                                      |
+| `prayer_times`                                     | `false`              | Prayer times between the hours of today                                                                                 |
+| `day_details`                                      | `true`               | Opens a day when it is tapped                                                                                           |
+| `month_start`, `move_date`, `ask_moon`, `spelling` |                      | The same as on the prayer card. The answer on day 29, and a month moved by a day, count for both cards and for everyone |
+| `hijri`                                            | `true`               | Shows Hijri dates                                                                                                       |
+| `ramadan`                                          | `true`               | Colours Ramadan and Eid                                                                                                 |
+| `upcoming`                                         | `true`               | Shows what comes next under the month                                                                                   |
+| `upcoming_count`, `upcoming_days`                  | `3`, `60`            | How many lines, and how many days ahead                                                                                 |
+| `week_start`                                       | `auto`               | `monday`, `sunday`, `saturday`, or as in Home Assistant                                                                 |
+| `weekend`                                          | `[saturday, sunday]` | The days of the weekend                                                                                                 |
+| `highlight_weekend`                                | `true`               | A soft band behind the weekend. Off: the numbers of these days are in a softer colour                                   |
+| `month_picker`                                     | `true`               | A tap on the name of the month opens a window to go to any month, up to 20 years back or ahead                          |
+| `older_months`                                     | `true`               | The left arrow goes back before this month                                                                              |
+| `swipe`                                            | `true`               | A swipe changes the month, week or day                                                                                  |
+| `color_guide`                                      | `true`               | The meaning of the colours at the bottom                                                                                |

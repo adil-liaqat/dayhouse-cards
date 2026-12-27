@@ -20,7 +20,8 @@ export const DEFAULTS = {
   upcoming_count: 3,
   upcoming_days: 60,
   week_start: "auto", // auto | monday | sunday | saturday
-  weekend: ["sunday"],
+  weekend: ["saturday", "sunday"],
+  highlight_weekend: true, // a band behind these days; without it their numbers are in a softer colour
   month_picker: true, // a tap on the name of the month
   older_months: true,
   swipe: true,

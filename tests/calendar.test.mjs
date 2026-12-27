@@ -6,7 +6,7 @@ import { readEvents } from "../src/cards/calendar/events.js";
 import { calendarModel, withEids } from "../src/cards/calendar/model.js";
 import { dayPlan, stillToCome } from "../src/cards/calendar/day-plan.js";
 import { besideEachOther, fullHours, hoursFor, withoutNights } from "../src/cards/calendar/hours.js";
-import { gridOf } from "../src/cards/calendar/month.js";
+import { bandsOf, gridOf } from "../src/cards/calendar/month.js";
 import { monthsAround, nextPeriod, periodOf } from "../src/cards/calendar/period.js";
 import { fastTimes, sunMinutes } from "../src/shared/sun.js";
 import { hijriCalendar } from "../src/shared/hijri.js";
@@ -195,6 +195,26 @@ test("the moon question and the header", () => {
   assert.equal(q.away, false);
   assert.equal(model("2026-12-23", { older_months: false }).back, false);
   assert.equal(model("2026-12-23", { older_months: false }, { month: "2027-01-01" }).back, true);
+});
+test("the weekend", () => {
+  const sunday = 0;
+  const monday = 1;
+  assert.deepEqual(model("2026-12-23", {}, { first: monday }).weekend, [5, 6]);
+  assert.deepEqual(model("2026-12-23", {}, { first: sunday }).weekend, [0, 6]);
+  assert.deepEqual(model("2026-12-23", { weekend: ["friday"] }, { first: monday }).weekend, [4]);
+  assert.deepEqual(model("2026-12-23", { weekend: [] }).weekend, []);
+  assert.ok(!model("2026-12-23").days.some((day) => day.isSoft));
+  const plain = model("2026-12-23", { highlight_weekend: false }, { first: monday });
+  assert.deepEqual(plain.weekend, []);
+  assert.deepEqual(
+    plain.days.slice(0, 7).map((day) => day.isSoft),
+    [false, false, false, false, false, true, true],
+  );
+  assert.deepEqual(bandsOf([5, 6]), [{ from: 5, length: 2 }]);
+  assert.deepEqual(bandsOf([0, 5, 6]), [
+    { from: 0, length: 1 },
+    { from: 5, length: 2 },
+  ]);
 });
 test("settings", () => {
   const c = normalize({

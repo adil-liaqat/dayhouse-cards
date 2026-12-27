@@ -1,6 +1,6 @@
 {
   "name": "dayhouse-cards",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Prayer times, calendar, energy house and energy graph cards for Home Assistant",
   "type": "module",
   "private": true,

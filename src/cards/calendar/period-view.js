@@ -35,7 +35,9 @@ const rowView = (plan, options) => {
   const lines = plan.listed.map((event) => lineView(event, plan, clock)).join("");
   const iftar = plan.times ? `<span class="iftar">Iftar<br>${clock(plan.times.iftar)}</span>` : "";
   const content = `${dateCell(plan)}<span class="plan-lines">${lines || `<span class="plan-none">${nothing}</span>`}</span><em class="plan-more"></em>${iftar}`;
-  const className = ["plan-row", plan.kind, plan.isPast && "is-past"].filter(Boolean).join(" ");
+  const className = ["plan-row", plan.kind, plan.isPast && "is-past", plan.isWeekend && "is-weekend"]
+    .filter(Boolean)
+    .join(" ");
   return dayButton(plan, className, content, options, `aria-label="${esc(plan.label)}"`);
 };
 const weekList = ({ plans }, options) =>
@@ -111,7 +113,8 @@ const columnView = (plan, context) => {
   const top = percent((grid.now - grid.from) / (grid.to - grid.from));
   const now = isNowShown ? `<hr class="now-line" style="top:${top}">` : "";
   const blocks = plan.timed.map((event) => blockView(event, plan, context)).join("");
-  return `<div class="column ${isDay ? "" : plan.kind}">${blocks}${now}</div>`;
+  const className = isDay ? "" : `${plan.kind} ${plan.isWeekend ? "is-weekend" : ""}`;
+  return `<div class="column ${className}">${blocks}${now}</div>`;
 };
 
 // "8 AM" or "08:00"

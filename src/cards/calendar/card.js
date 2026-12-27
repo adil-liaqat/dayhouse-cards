@@ -21,6 +21,7 @@ import { fit } from "./fit.js";
 import { openMonthPicker } from "./month-picker.js";
 import { calendarModel, withEids } from "./model.js";
 import { gridOf } from "./month.js";
+import marksCss from "./marks.css";
 import periodCss from "./period.css";
 import { monthsAround, nextPeriod, periodOf } from "./period.js";
 import { periodModel } from "./period-model.js";
@@ -74,7 +75,7 @@ export class DayhouseCalendarCard extends DayhouseCard {
   });
 
   get css() {
-    return css + periodCss;
+    return css + periodCss + marksCss;
   }
   getCardSize() {
     return 7;

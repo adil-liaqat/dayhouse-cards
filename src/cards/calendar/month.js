@@ -67,6 +67,28 @@ export const contentOf = (date, { config, calendar, events }) => ({
   events: events.filter((event) => event.a <= date && event.b > date),
 });
 
+export const isWeekend = (date, config) => config.weekend.includes(DAYS[date.getDay()]);
+
+// The columns of the highlighted weekend, counted from 0. first: the first day of the week, 0 for Sunday.
+export const weekendColumns = ({ config, first }) =>
+  config.highlight_weekend
+    ? DAYS.map((_, column) => column).filter((column) => config.weekend.includes(DAYS[(first + column) % 7]))
+    : [];
+
+// [5, 6] is one band of two columns, [0, 6] are two bands
+export const bandsOf = (columns) => {
+  const bands = [];
+  for (const column of columns) {
+    const last = bands.at(-1);
+    if (last && last.from + last.length === column) {
+      last.length += 1;
+    } else {
+      bands.push({ from: column, length: 1 });
+    }
+  }
+  return bands;
+};
+
 const dayModel = (date, situation) => {
   const { config, today, month } = situation;
   const isOutside = date.getMonth() !== month.getMonth();
@@ -79,7 +101,7 @@ const dayModel = (date, situation) => {
     date: date.getDate(),
     out: isOutside,
     today: dayDiff(date, today) === 0,
-    weekend: config.weekend.includes(DAYS[date.getDay()]),
+    isSoft: isWeekend(date, config) && !config.highlight_weekend,
     hijri: hijri && (isFirst ? shortMonth(hijri.month, config.spelling) : String(hijri.day)),
     firstOf: isFirst,
     kind: kindOf({ eid, fast, isHoliday }),

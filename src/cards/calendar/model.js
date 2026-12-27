@@ -5,7 +5,7 @@ import { addDays, dayDiff, firstOfMonth } from "../../shared/time.js";
 import { EID_COLOR, FAST, HOLIDAY, TODAY } from "./colors.js";
 import { byTime } from "./events.js";
 import { monthLines } from "./lines.js";
-import { gridOf, hijriTitle, monthDays } from "./month.js";
+import { gridOf, hijriTitle, monthDays, weekendColumns } from "./month.js";
 
 const RAMADAN = 9;
 const EID_DAYS = 3;
@@ -71,6 +71,7 @@ export const calendarModel = ({ admin = false, evening = false, ...input }) => {
     hijri: hijriTitle(situation, length),
     days,
     weeks: cells / 7,
+    weekend: weekendColumns(situation),
     lines: monthLines(situation, length),
     rows: config.upcoming ? config.upcoming_count : 0,
     guide: config.color_guide ? colorGuide(situation, days) : null,

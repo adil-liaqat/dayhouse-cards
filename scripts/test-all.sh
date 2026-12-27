@@ -18,7 +18,7 @@ for browser in ${BROWSERS:-chromium webkit}; do
   # the longest ones first, in parts
   for part in 0 1; do PART=$part start "$browser-house-$part" tests/browser/house.test.mjs; done
   for part in 0 1 2; do PART=$part start "$browser-size-$part" tests/browser/size.test.mjs; done
-  for name in use calendar period graph urdu box demo; do start "$browser-$name" "tests/browser/$name.test.mjs"; done
+  for name in use calendar marks period graph urdu box demo; do start "$browser-$name" "tests/browser/$name.test.mjs"; done
 done
 wait
 

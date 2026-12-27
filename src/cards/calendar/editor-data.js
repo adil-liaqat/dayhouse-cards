@@ -128,7 +128,7 @@ const upcomingSchema = (data) => {
   ];
 };
 
-const lookSchema = () => [
+const lookSchema = (data) => [
   field.pick("week_start", "Week starts on", [
     ["auto", "Same as Home Assistant"],
     ["monday", "Monday"],
@@ -140,6 +140,7 @@ const lookSchema = () => [
     "Weekend days",
     WEEKEND_DAYS.map((day) => [day, capitalize(day)]),
   ),
+  ...(data.weekend?.length ? [field.on("highlight_weekend", "Highlight the weekend")] : []),
   field.on("month_picker", "Tap the month name to go to any month or year"),
   field.on("older_months", "Show older months", "Off: the calendar starts at this month"),
   field.on("swipe", "Swipe to change the month, week or day"),
