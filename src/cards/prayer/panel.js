@@ -5,7 +5,7 @@ import { esc } from "../../shared/theme.js";
 import { addDays, at, hhmm, minutesOf, parseTime } from "../../shared/time.js";
 import { PRAYERS } from "./config.js";
 import { iqamahHint } from "./model.js";
-import { MOSQUE } from "./view.js";
+import { MOSQUE } from "./parts.js";
 
 const RAMADAN = 9;
 const YEAR = 385; // days, a little more than a Hijri year

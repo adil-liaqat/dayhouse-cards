@@ -68,6 +68,17 @@ const PICTURES = {
     config: { ...PRAYER, language: "ur", letters },
     ...TODAY,
   })),
+  "prayer-times-looks": ["sun", "line", "ring", "table", "sky"].map((look) => ({
+    card: "prayer",
+    config: { ...PRAYER, look },
+    ...TODAY,
+  })),
+  "prayer-times-eid": ["ring", "table", "sky"].map((look) => ({
+    card: "prayer",
+    config: { ...PRAYER, look },
+    day: "2027-03-10",
+    minute: 440,
+  })),
   calendar: [{ card: "cal", config: CALENDAR, ...TODAY }],
   "calendar-ramadan": [
     { card: "cal", config: CALENDAR, day: "2027-02-18", minute: NOON },

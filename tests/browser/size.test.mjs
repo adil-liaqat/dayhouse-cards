@@ -14,11 +14,18 @@ const CONF = {
   nobar: { ...E, progress_bar: false },
   h24: { ...E, clock: "24", spelling: "ramzan" },
   nohijri: { ...E, hijri: false, skyline: false },
+  sun: { ...E, look: "sun" },
+  line: { ...E, look: "line" },
+  ring: { ...E, look: "ring" },
+  table: { ...E, look: "table" },
+  sky: { ...E, look: "sky" },
+  "ring alone": { ...E, look: "ring", prayer_row: false, progress_bar: false, end_times: false },
+  "table without iqamah": { look: "table", clock: "24" },
 };
-// PART=0..2 runs a third of them, so that they can run side by side
+// PART=0..5 runs a sixth of them, so that they can run side by side
 const part = process.env.PART;
 for (const [name, conf] of Object.entries(CONF).filter(
-  (x, i) => part === undefined || i % 3 === Number(part),
+  (x, i) => part === undefined || i % 6 === Number(part),
 )) {
   test(`one size and no cut text: ${name}`, { concurrency: false }, async () => {
     const page = await open();
@@ -75,7 +82,7 @@ for (const [name, conf] of Object.entries(CONF).filter(
                   }
                 });
               });
-              card.querySelectorAll(".un,.t,.hj,h3,.ask b").forEach((e) => {
+              card.querySelectorAll(".un,.t,.hj,h3,.ask b,.dial div,.hd span").forEach((e) => {
                 if (
                   e.clientWidth &&
                   e.scrollWidth > e.clientWidth + 1 &&
@@ -86,7 +93,7 @@ for (const [name, conf] of Object.entries(CONF).filter(
                   );
                 }
               });
-              const boxes = [".say", ".hj", ".bl", ".ps"]
+              const boxes = [".say", ".hj", ".bl", ".dial", ".ps", ".note"]
                 .map((s) => q(c, s))
                 .filter(Boolean)
                 .map((e) => e.getBoundingClientRect());

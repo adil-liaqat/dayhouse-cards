@@ -1,0 +1,529 @@
+/* The looks of the prayer card. Without one of these classes it has a bar and five boxes (prayer.css). */
+ha-card:not(.look-bar) .z {
+  max-height: calc(430px * var(--z));
+}
+.festive {
+  --accent: var(--sky);
+}
+
+/* The Hijri date on one line */
+.hj.chip {
+  align-self: flex-start;
+  display: flex;
+  gap: 0.35em;
+  min-width: 0;
+  padding: 3px 9px;
+  border-radius: 8px;
+  line-height: 1.4;
+}
+.hj.chip b {
+  font-size: inherit;
+  line-height: inherit;
+}
+.hj.chip small {
+  display: none;
+}
+
+/* The prayers under each other: always in the ring and the table, and in every other look when the card is narrow.
+   fit.js sets the class, and takes it away in a box that is too low. */
+.list {
+  --row: 26px;
+}
+.list .ps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1 0 calc(var(--row) * 5 * var(--z));
+  min-height: 0;
+}
+.list .bx {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(3.6em, auto);
+  gap: 8px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: max(12.5px, calc(13.5px * var(--z)));
+  line-height: 1.3;
+}
+.list .bx:not(.now, .late) {
+  background: none;
+  box-shadow: none;
+}
+.list .bx > span:first-of-type {
+  justify-self: start;
+  color: var(--c-ink);
+}
+.list .bx.past > span:first-of-type {
+  color: inherit;
+}
+.list .bx b {
+  font-size: inherit;
+}
+ha-card.list .z .bx :is([data-s], b, .iq) {
+  font-size: inherit;
+  letter-spacing: inherit;
+}
+.list .bx > .iq {
+  justify-content: flex-end;
+}
+.list .bx button.iq::after {
+  inset: -2px -8px;
+}
+.festive .bx.now {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.festive .bx.now,
+.festive .bx.now > span:first-of-type,
+.festive .bx.now b {
+  color: var(--eid);
+}
+.festive:not(.stop, .late) .bar:not(.fst) i {
+  background: var(--accent);
+}
+
+/* ---- the path of the sun ---- */
+.sun {
+  position: relative;
+  height: calc(80px * var(--z));
+}
+.sun svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  overflow: visible;
+}
+[dir="rtl"] .sun svg {
+  transform: scaleX(-1);
+}
+.sun path {
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  stroke: color-mix(in srgb, var(--c-ink) 22%, transparent);
+}
+.sun .day {
+  stroke: #f0a92b;
+}
+.sun .horizon {
+  stroke-width: 1;
+}
+.sun i {
+  --size: 11px;
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2);
+  border-radius: 50%;
+}
+.sun .dot {
+  background: var(--c-card);
+  border: 2px solid var(--c-dim);
+}
+.sun .dot.past {
+  opacity: 0.75;
+}
+.sun .dot.now {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.sun .dot.late {
+  background: #eda63a;
+  border-color: #eda63a;
+}
+.sun .dot.eid {
+  background: var(--sky);
+  border-color: var(--sky);
+}
+.sun .orb {
+  --size: 17px;
+  background: #f6b73c;
+  box-shadow: 0 0 0 5px color-mix(in srgb, #f6b73c 28%, transparent);
+}
+.sun .orb.moon {
+  background: #8c9fd8;
+  box-shadow: 0 0 0 5px color-mix(in srgb, #8c9fd8 28%, transparent);
+}
+.look-sun:not(.list) .bx:not(.now, .late) {
+  background: none;
+  box-shadow: none;
+}
+
+/* ---- the line of the day ---- */
+.look-line {
+  --hue-fajr: #6f8fe8;
+  --hue-dhuhr: #f0b93a;
+  --hue-asr: #ef8f4a;
+  --hue-maghrib: #d9688a;
+  --hue-isha: #6a63c9;
+}
+.p-fajr {
+  --hue: var(--hue-fajr);
+}
+.p-dhuhr {
+  --hue: var(--hue-dhuhr);
+}
+.p-asr {
+  --hue: var(--hue-asr);
+}
+.p-maghrib {
+  --hue: var(--hue-maghrib);
+}
+.p-isha {
+  --hue: var(--hue-isha);
+}
+.p-eid {
+  --hue: var(--sky);
+}
+.strip {
+  --label: 64px;
+  position: relative;
+}
+.strip span {
+  position: relative;
+  display: block;
+  width: var(--label);
+  height: 17px;
+  inset-inline-start: clamp(0px, calc(var(--at) - var(--label) / 2), calc(100% - var(--label)));
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 14px;
+}
+.strip div {
+  position: relative;
+  height: calc(12px * var(--z));
+  border-radius: 5px;
+  background: var(--c-tile);
+  overflow: hidden;
+}
+.strip div i {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 3px;
+  background: var(--hue);
+  background-clip: content-box;
+  padding-inline: 1px;
+  opacity: 0.4;
+}
+.strip div .on {
+  opacity: 1;
+}
+.strip .mark {
+  position: absolute;
+  inset-inline-start: var(--at);
+  top: 14px;
+  bottom: -3px;
+  width: 3px;
+  margin-inline-start: -1.5px;
+  border-radius: 2px;
+  background: var(--c-ink);
+  box-shadow: 0 0 0 1px var(--c-card);
+}
+.look-line:not(.list) .bx {
+  border-top: 3px solid var(--hue);
+  border-radius: 4px 4px 10px 10px;
+}
+.look-line.list .bx > span:first-of-type::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 7px;
+  border-radius: 3px;
+  background: var(--hue);
+}
+.look-line .bx.now {
+  background: color-mix(in srgb, var(--hue) 24%, transparent);
+}
+.look-line .bx.now,
+.look-line .bx.now > span:first-of-type,
+.look-line .bx.now b {
+  color: var(--c-ink);
+}
+
+/* ---- the ring ---- */
+.rg {
+  display: flex;
+  align-items: center;
+  gap: calc(14px * var(--z));
+  flex: 1 0 auto;
+}
+.look-ring:not(.plain) .top {
+  height: 24px;
+}
+.look-ring:not(.plain) .nm,
+.look-ring.plain :is(.dial, .note) {
+  display: none;
+}
+.look-ring .rg .ps {
+  align-self: stretch;
+}
+.look-ring.list .rg .ps {
+  flex: 1 1 0;
+  min-height: calc(var(--row) * 5 * var(--z));
+}
+.look-ring.narrow.list .rg {
+  flex-direction: column;
+}
+.look-ring.narrow.list .rg .ps {
+  flex: 1 0 auto;
+}
+.look-ring.plain .rg .ps {
+  flex: 1;
+}
+.dial {
+  position: relative;
+  flex: none;
+  width: calc(130px * var(--z));
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+.dial svg {
+  display: block;
+  fill: none;
+  transform: rotate(-90deg);
+}
+.dial .track {
+  stroke: var(--c-tile);
+}
+.dial .rest {
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+.stop .dial .rest,
+.late .dial .rest {
+  stroke: #eda63a;
+}
+.dial .rest.fst {
+  stroke: #9575cd;
+}
+.dial div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.dial div > * {
+  width: max-content;
+}
+.dial span {
+  font-size: calc(14.5px * var(--z));
+  font-weight: 600;
+}
+.dial:lang(ur) span {
+  margin-bottom: 3px; /* its letters go lower */
+}
+.dial b {
+  font-size: calc(23px * var(--z));
+  font-weight: 600;
+}
+.dial small {
+  font-size: calc(12px * var(--z));
+  color: var(--c-dim);
+}
+.un.note {
+  justify-content: center;
+}
+.eid-morning .un.note {
+  color: var(--eid);
+  font-weight: 600;
+}
+.un.note span {
+  flex: none;
+}
+
+/* ---- the table ---- */
+.look-table:not(.plain) .top {
+  height: calc(56px * var(--z));
+}
+.look-table .nm:not(.s1, .s2, .s3, .s4) {
+  font-size: calc(23px * var(--z));
+}
+.look-table .nm {
+  height: calc(30px * var(--z));
+}
+.look-table.list .ps {
+  flex-basis: calc((18px + var(--row) * 5) * var(--z));
+}
+.look-table.list :is(.bx, .hd) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
+  padding: 0 8px;
+}
+.look-table.list .ps.two :is(.bx, .hd) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.look-table .hd {
+  flex: 0 0 calc(18px * var(--z));
+  align-items: center;
+  font-size: max(11px, calc(12px * var(--z)));
+  line-height: 1.2;
+  color: var(--c-dim);
+}
+.look-table.list .bx {
+  border-top: 1px solid var(--c-line);
+  border-radius: 0;
+}
+.look-table.list .bx:is(.now, .late) {
+  border-color: transparent;
+  border-radius: 8px;
+}
+.look-table.list .bx > :is(b, .iq),
+.look-table .hd span + span {
+  justify-self: end;
+}
+.look-table.plain :is(.hd, .eid-row) {
+  display: none;
+}
+
+/* ---- the sky ---- */
+.look-sky {
+  --sky-top: #1f5a92;
+  --sky-low: #346f9f;
+  --orb: #ffe08a;
+}
+.sky-fajr {
+  --sky-top: #26345f;
+  --sky-low: #97605a;
+  --orb: #ffe0a8;
+}
+.sky-sunrise {
+  --sky-top: #3d5a93;
+  --sky-low: #955c37;
+  --orb: #ffd98a;
+}
+.sky-asr {
+  --sky-top: #33678f;
+  --sky-low: #8d6a34;
+  --orb: #ffd166;
+}
+.sky-maghrib {
+  --sky-top: #45397a;
+  --sky-low: #a94f40;
+  --orb: #ffb066;
+}
+.sky-isha {
+  --sky-top: #0d1430;
+  --sky-low: #2b3768;
+  --orb: #dfe6ff;
+}
+.look-sky.eid-morning {
+  --sky-top: #64438a;
+  --sky-low: #a35f35;
+  --orb: #ffe6b0;
+}
+.look-sky .heaven {
+  overflow: hidden;
+  background: linear-gradient(var(--sky-top), var(--sky-low) 78%);
+}
+.heaven .orb {
+  position: absolute;
+  inset-inline-end: calc(36px * var(--z)); /* under the date, where no text comes */
+  top: calc(52px * var(--z));
+  width: calc(30px * var(--z));
+  height: calc(30px * var(--z));
+  border-radius: 50%;
+  background: var(--orb);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--orb) 26%, transparent);
+}
+.heaven .hills {
+  height: 46%;
+  aspect-ratio: auto;
+  transform: none;
+  color: #0b1424;
+  fill: currentColor;
+}
+.look-sky.sky .bk:not(.heaven) svg {
+  color: #0b1424;
+  opacity: 0.4;
+}
+/* White text in both themes. The card itself keeps its own colour, which tells the theme. */
+.look-sky .z {
+  --c-ink: #fff;
+  --c-dim: rgba(255, 255, 255, 0.92);
+  --c-tile: rgba(0, 0, 0, 0.28);
+  --c-line: rgba(255, 255, 255, 0.28);
+  --teal: #fff;
+  --teal2: #fff;
+  --green: #fff;
+  --amber: #ffe9bd;
+  --fast: #fff;
+  --eid: #fff;
+  --eidb: rgba(0, 0, 0, 0.3);
+  color: #fff;
+}
+.look-sky .hj.hj {
+  background: rgba(0, 0, 0, 0.3);
+}
+.look-sky .bar.bar {
+  background: rgba(0, 0, 0, 0.35);
+}
+.look-sky.look-sky .z .bar i {
+  background: #fff;
+}
+.look-sky .ps .bx {
+  background: rgba(0, 0, 0, 0.34);
+  box-shadow: none;
+}
+.look-sky .ps .bx:is(.now, .late),
+.look-sky .ps .bx:is(.now, .late) :is(span, b, .iq) {
+  color: #1b1c1e;
+}
+.look-sky .ps .bx.now {
+  background: #fff;
+}
+.look-sky .ps .bx.late {
+  background: #ffe2a3;
+}
+.look-sky.list .ps {
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.34);
+}
+.look-sky.list .ps .bx:not(.now, .late) {
+  background: none;
+}
+
+/* ---- Nastaliq needs higher lines; in the small room of the ring the letters are simple ---- */
+.nastaliq.list {
+  --row: 35px;
+}
+ha-card.nastaliq.look-ring:not(.plain) .top {
+  height: calc(34px * var(--z));
+}
+ha-card.nastaliq.look-table:not(.plain) .top {
+  height: calc(84px * var(--z));
+}
+ha-card.nastaliq.look-table .nm {
+  height: calc(52px * var(--z));
+  font-size: calc(22px * var(--z));
+}
+ha-card.nastaliq .hj.chip {
+  padding-block: 0;
+}
+ha-card.nastaliq .hj.chip :is(b, span) {
+  position: static;
+  line-height: inherit;
+}
+ha-card.nastaliq.list .bx {
+  padding-block: 0;
+}
+ha-card.nastaliq.list .bx > span:first-of-type {
+  line-height: 26px;
+}
+.nastaliq.look-table.list {
+  --row: 40px;
+}
+.nastaliq .strip span,
+.nastaliq .dial,
+.nastaliq .hd {
+  font-family: var(--letters);
+}

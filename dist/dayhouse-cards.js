@@ -289,6 +289,7 @@
       "eid.adha": "Eid ul-Adha",
       "eid.short": "Eid",
       "eid.day": "{eid}, day {day}",
+      "eid.mubarak": "Eid Mubarak",
       // over the name of the prayer
       now: "Now",
       next_prayer: "Next prayer",
@@ -314,6 +315,13 @@
       "time.left": "{span} left",
       "time.in": "in {span}",
       "time.ends": "ends in {span}",
+      // in the ring: what the time is running to, over the time that is left
+      "time.to": "{name} in",
+      iftar: "Iftar",
+      "sehri.end": "Sehri ends",
+      // over the columns of the table
+      "table.begins": "Begins",
+      "table.iqamah": "Iqamah",
       // under the bar
       "eid.until_noon": "Until midday, zawal",
       "eid.prayed": "The mosque prayed at {time}",
@@ -430,6 +438,7 @@
       "eid.adha": "عید الاضحیٰ",
       "eid.short": "عید",
       "eid.day": "{eid}، دن {day}",
+      "eid.mubarak": "عید مبارک",
       now: "اب",
       next_prayer: "اگلی نماز",
       "iqamah.now": "جماعت {time}، ابھی",
@@ -452,6 +461,11 @@
       "time.left": "{span} باقی",
       "time.in": "{span} میں",
       "time.ends": "{span} میں ختم",
+      "time.to": "{name} تک",
+      iftar: "افطار",
+      "sehri.end": "سحری ختم ہونے",
+      "table.begins": "شروع",
+      "table.iqamah": "جماعت",
       "eid.until_noon": "زوال تک",
       "eid.prayed": "مسجد میں نماز {time} پر ہو چکی",
       "eid.at_mosque": "آپ کی مسجد میں عید کی نماز",
@@ -1725,9 +1739,9 @@
   var FIRST_PAGE = 2004;
   var MONTHS = Array.from({ length: 12 }, (_, month) => month);
   var pageOf = (year) => FIRST_PAGE + Math.floor((year - FIRST_PAGE) / YEARS) * YEARS;
-  var choice = ({ action, value, label, name = label, isShown, isNow, isOff }) => {
-    const className = [isShown && "shown", isNow && "now"].filter(Boolean).join(" ");
-    const current = isShown ? 'aria-current="true"' : "";
+  var choice = ({ action, value, label, name = label, isShown: isShown2, isNow, isOff }) => {
+    const className = [isShown2 && "shown", isNow && "now"].filter(Boolean).join(" ");
+    const current = isShown2 ? 'aria-current="true"' : "";
     return `<button type="button" class="${className}" data-do="${action}" data-v="${value}" aria-label="${esc(name)}" ${current} ${isOff ? "disabled" : ""}>${esc(label)}</button>`;
   };
   var arrow = (step, sign, label, isOff) => `<button type="button" class="arrow" data-do="turn" data-v="${step}" aria-label="${label}" ${isOff ? "disabled" : ""}>${sign}</button>`;
@@ -4254,11 +4268,11 @@
   var partOfDay = ({ rise, set }, minute) => (minute - rise) / (set - rise);
   var sunArch = ({ sun, now }, frame, { max, y: y2 }) => {
     const { rise, set } = sun;
-    const heightAt = (minute) => y2(Math.sin(partOfDay(sun, minute) * Math.PI) * max);
+    const heightAt2 = (minute) => y2(Math.sin(partOfDay(sun, minute) * Math.PI) * max);
     const minutes = Array.from({ length: PARTS + 1 }, (_, index) => rise + (set - rise) * index / PARTS);
-    const arch = `M${minutes.map((minute) => `${px(frame.x(minute))},${px(heightAt(minute))}`).join("L")}`;
+    const arch = `M${minutes.map((minute) => `${px(frame.x(minute))},${px(heightAt2(minute))}`).join("L")}`;
     const isUp = now !== null && now > rise && now < set;
-    const disc = isUp ? `<circle class="sun" cx="${px(frame.x(now))}" cy="${px(heightAt(now))}" r="6"/>` : "";
+    const disc = isUp ? `<circle class="sun" cx="${px(frame.x(now))}" cy="${px(heightAt2(now))}" r="6"/>` : "";
     return path(arch, { class: "sun-path" }) + disc;
   };
   var sunTimes = ({ sun: { rise, set }, texts }, frame, { y: y2 }) => {
@@ -5223,7 +5237,7 @@ dialog h3 {
       gaps ? entry("gap", silence ? `No data ${lengthText(silence)}` : "No data") : ""
     ].join("");
   };
-  var cursorView = ({ x, frame, dots: dots2 }) => `<line x1="${px(x)}" x2="${px(x)}" y1="0" y2="${px(frame.bottom)}"/>${dots2.map((dot) => `<circle cx="${px(dot.x)}" cy="${px(dot.y)}" r="4" style="--line:${dot.color}"/>`).join("")}`;
+  var cursorView = ({ x, frame, dots: dots2 }) => `<line x1="${px(x)}" x2="${px(x)}" y1="0" y2="${px(frame.bottom)}"/>${dots2.map((dot2) => `<circle cx="${px(dot2.x)}" cy="${px(dot2.y)}" r="4" style="--line:${dot2.color}"/>`).join("")}`;
   var tipView = (title, rows) => `<b>${esc(title)}</b>${rows.map(({ color, text: text2 }) => `<span><i style="--line:${color}"></i>${esc(text2)}</span>`).join("")}`;
 
   // src/cards/graph/lines-window.js
@@ -5531,14 +5545,14 @@ dialog h3 {
     return text(scene.texts.hour(minute), { ...place, y: frame.height - 4 });
   }).join("");
   var levelAxis = (frame, levels) => {
-    const place = (share) => frame.top + (1 - share) * (frame.bottom - frame.top);
+    const place = (share2) => frame.top + (1 - share2) * (frame.bottom - frame.top);
     return [1, 0.5, 0].flatMap(
-      (share) => levels.map(({ line: line2, scale }, index) => {
-        const value = Math.round(scale.min + (scale.max - scale.min) * share);
-        const shift = (index - (levels.length - 1) * (1 - share)) * 11;
+      (share2) => levels.map(({ line: line2, scale }, index) => {
+        const value = Math.round(scale.min + (scale.max - scale.min) * share2);
+        const shift = (index - (levels.length - 1) * (1 - share2)) * 11;
         return text(`${value}${line2.kind === "percent" ? "%" : " V"}`, {
           x: frame.right + 6,
-          y: place(share) + 3.5 + shift,
+          y: place(share2) + 3.5 + shift,
           class: "level",
           style: `--line:${line2.color}`
         });
@@ -5844,10 +5858,10 @@ dialog h3 {
           const { view, frame } = this._shown;
           this._pinch = { minute: frame.minuteAt(x), length: view.to - view.from, frame };
         },
-        move: (x, stretch) => {
+        move: (x, stretch2) => {
           const { minute, length, frame } = this._pinch;
           const place = (x - frame.left) / (frame.right - frame.left);
-          this._zoomTo(zoomAround(minute, place, length / stretch));
+          this._zoomTo(zoomAround(minute, place, length / stretch2));
         }
       });
       card.addEventListener("keydown", (event) => this._pressed(event));
@@ -10227,8 +10241,8 @@ dialog h3 {
     const part = Math.max(0.03, Math.min(0.97, (model.minute - DAY2.from) / (DAY2.to - DAY2.from)));
     const x = SUN.left + (SUN.right - SUN.left) * part;
     const height = SUN.low - SUN.rise * Math.sin(Math.PI * part);
-    const circle2 = (radius, opacity) => `<circle class="sun" cx="${x.toFixed(1)}" cy="${height.toFixed(1)}" r="${radius}" fill="${flat.sun}" fill-opacity="${opacity}"/>`;
-    return circle2(SUN.radius * 1.6, 0.22) + circle2(SUN.radius, 1);
+    const circle3 = (radius, opacity) => `<circle class="sun" cx="${x.toFixed(1)}" cy="${height.toFixed(1)}" r="${radius}" fill="${flat.sun}" fill-opacity="${opacity}"/>`;
+    return circle3(SUN.radius * 1.6, 0.22) + circle3(SUN.radius, 1);
   };
   var ground = ({ grass, soil }) => `<path d="M${-BEYOND2} ${GROUND2}H${BEYOND2}v6H${-BEYOND2}Z" fill="${grass}"/><path d="M${-BEYOND2} ${GROUND2 + 6}H${BEYOND2}v${BEYOND2}H${-BEYOND2}Z" fill="${soil}"/>`;
   var tree = ({ leaves, wood }) => `<path d="M36 ${GROUND2 - 20}V${GROUND2}" stroke="${wood}" stroke-width="4"/><circle cx="36" cy="${GROUND2 - 25}" r="15" fill="${leaves}"/>`;
@@ -10363,9 +10377,9 @@ dialog h3 {
       ]
     }
   };
-  var arc = ({ x, y: y2, radius }, { from = 0, share, color, width }) => {
+  var arc = ({ x, y: y2, radius }, { from = 0, share: share2, color, width }) => {
     const whole = 2 * Math.PI * radius;
-    return `<circle cx="${x}" cy="${y2}" r="${radius}" fill="none" stroke="${color}" stroke-width="${width}" stroke-dasharray="${(whole * share).toFixed(1)} ${whole.toFixed(1)}" stroke-dashoffset="${(-whole * from).toFixed(1)}" transform="rotate(-90 ${x} ${y2})"/>`;
+    return `<circle cx="${x}" cy="${y2}" r="${radius}" fill="none" stroke="${color}" stroke-width="${width}" stroke-dasharray="${(whole * share2).toFixed(1)} ${whole.toFixed(1)}" stroke-dashoffset="${(-whole * from).toFixed(1)}" transform="rotate(-90 ${x} ${y2})"/>`;
   };
   var sharesOf = ({ model, palette }) => {
     const positive = (value) => Math.max(0, value || 0);
@@ -10380,7 +10394,7 @@ dialog h3 {
       { share: solar / home, color: palette.solar },
       { share: battery / home, color: palette.battery },
       { share: rest / home, color: model.cut ? palette.battery : gridColor(model, palette) }
-    ].filter(({ share }) => share > 0.01);
+    ].filter(({ share: share2 }) => share2 > 0.01);
   };
   var GAP3 = 8e-3;
   var homeShape = (view) => {
@@ -10388,9 +10402,9 @@ dialog h3 {
     const { x, y: y2, radius } = HOME;
     const shares = sharesOf(view);
     let from = 0;
-    const parts = shares.map(({ share, color }) => {
-      const part = arc(HOME, { from, share: shares.length > 1 ? share - GAP3 : 1, color, width: 7 });
-      from += share;
+    const parts = shares.map(({ share: share2, color }) => {
+      const part = arc(HOME, { from, share: shares.length > 1 ? share2 - GAP3 : 1, color, width: 7 });
+      from += share2;
       return part.replace("<circle", '<circle class="share"');
     });
     return `<circle cx="${x}" cy="${y2}" r="${radius}" fill="${flat.disc}" stroke="${flat.ring}" stroke-width="7"/>${parts.join("")}<path d="M186 128L200 116L214 128M189 126V139H211V126" fill="none" stroke="${INK2}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -10401,10 +10415,10 @@ dialog h3 {
   };
   var batteryNode = ({ model, palette }) => {
     const { flat } = palette;
-    const circle2 = { ...NODES.battery, radius: SMALL };
-    const track = `<circle cx="${circle2.x}" cy="${circle2.y}" r="${SMALL}" fill="${flat.disc}" stroke="${flat.ring}" stroke-width="5"/>`;
-    const share = (model.level || 0) / 100;
-    const charge = arc(circle2, { share, color: levelColor(model.alert, palette), width: 5 });
+    const circle3 = { ...NODES.battery, radius: SMALL };
+    const track = `<circle cx="${circle3.x}" cy="${circle3.y}" r="${SMALL}" fill="${flat.disc}" stroke="${flat.ring}" stroke-width="5"/>`;
+    const share2 = (model.level || 0) / 100;
+    const charge = arc(circle3, { share: share2, color: levelColor(model.alert, palette), width: 5 });
     return track + charge.replace("<circle", '<circle class="charge"');
   };
   var PLACES3 = {
@@ -11053,7 +11067,7 @@ dialog h3 {
       { source: "solar", share: solar },
       { source: "battery", share: battery },
       { source: cut ? "battery" : "grid", share: rest }
-    ].filter(({ share }) => isActive(share));
+    ].filter(({ share: share2 }) => isActive(share2));
     const [largest] = shares.sort((a, b) => b.share - a.share);
     return { source: largest.source, isAll: shares.length === 1 || largest.share / home > ALMOST_ALL };
   };
@@ -11628,8 +11642,8 @@ dialog h3 {
     field.on("flow_speed", "Faster lines with more power, or a thicker calm line"),
     ...data.flow_speed ? [] : [speedField]
   ];
-  var partSummary = (isShown, isSet, text2) => {
-    if (!isShown) {
+  var partSummary = (isShown2, isSet, text2) => {
+    if (!isShown2) {
       return "Off";
     }
     return isSet ? text2 : "Choose a sensor";
@@ -11786,6 +11800,8 @@ dialog h3 {
     skyline: true,
     end_times: true,
     no_prayer: { after_sunrise: 20, before_dhuhr: 10, before_sunset: 20 },
+    look: "bar",
+    // bar | sun | line | ring | table | sky
     title: "",
     size: "auto",
     // auto | compact | large
@@ -11799,6 +11815,7 @@ dialog h3 {
     clock: ["auto", "12", "24"],
     month_start: ["calculated", "saudi", "pakistan"],
     spelling: ["ramadan", "ramzan"],
+    look: ["bar", "sun", "line", "ring", "table", "sky"],
     size: ["auto", "compact", "large"]
   };
   var TIME_GROUPS = ["iqamah_times", "ramadan_iqamah", "eid_prayer"];
@@ -11849,6 +11866,13 @@ dialog h3 {
   // src/cards/prayer/fit.js
   var NAME_SIZES = ["s1", "s2", "s3", "s4"];
   var NAME_MARGIN = 4;
+  var LOOK_NAME = /\blook-(\w+)/;
+  var LISTS = ["ring", "table"];
+  var NARROW2 = 300;
+  var NARROW_RING = 335;
+  var TABLE_COLUMNS = 3.2;
+  var TABLE_SPACE = 28;
+  var DIAL_ROOM = [0.68, 0.8, 0.66];
   var runsOut = (element, box) => {
     const range2 = document.createRange();
     range2.selectNodeContents(element);
@@ -11902,7 +11926,8 @@ dialog h3 {
       step();
     }
   };
-  var fitBoxNames = (names) => {
+  var fitBoxNames = (card) => {
+    const names = [...card.querySelectorAll(".bx > span[data-s]")];
     const isWider = (name, margin) => name.offsetWidth > name.parentElement.clientWidth - margin;
     names.filter((name) => isWider(name, NAME_MARGIN)).forEach(useShortText);
     if (names.some((name) => isWider(name, 0))) {
@@ -11911,13 +11936,60 @@ dialog h3 {
       });
     }
   };
+  var chooseLayout = (card) => {
+    const look = LOOK_NAME.exec(card.className)[1];
+    const isNarrow = card.clientWidth <= (look === "ring" ? NARROW_RING : NARROW2);
+    const isList = LISTS.includes(look) || isNarrow && look !== "bar";
+    card.classList.toggle("narrow", isNarrow);
+    card.classList.toggle("list", isList);
+  };
+  var fitTimes = (card) => {
+    const times = [...card.querySelectorAll(".bx :is(b, .iq span)[data-s]")];
+    const isWide = (time) => {
+      const cell = time.closest("b, .iq");
+      return cell.offsetWidth > (cell.parentElement.clientWidth - TABLE_SPACE) / TABLE_COLUMNS;
+    };
+    if (times.some(isWide)) {
+      times.forEach(useShortText);
+    }
+  };
+  var shrinkInto = (text2, room) => {
+    if (text2.offsetWidth > room) {
+      const size = parseFloat(getComputedStyle(text2).fontSize);
+      text2.style.fontSize = `${(size * room / text2.offsetWidth).toFixed(1)}px`;
+    }
+  };
+  var fitRing = (dial2, note) => {
+    [...dial2.lastElementChild.children].forEach((line2, index) => {
+      shrinkInto(line2, dial2.clientWidth * DIAL_ROOM[index]);
+    });
+    if (note) {
+      const text2 = note.firstElementChild;
+      if (text2.offsetWidth > note.clientWidth) {
+        useShortText(text2);
+      }
+      shrinkInto(text2, note.clientWidth * 0.98);
+    }
+  };
+  var makePlain = (card) => {
+    if (card.matches(".list, .look-ring")) {
+      card.classList.remove("list");
+      card.classList.add("plain");
+      fitTimes(card);
+      fitBoxNames(card);
+      fitHead(card);
+    }
+  };
   var fitHeight2 = (card, content) => {
     const $ = (selector) => card.querySelector(selector);
     const isLow = () => [card, content].some((element) => element.scrollHeight > element.clientHeight + 1);
     const steps2 = [
       () => card.classList.add("lo"),
       () => hide($("h3")),
-      () => hide($(".hj small")),
+      () => hide($(".hj:not(.chip) small")),
+      () => hide($(".sun")),
+      () => hide($(".list .un")),
+      () => makePlain(card),
       () => card.querySelectorAll(".bx .iq").forEach(hide),
       () => hide($(".bl")),
       () => hide($(".hj")),
@@ -11932,23 +12004,36 @@ dialog h3 {
       step();
     }
   };
+  var isShown = (element) => Boolean(element?.getClientRects().length);
+  var fitHead = (card) => {
+    const $ = (selector) => card.querySelector(selector);
+    const box = $(".say");
+    const hasName = isShown($(".nm"));
+    if (hasName) {
+      fitName($(".nm"), box);
+    }
+    fitLine($(".ln"));
+    if (isLineCut($(".ln")) || hasName && runsOut($(".nm"), box)) {
+      hide($(".hj"));
+    }
+  };
   var fit3 = (card) => {
     const $ = (selector) => card.querySelector(selector);
     const content = $(".z");
     if (!content) {
       return;
     }
-    const box = $(".say");
-    fitName($(".nm"), box);
-    fitLine($(".ln"));
-    if (isLineCut($(".ln")) || runsOut($(".nm"), box)) {
-      hide($(".hj"));
-    }
-    if ($(".un")) {
+    chooseLayout(card);
+    fitHead(card);
+    if ($(".un:not(.note)")) {
       fitUnderBar($(".un"));
     }
-    fitBoxNames([...card.querySelectorAll(".bx [data-s]")]);
-    const date = $(".hj");
+    fitTimes(card);
+    fitBoxNames(card);
+    if ($(".dial")) {
+      fitRing($(".dial"), $(".note"));
+    }
+    const date = $(".hj:not(.chip)");
     if (date && card.matches(".nastaliq")) {
       centerMonth(date);
     }
@@ -12115,6 +12200,9 @@ dialog h3 {
       const from = { detail: t("from", { time: clock(period.from) }) };
       return { name: prayerName(s, period.current), ...config.end_times ? until : from };
     }
+    if (s.eidWait) {
+      return { name: t("eid.mubarak") };
+    }
     if (period.isEidMorning) {
       return { name: t("eid_prayer"), ...config.end_times ? until : {} };
     }
@@ -12227,14 +12315,27 @@ dialog h3 {
           right: t("iftar.in", { time: clock(maghrib), ...left }),
           shortRight: t("iftar.in.short", left),
           tone: "fast"
-        }
+        },
+        goal: { name: t("iftar"), at: maghrib }
       };
     }
     const sehri = nextSehri(s);
     if (sehri && sehri - now <= SEHRI_NOTICE) {
       return {
         bar: { value: ofPeriod, fast: true },
-        under: { text: t("sehri.time"), right: t("sehri.left", { span: span(now, sehri, t) }), tone: "fast" }
+        under: { text: t("sehri.time"), right: t("sehri.left", { span: span(now, sehri, t) }), tone: "fast" },
+        goal: { name: t("sehri.end"), at: sehri }
+      };
+    }
+    if (s.eidWait) {
+      return {
+        bar: { value: percent2(now, period.from, s.eidWait), fast: false },
+        under: {
+          text: t("eid.at_mosque"),
+          short: t("eid_prayer"),
+          right: t("time.in", { span: span(now, s.eidWait, t) })
+        },
+        goal: { name: t("eid_prayer"), at: s.eidWait }
       };
     }
     const bar = { value: ofPeriod, fast: false };
@@ -12243,6 +12344,24 @@ dialog h3 {
     }
     const note = config.end_times ? advice(s) : { text: nextOnly(s) };
     return { bar, under: { ...note, right } };
+  };
+  var nextDhuhr = (s) => ({ name: prayerName(s, DHUHR), at: s.schedule.dhuhr });
+  var dial = (s, goal) => {
+    const { now, clock, period, schedule, config, t } = s;
+    const awaited = goal || period.current < 0 && !period.stop && !period.isEidMorning && nextDhuhr(s);
+    if (awaited) {
+      return {
+        title: t("time.to", { name: awaited.name }),
+        left: span(now, awaited.at, t),
+        note: t("at", { time: clock(awaited.at) })
+      };
+    }
+    const { name } = headline(s);
+    if (period.stop || config.end_times) {
+      return { title: name, left: span(now, period.to, t), note: t("until", { time: clock(period.to) }) };
+    }
+    const from = period.current >= 0 ? period.from : schedule.opens;
+    return { title: "", left: name, note: t("from", { time: clock(from) }) };
   };
 
   // src/cards/prayer/model.js
@@ -12269,11 +12388,15 @@ dialog h3 {
     }
     return period.isEidMorning && eidPrayer && eidPrayer.ok ? eidPrayer.at : null;
   };
-  var boxState = ({ period, now }, prayer, index) => {
+  var awaitedEid = ({ config, now, period, eidPrayer }) => {
+    const isAhead = period.isEidMorning && eidPrayer && eidPrayer.ok && now < eidPrayer.at;
+    return isAhead && config.look !== "bar" ? eidPrayer.at : null;
+  };
+  var boxState = ({ period, now, eidWait }, prayer, index) => {
     if (index === period.current) {
       return period.isLate ? "late" : "now";
     }
-    if (period.current < 0 && index === DHUHR2) {
+    if (period.current < 0 && index === DHUHR2 && !eidWait) {
       return "now";
     }
     return !period.isNight && prayer.to <= now ? "past" : "";
@@ -12311,6 +12434,7 @@ dialog h3 {
     situation.calls = iqamahToday(situation);
     situation.eidPrayer = eidPrayerToday(situation);
     situation.mosqueAt = mosqueTime(situation);
+    situation.eidWait = awaitedEid(situation);
     const moon = moonTonight(situation);
     situation.isMoonAsked = !!moon && !moon.answered && admin;
     const line2 = topLine2(situation);
@@ -12319,6 +12443,7 @@ dialog h3 {
     }
     const hijri = config.hijri ? calendar.of(day) : null;
     const { fajr, sunrise, dhuhr, asr, maghrib, isha, opens, noon, nextFajr } = schedule;
+    const { bar, under, goal } = progress(situation);
     return {
       now,
       day,
@@ -12328,7 +12453,10 @@ dialog h3 {
       line: line2,
       big: headline(situation),
       ends: shownEnd(situation),
-      ...progress(situation),
+      bar,
+      under,
+      dial: dial(situation, goal),
+      eidWait: situation.eidWait,
       moon: situation.isMoonAsked ? moon : null,
       eid: eid && { ...eid, name: t(`eid.${eid.id}`) },
       fast,
@@ -12364,37 +12492,7 @@ dialog h3 {
     return { at: at2, ok: true, text: value[0] === "+" ? t("mosque.today", { time }) : "" };
   };
 
-  // src/cards/prayer/skyline.js
-  var dome = (x, width, ground2) => {
-    const half = width / 2;
-    const base = ground2 - width * 0.42;
-    const shoulder = ground2 - width * 0.85;
-    const neck = ground2 - width * 0.95;
-    const tip = ground2 - width * 1.28;
-    return `<path d="M${x - half} ${ground2}V${base}C${x - width * 0.62} ${shoulder} ${x - width * 0.12} ${neck} ${x} ${tip}C${x + width * 0.12} ${neck} ${x + width * 0.62} ${shoulder} ${x + half} ${base}V${ground2}z"/>`;
-  };
-  var minaret = (x, height, ground2) => {
-    const top = ground2 - height;
-    const balcony = ground2 - height * 0.72;
-    return `<path d="M${x - 4} ${ground2}V${top}H${x + 4}V${ground2}zM${x - 7} ${balcony}h14v4h-14zM${x - 5.5} ${top}h11L${x} ${top - 16}z"/>`;
-  };
-  var SHAPES = [
-    minaret(214, 46, 62),
-    minaret(318, 46, 62),
-    dome(266, 40, 54),
-    dome(238, 20, 55),
-    dome(294, 20, 55),
-    minaret(20, 32, 62),
-    dome(46, 20, 57),
-    dome(72, 26, 57),
-    minaret(98, 26, 62),
-    dome(140, 18, 58),
-    dome(166, 14, 58),
-    '<path d="M0 54h336v8H0z"/>'
-  ];
-  var SKYLINE = `<div class="bk"><svg viewBox="0 0 336 62" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g fill="currentColor">${SHAPES.join("")}</g></svg></div>`;
-
-  // src/cards/prayer/view.js
+  // src/cards/prayer/parts.js
   var MOSQUE = '<svg class="ms" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 2.2 5.5 4 5.5 8.3 0 .9-.2 1.7-.6 2.4H7.100a5 5 0 0 1-.6-2.400C6.500 6 11.400 4.200 12 2zM3 9l1.500-2L6 9v5h12V9l1.500-2L21 9v12h-6v-3a3 3 0 0 0-6 0v3H3z"/></svg>';
   var shortable = (tag, className, text2, short) => `<${tag} class="${className}"${short ? ` data-s="${esc(short)}"` : ""}>${esc(text2)}</${tag}>`;
   var iqamahText = (inner, { canEdit, warn = false }) => {
@@ -12425,18 +12523,24 @@ dialog h3 {
     );
   };
   var headlineView = ({ name, detail, shortDetail }) => `<div class="nm">${esc(name)}${detail ? shortable("small", "", detail, shortDetail) : ""}</div>`;
-  var hijriView = (hijri) => hijri ? `<div class="hj"><b>${hijri.day}</b><span>${esc(hijri.month)}</span><small>${hijri.year}</small></div>` : "";
-  var progressView = ({ bar, under }, t) => {
-    const fast = bar.fast ? "fst" : "";
-    const label = t(bar.fast ? "bar.fast" : "bar.time", { percent: Math.round(bar.value) });
-    return `<div class="bl">
-    <div class="bar ${fast}" role="img" aria-label="${label}"><i class="${fast}" style="width:${bar.value.toFixed(1)}%"></i></div>
-    <div class="un">${shortable("span", "", under.text, under.short)}${shortable("em", under.tone === "fast" ? "fst" : "", under.right, under.shortRight)}</div>
+  var hijriView = (hijri, kind) => hijri ? `<div class="hj ${kind}"><b>${hijri.day}</b><span>${esc(hijri.month)}</span><small>${hijri.year}</small></div>` : "";
+  var topView = (model, options, date = "") => `<div class="top">
+    <div class="say"><div class="ln">${eidTag(model.eid, options.t)}${lineView3(model.line, options)}</div>${headlineView(model.big)}</div>
+    ${hijriView(model.hijri, date)}
   </div>`;
+  var progressLabel = ({ bar }, t) => t(bar.fast ? "bar.fast" : "bar.time", { percent: Math.round(bar.value) });
+  var barView2 = (model, { t }) => {
+    const { value, fast } = model.bar;
+    const kind = fast ? "fst" : "";
+    return `<div class="bar ${kind}" role="img" aria-label="${progressLabel(model, t)}"><i class="${kind}" style="width:${value.toFixed(1)}%"></i></div>`;
   };
-  var boxIqamah = (iqamah, { config, clock, canEdit, t }) => {
+  var underView = ({ under }) => `<div class="un">${shortable("span", "", under.text, under.short)}${shortable("em", under.tone === "fast" ? "fst" : "", under.right, under.shortRight)}</div>`;
+  var timeView = (time, clock, isFull) => isFull ? shortable("b", "", clock(time), clock(time, true)) : `<b>${clock(time, true)}</b>`;
+  var boxIqamah = (iqamah, { config, clock, canEdit, t, hasFullTimes }) => {
     if (iqamah && iqamah.ok) {
-      return iqamahText(MOSQUE + clock(iqamah.at, true), { canEdit });
+      const short = clock(iqamah.at, true);
+      const time = hasFullTimes ? shortable("span", "", clock(iqamah.at), short) : short;
+      return iqamahText(MOSQUE + time, { canEdit });
     }
     if (iqamah) {
       return iqamahText(t("check"), { canEdit, warn: true });
@@ -12444,36 +12548,15 @@ dialog h3 {
     return config.iqamah ? '<span class="iq">–</span>' : "";
   };
   var boxView = (box, options) => {
-    const { clock, t } = options;
+    const { clock, t, hasFullTimes } = options;
     const isJummah = box.name === t("prayer.jummah");
     const shortName = isJummah ? t("prayer.jummah.short") : box.name;
-    return `<div class="bx ${box.state}">
+    return `<div class="bx p-${box.id} ${box.state}">
     <button type="button" class="go" data-more="${box.id}" aria-label="${esc(box.name)} ${clock(box.time)}"></button>
-    ${shortable("span", "", box.name, shortName)}<b>${clock(box.time, true)}</b>${boxIqamah(box.iqamah, options)}
+    ${shortable("span", "", box.name, shortName)}${timeView(box.time, clock, hasFullTimes)}${boxIqamah(box.iqamah, options)}
   </div>`;
   };
-  var prayerView = (model, options) => {
-    const { config, t } = options;
-    const boxes = () => `<div class="ps">${model.boxes.map((box) => boxView(box, options)).join("")}</div>`;
-    return `${model.eid && config.skyline ? SKYLINE : ""}
-  <div class="z ${config.size === "auto" ? "auto" : ""}">
-    ${config.title ? `<h3>${esc(config.title)}</h3>` : ""}
-    <div class="top">
-      <div class="say"><div class="ln">${eidTag(model.eid, t)}${lineView3(model.line, options)}</div>${headlineView(model.big)}</div>
-      ${hijriView(model.hijri)}
-    </div>
-    ${config.progress_bar ? progressView(model, t) : ""}
-    ${config.prayer_row ? boxes() : ""}
-  </div>
-  ${model.moon ? askView(model.moon.title, t) : ""}`;
-  };
-  var missingView = ({ sensors, missing, source }, t) => {
-    const message = (title, text2) => `<div class="none"><b>${esc(title)}</b><span>${esc(text2)}</span></div>`;
-    if (Object.keys(sensors).length) {
-      return message(t("missing.some"), t("missing.waiting", { names: missing.join(t("comma")) }));
-    }
-    return message(t("missing.all"), t(source === "auto" ? "missing.auto" : "missing.sensors"));
-  };
+  var boxesView = (model, options) => model.boxes.map((box) => boxView(box, options)).join("");
 
   // src/cards/prayer/panel.js
   var RAMADAN5 = 9;
@@ -12711,7 +12794,222 @@ dialog h3 {
   var openPanel = (root, context, save) => Dialog.isOpen(root) ? null : new IqamahPanel(root, context, save).open();
 
   // src/cards/prayer/prayer.css
-  var prayer_default = 'ha-card {\n  --z: 1;\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  gap: calc(12px * var(--z));\n  height: 100%;\n  position: relative;\n  overflow: hidden;\n  padding: calc(15px * var(--z)) calc(17px * var(--z));\n  background: var(--c-card);\n  color: var(--c-ink);\n  border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--c-line));\n  border-radius: var(--ha-card-border-radius, 12px);\n  box-shadow: var(--ha-card-box-shadow, none);\n  font-family: var(\n    --ha-font-family-body,\n    var(--paper-font-body1_-_font-family, Roboto, system-ui, sans-serif)\n  );\n  font-size: 14px;\n  line-height: 1.35;\n  font-variant-numeric: tabular-nums;\n  container: card/inline-size;\n  cursor: pointer;\n}\nha-card > * {\n  position: relative;\n  flex: none;\n}\nha-card.compact {\n  --z: 0.86;\n}\nha-card.large {\n  --z: 1.28;\n}\n.z {\n  display: flex;\n  flex-direction: column;\n  justify-content: space-between;\n  flex: 1 1 auto;\n  max-height: calc(350px * var(--z));\n  gap: calc(12px * var(--z));\n}\n@container card (min-width:480px) {\n  .auto {\n    --z: 1.16;\n  }\n}\n@container card (max-width:290px) {\n  .auto {\n    --z: 0.9;\n  }\n  .z {\n    margin-inline: -7px;\n  }\n  .z .top {\n    gap: 5px;\n  }\n  .bx {\n    letter-spacing: -0.02em;\n  }\n  .compact .z {\n    margin-inline: -9px;\n  }\n  .compact .ps {\n    gap: 2px;\n  }\n  .z .ps {\n    gap: 3px;\n  }\n  .bx .ms {\n    display: none;\n  }\n}\nh3 {\n  margin: 0;\n  font-size: max(13px, calc(15px * var(--z)));\n  font-weight: 600;\n  line-height: 1.3;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.top {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  height: calc(72px * var(--z));\n}\n.say {\n  flex: 1 1 auto;\n  min-width: 0;\n  white-space: nowrap;\n}\n.ln {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  height: 22px;\n  font-size: max(12px, calc(13px * var(--z)));\n  color: var(--c-dim);\n}\n.ln > * {\n  flex: none;\n}\n.ln > .t,\n.ln > .iq,\n.ln > .told {\n  flex: 0 1 auto;\n  min-width: 0;\n  display: flex;\n  align-items: center;\n}\n.ln > .t {\n  display: block;\n}\n.ln .t {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.nm {\n  font-size: calc(29px * var(--z));\n  font-weight: 600;\n  letter-spacing: -0.01em;\n  line-height: 1.18;\n  height: calc(35px * var(--z));\n  display: flex;\n  align-items: baseline;\n}\n.nm small {\n  font-size: calc(16px * var(--z));\n  font-weight: 500;\n  letter-spacing: 0;\n  color: var(--c-dim);\n  margin-inline-start: 0.4em;\n}\n.nm.s1 {\n  font-size: calc(24px * var(--z));\n}\n.nm.s2 {\n  font-size: calc(20px * var(--z));\n}\n.nm.s2 small {\n  font-size: calc(13px * var(--z));\n}\n.ln.s {\n  font-size: 11px;\n  gap: 4px;\n}\n.ln.s .tag {\n  font-size: 11px;\n  padding: 0 6px;\n}\n.nm.s4 {\n  font-size: 14.5px;\n}\n.nm.s4 small {\n  font-size: 11px;\n  margin-inline-start: 0.3em;\n}\n.nm.s3 {\n  font-size: 16px;\n}\n.nm.s3 small {\n  font-size: 12px;\n}\n.stop .nm,\n.stop .ln {\n  color: var(--amber);\n}\n.late .ln {\n  color: var(--amber);\n}\n.iq {\n  color: var(--teal);\n  font-weight: 600;\n}\n.iq.no {\n  color: var(--amber);\n}\nbutton.iq {\n  position: relative;\n  white-space: nowrap;\n}\nbutton.iq::after {\n  content: "";\n  position: absolute;\n  inset: -11px -6px;\n}\n.ms {\n  flex: none;\n  width: 12px;\n  height: 12px;\n  vertical-align: -1.5px;\n  margin-inline-end: 4px;\n}\n.tag {\n  padding: 0 9px;\n  border-radius: 7px;\n  background: var(--eidb);\n  color: var(--eid);\n  font-size: 12px;\n  line-height: 20px;\n  font-weight: 600;\n}\n.ln.s .ms {\n  display: none;\n}\n.ln.s .told button {\n  margin-inline-start: 1px;\n}\n.hj {\n  flex: none;\n  min-width: calc(70px * var(--z));\n  padding: calc(6px * var(--z)) 9px;\n  border-radius: 12px;\n  background: color-mix(in srgb, #4db6ac 22%, transparent);\n  color: var(--teal2);\n  text-align: center;\n  line-height: 1.2;\n  font-size: max(11px, calc(12px * var(--z)));\n  font-weight: 600;\n}\n.hj b {\n  display: block;\n  font-size: calc(27px * var(--z));\n  font-weight: 600;\n  line-height: 1.05;\n}\n.hj small {\n  display: block;\n  font-size: max(11px, calc(11px * var(--z)));\n  font-weight: 400;\n}\n.fasting .hj {\n  background: color-mix(in srgb, #9575cd 26%, transparent);\n  color: var(--fast);\n}\n.bl {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n}\n.bar {\n  height: 7px;\n  border-radius: 9px;\n  background: var(--c-tile);\n  overflow: hidden;\n}\n.bar i {\n  display: block;\n  height: 100%;\n  border-radius: 9px;\n  background: #5cb868;\n}\n.stop .bar i,\n.late .bar i {\n  background: #eda63a;\n}\n.bar.fst i.fst {\n  background: #9575cd;\n}\n.un {\n  display: flex;\n  justify-content: space-between;\n  gap: 10px;\n  height: max(18px, calc(19px * var(--z)));\n  font-size: max(12px, calc(13px * var(--z)));\n  color: var(--c-dim);\n  white-space: nowrap;\n}\n.un em {\n  font-style: normal;\n  font-weight: 500;\n  color: var(--green);\n}\n.un em.fst {\n  color: var(--fast);\n  font-weight: 600;\n}\n.stop .un em:not(.fst),\n.late .un em:not(.fst) {\n  color: var(--amber);\n}\n.ps {\n  display: grid;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  gap: calc(6px * var(--z));\n}\n.bx {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  padding: calc(7px * var(--z)) 1px;\n  border-radius: 10px;\n  background: var(--c-tile);\n  font-size: max(11px, min(calc(12px * var(--z)), 3.8cqi));\n  color: var(--c-dim);\n  white-space: nowrap;\n}\n.bx > .go {\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n}\n.bx b {\n  font-size: max(12.5px, min(calc(14px * var(--z)), 4.4cqi));\n  font-weight: 600;\n  color: var(--c-ink);\n}\n.bx .iq {\n  font-size: max(11px, min(calc(11.5px * var(--z)), 3.6cqi));\n  display: flex;\n  align-items: center;\n}\n.bx button.iq::after {\n  inset: -3px -2px -5px;\n}\n.bx .ms {\n  width: 9px;\n  height: 9px;\n  margin-inline-end: 3px;\n  vertical-align: 0;\n}\n.bx.past {\n  background: none;\n  box-shadow: inset 0 0 0 1px var(--c-line);\n}\n.bx.past b {\n  color: var(--c-dim);\n  font-weight: 500;\n}\n.bx.now {\n  background: color-mix(in srgb, #81c784 16%, transparent);\n  color: var(--green);\n}\n.bx.now b {\n  color: color-mix(in srgb, #81c784 40%, var(--c-ink));\n}\n.lt .bx.now b {\n  color: color-mix(in srgb, #2e7d32 60%, var(--c-ink));\n}\n.bx.late {\n  background: var(--amberb);\n}\n.bx.late,\n.bx.late b {\n  color: var(--amber);\n}\n.bk {\n  position: absolute !important;\n  inset: 0;\n  pointer-events: none;\n}\n.bk svg {\n  position: absolute;\n  left: 0;\n  bottom: 0;\n  width: 100%;\n  height: auto;\n  aspect-ratio: 336/62;\n  transform: scale(1.75);\n  transform-origin: 78% 100%;\n  color: color-mix(in srgb, var(--c-card) 87%, color-mix(in srgb, var(--sky) 70%, var(--c-dim)));\n}\n.adha {\n  --eid: #a9dcc0;\n  --eidb: color-mix(in srgb, #2c8a5f 32%, transparent);\n  --sky: #4bb586;\n}\n.lt.adha {\n  --eid: color-mix(in srgb, #0f5b3b 92%, var(--c-ink));\n  --eidb: color-mix(in srgb, #2c8a5f 17%, transparent);\n  --sky: #3d9a6c;\n}\n.sky .bx {\n  background: color-mix(in srgb, var(--c-ink) 7%, var(--c-card));\n  box-shadow: inset 0 0 0 1px var(--c-line);\n}\n.sky .bx.now {\n  background: color-mix(in srgb, #81c784 20%, var(--c-card));\n}\n.sky .bx.late {\n  background: var(--amberb);\n}\n.sky .bar {\n  background: color-mix(in srgb, var(--c-ink) 15%, var(--c-card));\n}\n.lo {\n  gap: calc(6px * var(--z));\n  padding-block: 8px;\n}\n.lo .z {\n  gap: 4px;\n}\n.lo .bx {\n  padding-block: 2px;\n  line-height: 1.25;\n}\n.lo .top {\n  height: calc(60px * var(--z));\n}\n.top.low.low.low {\n  height: auto;\n}\n.hide {\n  display: none !important;\n}\n.none {\n  display: grid;\n  gap: 6px;\n  cursor: default;\n  align-content: center;\n}\n.none b {\n  font-size: 16px;\n  font-weight: 600;\n}\n.none span {\n  color: var(--c-dim);\n}\n@container card (max-width:225px) {\n  .z .bx [data-s] {\n    font-size: 10px;\n  }\n}\n@container card (max-width:186px) {\n  .z .hj {\n    display: none;\n  }\n  .z .ps {\n    gap: 2px;\n  }\n  .z .bx b,\n  .z .bx .iq {\n    font-size: 11px;\n    letter-spacing: -0.03em;\n  }\n}\n\n.dh .ms {\n  width: 17px;\n  height: 17px;\n  margin: 0;\n  vertical-align: 0;\n}\n.md {\n  display: flex;\n  background: var(--c-tile);\n  border-radius: 10px;\n  padding: 2px;\n}\n.md button {\n  padding: 9px 10px;\n  border-radius: 8px;\n  color: var(--c-dim);\n  font-size: 13px;\n  font-weight: 500;\n  white-space: nowrap;\n}\n.md [aria-pressed="true"] {\n  background: color-mix(in srgb, var(--c-ink) 14%, var(--c-card));\n  color: var(--c-ink);\n}\n.lt .md [aria-pressed="true"] {\n  background: var(--c-card);\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);\n}\n.tabs button {\n  flex: 1;\n}\n.rw {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto auto;\n  gap: 3px 12px;\n  align-items: center;\n  padding: 6px 0;\n  border-top: 1px solid var(--c-line);\n}\n.rw:first-child {\n  border-top: 0;\n}\n.rw b {\n  display: block;\n  font-weight: 600;\n}\n.rw small {\n  display: block;\n  font-size: 11.5px;\n  color: var(--c-dim);\n}\n.rw p {\n  grid-column: 1/-1;\n}\n.rest {\n  padding-top: 10px;\n  border-top: 1px solid var(--c-line);\n}\n.st {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  white-space: nowrap;\n}\n.st button {\n  width: 42px;\n  height: 40px;\n  border-radius: 11px;\n  background: color-mix(in srgb, #4db6ac 22%, transparent);\n  color: var(--teal2);\n  font-size: 20px;\n  line-height: 1;\n}\n.st button:disabled {\n  opacity: 0.35;\n  cursor: default;\n}\n.lt .st button:disabled {\n  opacity: 0.72;\n}\n.st > span {\n  min-width: 84px;\n  text-align: center;\n  font-weight: 600;\n}\n.tm {\n  position: relative;\n  height: 40px;\n  display: grid;\n  place-items: center;\n  border-radius: 11px;\n  background: var(--c-tile);\n  box-shadow: inset 0 0 0 1px var(--c-line);\n}\n.tm:focus-within {\n  box-shadow: inset 0 0 0 2px var(--c-link);\n}\n.tm input {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  padding: 0 4px;\n  border: 0;\n  border-radius: inherit;\n  background: var(--c-card);\n  color: var(--c-ink);\n  font: inherit;\n  font-size: 16px;\n  text-align: center;\n  opacity: 0;\n  cursor: pointer;\n  color-scheme: dark;\n  -webkit-appearance: none;\n  appearance: none;\n}\n.lt .tm input {\n  color-scheme: light;\n}\n.tm input::-webkit-calendar-picker-indicator {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  padding: 0;\n  opacity: 0;\n  cursor: pointer;\n}\n@media (max-width: 480px) {\n  .rw {\n    grid-template-columns: minmax(0, 1fr) auto;\n  }\n  .rw .md {\n    grid-row: 2;\n    grid-column: 1;\n    justify-self: start;\n  }\n  .rw .st {\n    grid-row: 1/3;\n    grid-column: 2;\n  }\n  .rw.one .st {\n    grid-row: 1;\n  }\n  .st button {\n    width: 44px;\n    height: 44px;\n  }\n}\n@media (max-width: 350px) {\n  .rw {\n    column-gap: 6px;\n  }\n  .st {\n    gap: 2px;\n  }\n  .st button {\n    width: 38px;\n  }\n  .st > span {\n    min-width: 76px;\n  }\n  .md button {\n    padding-inline: 7px;\n  }\n}\n\n/* Urdu */\n:lang(ur) {\n  --letters: "Noto Naskh Arabic", "Geeza Pro", "SF Arabic", "Segoe UI", Roboto, system-ui, sans-serif;\n}\nha-card:lang(ur),\ndialog:lang(ur) {\n  --numbers: Roboto, system-ui, sans-serif;\n  font-family: var(--letters);\n}\nha-card:lang(ur) :is(.hj b, .hj small, .bx b, .bx .iq) {\n  font-family: var(--numbers);\n}\n/* the word "check" in the place of a time: simple letters, because its line is low */\nha-card:lang(ur) .bx .iq.no {\n  font-family: var(--letters);\n}\nha-card:lang(ur) .nm {\n  letter-spacing: 0;\n}\n/* room for the marks over and under the letters, which would be cut */\nha-card:lang(ur) .ln .t {\n  padding-block: 8px;\n  margin-block: -8px;\n}\n\n/* Nastaliq: its words fall from the upper right to the lower left, so every line needs more height */\nha-card.nastaliq {\n  --nastaliq: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", var(--letters);\n  font-family: var(--nastaliq);\n}\nha-card.nastaliq .z {\n  gap: calc(9px * var(--z));\n}\nha-card.nastaliq .top {\n  height: calc(84px * var(--z));\n}\nha-card.nastaliq .ln {\n  height: calc(30px * var(--z));\n  line-height: calc(30px * var(--z));\n}\nha-card.nastaliq .ln .t {\n  padding-block: 12px;\n  margin-block: -12px;\n}\nha-card.nastaliq .nm {\n  height: calc(52px * var(--z));\n  line-height: calc(46px * var(--z));\n  font-size: calc(24px * var(--z));\n}\nha-card.nastaliq .nm small {\n  font-size: calc(14.5px * var(--z));\n}\nha-card.nastaliq .nm.s1 {\n  font-size: calc(21px * var(--z));\n}\nha-card.nastaliq .nm:is(.s2, .s3, .s4) {\n  font-size: calc(18px * var(--z));\n}\nha-card.nastaliq .nm:is(.s2, .s3, .s4) small {\n  font-size: calc(12.5px * var(--z));\n}\nha-card.nastaliq .tag {\n  line-height: 26px;\n}\nha-card.nastaliq .bl {\n  gap: 4px;\n}\nha-card.nastaliq .un {\n  height: calc(31px * var(--z));\n  line-height: calc(31px * var(--z));\n  font-size: max(11.5px, calc(12.5px * var(--z)));\n}\nha-card.nastaliq .hj span {\n  position: relative; /* fit.js puts it in the middle */\n}\nha-card.nastaliq .hj {\n  line-height: calc(24px * var(--z));\n  padding-block: calc(5px * var(--z));\n}\nha-card.nastaliq .hj :is(b, small) {\n  line-height: 1.05;\n}\nha-card.nastaliq .bx {\n  padding-block: calc(3px * var(--z)) calc(7px * var(--z));\n}\nha-card.nastaliq .bx > span:first-of-type {\n  line-height: calc(29px * var(--z));\n}\nha-card.nastaliq .bx :is(b, .iq) {\n  line-height: 1.35;\n}\n/* "No prayer" begins with a high letter */\nha-card.nastaliq.stop .nm {\n  font-size: calc(20.5px * var(--z));\n}\nha-card.nastaliq.stop .ln {\n  position: relative;\n  top: calc(-4px * var(--z));\n}\ndialog.nastaliq :is(.dh span, .st > span, .tm > span, .dn, .md button, .rw b, .rw small, p) {\n  font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", var(--letters);\n  line-height: 2;\n}\ndialog.nastaliq :is(.dn, .md button) {\n  padding-block: 3px;\n}\n';
+  var prayer_default = 'ha-card {\n  --z: 1;\n  --accent: #5cb868;\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  gap: calc(12px * var(--z));\n  height: 100%;\n  position: relative;\n  overflow: hidden;\n  padding: calc(15px * var(--z)) calc(17px * var(--z));\n  background: var(--c-card);\n  color: var(--c-ink);\n  border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--c-line));\n  border-radius: var(--ha-card-border-radius, 12px);\n  box-shadow: var(--ha-card-box-shadow, none);\n  font-family: var(\n    --ha-font-family-body,\n    var(--paper-font-body1_-_font-family, Roboto, system-ui, sans-serif)\n  );\n  font-size: 14px;\n  line-height: 1.35;\n  font-variant-numeric: tabular-nums;\n  container: card/inline-size;\n  cursor: pointer;\n}\nha-card > * {\n  position: relative;\n  flex: none;\n}\nha-card.compact {\n  --z: 0.86;\n}\nha-card.large {\n  --z: 1.28;\n}\n.z {\n  display: flex;\n  flex-direction: column;\n  justify-content: space-between;\n  flex: 1 1 auto;\n  max-height: calc(350px * var(--z));\n  gap: calc(12px * var(--z));\n}\n@container card (min-width:480px) {\n  .auto {\n    --z: 1.16;\n  }\n}\n@container card (max-width:290px) {\n  .auto {\n    --z: 0.9;\n  }\n  .z {\n    margin-inline: -7px;\n  }\n  .z .top {\n    gap: 5px;\n  }\n  .bx {\n    letter-spacing: -0.02em;\n  }\n  .compact .z {\n    margin-inline: -9px;\n  }\n  .compact .ps {\n    gap: 2px;\n  }\n  .z .ps {\n    gap: 3px;\n  }\n  .bx .ms {\n    display: none;\n  }\n}\nh3 {\n  margin: 0;\n  font-size: max(13px, calc(15px * var(--z)));\n  font-weight: 600;\n  line-height: 1.3;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.top {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  height: calc(72px * var(--z));\n}\n.say {\n  flex: 1 1 auto;\n  min-width: 0;\n  white-space: nowrap;\n}\n.ln {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  height: 22px;\n  font-size: max(12px, calc(13px * var(--z)));\n  color: var(--c-dim);\n}\n.ln > * {\n  flex: none;\n}\n.ln > .t,\n.ln > .iq,\n.ln > .told {\n  flex: 0 1 auto;\n  min-width: 0;\n  display: flex;\n  align-items: center;\n}\n.ln > .t {\n  display: block;\n}\n.ln .t {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.nm {\n  font-size: calc(29px * var(--z));\n  font-weight: 600;\n  letter-spacing: -0.01em;\n  line-height: 1.18;\n  height: calc(35px * var(--z));\n  display: flex;\n  align-items: baseline;\n}\n.nm small {\n  font-size: calc(16px * var(--z));\n  font-weight: 500;\n  letter-spacing: 0;\n  color: var(--c-dim);\n  margin-inline-start: 0.4em;\n}\n.nm.s1 {\n  font-size: calc(24px * var(--z));\n}\n.nm.s2 {\n  font-size: calc(20px * var(--z));\n}\n.nm.s2 small {\n  font-size: calc(13px * var(--z));\n}\n.ln.s {\n  font-size: 11px;\n  gap: 4px;\n}\n.ln.s .tag {\n  font-size: 11px;\n  padding: 0 6px;\n}\n.nm.s4 {\n  font-size: 14.5px;\n}\n.nm.s4 small {\n  font-size: 11px;\n  margin-inline-start: 0.3em;\n}\n.nm.s3 {\n  font-size: 16px;\n}\n.nm.s3 small {\n  font-size: 12px;\n}\n.stop .nm,\n.stop .ln {\n  color: var(--amber);\n}\n.late .ln {\n  color: var(--amber);\n}\n.iq {\n  color: var(--teal);\n  font-weight: 600;\n}\n.iq.no {\n  color: var(--amber);\n}\nbutton.iq {\n  position: relative;\n  white-space: nowrap;\n}\nbutton.iq::after {\n  content: "";\n  position: absolute;\n  inset: -11px -6px;\n}\n.ms {\n  flex: none;\n  width: 12px;\n  height: 12px;\n  vertical-align: -1.5px;\n  margin-inline-end: 4px;\n}\n.tag {\n  padding: 0 9px;\n  border-radius: 7px;\n  background: var(--eidb);\n  color: var(--eid);\n  font-size: 12px;\n  line-height: 20px;\n  font-weight: 600;\n}\n.ln.s .ms {\n  display: none;\n}\n.ln.s .told button {\n  margin-inline-start: 1px;\n}\n.hj {\n  flex: none;\n  min-width: calc(70px * var(--z));\n  padding: calc(6px * var(--z)) 9px;\n  border-radius: 12px;\n  background: color-mix(in srgb, #4db6ac 22%, transparent);\n  color: var(--teal2);\n  text-align: center;\n  line-height: 1.2;\n  font-size: max(11px, calc(12px * var(--z)));\n  font-weight: 600;\n}\n.hj b {\n  display: block;\n  font-size: calc(27px * var(--z));\n  font-weight: 600;\n  line-height: 1.05;\n}\n.hj small {\n  display: block;\n  font-size: max(11px, calc(11px * var(--z)));\n  font-weight: 400;\n}\n.fasting .hj {\n  background: color-mix(in srgb, #9575cd 26%, transparent);\n  color: var(--fast);\n}\n.bl {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n}\n.bar {\n  height: 7px;\n  border-radius: 9px;\n  background: var(--c-tile);\n  overflow: hidden;\n}\n.bar i {\n  display: block;\n  height: 100%;\n  border-radius: 9px;\n  background: var(--accent);\n}\n.stop .bar i,\n.late .bar i {\n  background: #eda63a;\n}\n.bar.fst i.fst {\n  background: #9575cd;\n}\n.un {\n  display: flex;\n  justify-content: space-between;\n  gap: 10px;\n  height: max(18px, calc(19px * var(--z)));\n  font-size: max(12px, calc(13px * var(--z)));\n  color: var(--c-dim);\n  white-space: nowrap;\n}\n.un em {\n  font-style: normal;\n  font-weight: 500;\n  color: var(--green);\n}\n.un em.fst {\n  color: var(--fast);\n  font-weight: 600;\n}\n.stop .un em:not(.fst),\n.late .un em:not(.fst) {\n  color: var(--amber);\n}\n.ps {\n  display: grid;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  gap: calc(6px * var(--z));\n}\n.bx {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  padding: calc(7px * var(--z)) 1px;\n  border-radius: 10px;\n  background: var(--c-tile);\n  font-size: max(11px, min(calc(12px * var(--z)), 3.8cqi));\n  color: var(--c-dim);\n  white-space: nowrap;\n}\n.bx > .go {\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n}\n.bx b {\n  font-size: max(12.5px, min(calc(14px * var(--z)), 4.4cqi));\n  font-weight: 600;\n  color: var(--c-ink);\n}\n.bx .iq {\n  font-size: max(11px, min(calc(11.5px * var(--z)), 3.6cqi));\n  display: flex;\n  align-items: center;\n}\n.bx button.iq::after {\n  inset: -3px -2px -5px;\n}\n.bx .ms {\n  width: 9px;\n  height: 9px;\n  margin-inline-end: 3px;\n  vertical-align: 0;\n}\n.bx.past {\n  background: none;\n  box-shadow: inset 0 0 0 1px var(--c-line);\n}\n.bx.past b {\n  color: var(--c-dim);\n  font-weight: 500;\n}\n.bx.now {\n  background: color-mix(in srgb, #81c784 16%, transparent);\n  color: var(--green);\n}\n.bx.now b {\n  color: color-mix(in srgb, #81c784 40%, var(--c-ink));\n}\n.lt .bx.now b {\n  color: color-mix(in srgb, #2e7d32 60%, var(--c-ink));\n}\n.bx.late {\n  background: var(--amberb);\n}\n.bx.late,\n.bx.late b {\n  color: var(--amber);\n}\n.bk {\n  position: absolute !important;\n  inset: 0;\n  pointer-events: none;\n}\n.bk svg {\n  position: absolute;\n  left: 0;\n  bottom: 0;\n  width: 100%;\n  height: auto;\n  aspect-ratio: 336/62;\n  transform: scale(1.75);\n  transform-origin: 78% 100%;\n  color: color-mix(in srgb, var(--c-card) 87%, color-mix(in srgb, var(--sky) 70%, var(--c-dim)));\n}\n.adha {\n  --eid: #a9dcc0;\n  --eidb: color-mix(in srgb, #2c8a5f 32%, transparent);\n  --sky: #4bb586;\n}\n.lt.adha {\n  --eid: color-mix(in srgb, #0f5b3b 92%, var(--c-ink));\n  --eidb: color-mix(in srgb, #2c8a5f 17%, transparent);\n  --sky: #3d9a6c;\n}\n.sky .bx {\n  background: color-mix(in srgb, var(--c-ink) 7%, var(--c-card));\n  box-shadow: inset 0 0 0 1px var(--c-line);\n}\n.sky .bx.now {\n  background: color-mix(in srgb, #81c784 20%, var(--c-card));\n}\n.sky .bx.late {\n  background: var(--amberb);\n}\n.sky .bar {\n  background: color-mix(in srgb, var(--c-ink) 15%, var(--c-card));\n}\n.lo {\n  gap: calc(6px * var(--z));\n  padding-block: 8px;\n}\n.lo .z {\n  gap: 4px;\n}\n.lo .bx {\n  padding-block: 2px;\n  line-height: 1.25;\n}\n.lo .top {\n  height: calc(60px * var(--z));\n}\n.top.low.low.low {\n  height: auto;\n}\n.hide {\n  display: none !important;\n}\n.none {\n  display: grid;\n  gap: 6px;\n  cursor: default;\n  align-content: center;\n}\n.none b {\n  font-size: 16px;\n  font-weight: 600;\n}\n.none span {\n  color: var(--c-dim);\n}\n@container card (max-width:225px) {\n  .z .bx [data-s] {\n    font-size: 10px;\n  }\n}\n@container card (max-width:186px) {\n  .z .hj {\n    display: none;\n  }\n  .z .ps {\n    gap: 2px;\n  }\n  .z .bx b,\n  .z .bx .iq {\n    font-size: 11px;\n    letter-spacing: -0.03em;\n  }\n}\n\n.dh .ms {\n  width: 17px;\n  height: 17px;\n  margin: 0;\n  vertical-align: 0;\n}\n.md {\n  display: flex;\n  background: var(--c-tile);\n  border-radius: 10px;\n  padding: 2px;\n}\n.md button {\n  padding: 9px 10px;\n  border-radius: 8px;\n  color: var(--c-dim);\n  font-size: 13px;\n  font-weight: 500;\n  white-space: nowrap;\n}\n.md [aria-pressed="true"] {\n  background: color-mix(in srgb, var(--c-ink) 14%, var(--c-card));\n  color: var(--c-ink);\n}\n.lt .md [aria-pressed="true"] {\n  background: var(--c-card);\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);\n}\n.tabs button {\n  flex: 1;\n}\n.rw {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto auto;\n  gap: 3px 12px;\n  align-items: center;\n  padding: 6px 0;\n  border-top: 1px solid var(--c-line);\n}\n.rw:first-child {\n  border-top: 0;\n}\n.rw b {\n  display: block;\n  font-weight: 600;\n}\n.rw small {\n  display: block;\n  font-size: 11.5px;\n  color: var(--c-dim);\n}\n.rw p {\n  grid-column: 1/-1;\n}\n.rest {\n  padding-top: 10px;\n  border-top: 1px solid var(--c-line);\n}\n.st {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  white-space: nowrap;\n}\n.st button {\n  width: 42px;\n  height: 40px;\n  border-radius: 11px;\n  background: color-mix(in srgb, #4db6ac 22%, transparent);\n  color: var(--teal2);\n  font-size: 20px;\n  line-height: 1;\n}\n.st button:disabled {\n  opacity: 0.35;\n  cursor: default;\n}\n.lt .st button:disabled {\n  opacity: 0.72;\n}\n.st > span {\n  min-width: 84px;\n  text-align: center;\n  font-weight: 600;\n}\n.tm {\n  position: relative;\n  height: 40px;\n  display: grid;\n  place-items: center;\n  border-radius: 11px;\n  background: var(--c-tile);\n  box-shadow: inset 0 0 0 1px var(--c-line);\n}\n.tm:focus-within {\n  box-shadow: inset 0 0 0 2px var(--c-link);\n}\n.tm input {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  padding: 0 4px;\n  border: 0;\n  border-radius: inherit;\n  background: var(--c-card);\n  color: var(--c-ink);\n  font: inherit;\n  font-size: 16px;\n  text-align: center;\n  opacity: 0;\n  cursor: pointer;\n  color-scheme: dark;\n  -webkit-appearance: none;\n  appearance: none;\n}\n.lt .tm input {\n  color-scheme: light;\n}\n.tm input::-webkit-calendar-picker-indicator {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  padding: 0;\n  opacity: 0;\n  cursor: pointer;\n}\n@media (max-width: 480px) {\n  .rw {\n    grid-template-columns: minmax(0, 1fr) auto;\n  }\n  .rw .md {\n    grid-row: 2;\n    grid-column: 1;\n    justify-self: start;\n  }\n  .rw .st {\n    grid-row: 1/3;\n    grid-column: 2;\n  }\n  .rw.one .st {\n    grid-row: 1;\n  }\n  .st button {\n    width: 44px;\n    height: 44px;\n  }\n}\n@media (max-width: 350px) {\n  .rw {\n    column-gap: 6px;\n  }\n  .st {\n    gap: 2px;\n  }\n  .st button {\n    width: 38px;\n  }\n  .st > span {\n    min-width: 76px;\n  }\n  .md button {\n    padding-inline: 7px;\n  }\n}\n\n/* Urdu */\n:lang(ur) {\n  --letters: "Noto Naskh Arabic", "Geeza Pro", "SF Arabic", "Segoe UI", Roboto, system-ui, sans-serif;\n}\nha-card:lang(ur),\ndialog:lang(ur) {\n  --numbers: Roboto, system-ui, sans-serif;\n  font-family: var(--letters);\n}\nha-card:lang(ur) :is(.hj b, .hj small, .bx b, .bx .iq) {\n  font-family: var(--numbers);\n}\n/* the word "check" in the place of a time: simple letters, because its line is low */\nha-card:lang(ur) .bx .iq.no {\n  font-family: var(--letters);\n}\nha-card:lang(ur) .nm {\n  letter-spacing: 0;\n}\n/* room for the marks over and under the letters, which would be cut */\nha-card:lang(ur) .ln .t {\n  padding-block: 8px;\n  margin-block: -8px;\n}\n\n/* Nastaliq: its words fall from the upper right to the lower left, so every line needs more height */\nha-card.nastaliq {\n  --nastaliq: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", var(--letters);\n  font-family: var(--nastaliq);\n}\nha-card.nastaliq .z {\n  gap: calc(9px * var(--z));\n}\nha-card.nastaliq .top {\n  height: calc(84px * var(--z));\n}\nha-card.nastaliq .ln {\n  height: calc(30px * var(--z));\n  line-height: calc(30px * var(--z));\n}\nha-card.nastaliq .ln .t {\n  padding-block: 12px;\n  margin-block: -12px;\n}\nha-card.nastaliq .nm {\n  height: calc(52px * var(--z));\n  line-height: calc(46px * var(--z));\n  font-size: calc(24px * var(--z));\n}\nha-card.nastaliq .nm small {\n  font-size: calc(14.5px * var(--z));\n}\nha-card.nastaliq .nm.s1 {\n  font-size: calc(21px * var(--z));\n}\nha-card.nastaliq .nm:is(.s2, .s3, .s4) {\n  font-size: calc(18px * var(--z));\n}\nha-card.nastaliq .nm:is(.s2, .s3, .s4) small {\n  font-size: calc(12.5px * var(--z));\n}\nha-card.nastaliq .tag {\n  line-height: 26px;\n}\nha-card.nastaliq .bl {\n  gap: 4px;\n}\nha-card.nastaliq .un {\n  height: calc(31px * var(--z));\n  line-height: calc(31px * var(--z));\n  font-size: max(11.5px, calc(12.5px * var(--z)));\n}\nha-card.nastaliq .hj span {\n  position: relative; /* fit.js puts it in the middle */\n}\nha-card.nastaliq .hj {\n  line-height: calc(24px * var(--z));\n  padding-block: calc(5px * var(--z));\n}\nha-card.nastaliq .hj :is(b, small) {\n  line-height: 1.05;\n}\nha-card.nastaliq .bx {\n  padding-block: calc(3px * var(--z)) calc(7px * var(--z));\n}\nha-card.nastaliq .bx > span:first-of-type {\n  line-height: calc(29px * var(--z));\n}\nha-card.nastaliq .bx :is(b, .iq) {\n  line-height: 1.35;\n}\n/* "No prayer" begins with a high letter */\nha-card.nastaliq.stop .nm {\n  font-size: calc(20.5px * var(--z));\n}\nha-card.nastaliq.stop .ln {\n  position: relative;\n  top: calc(-4px * var(--z));\n}\ndialog.nastaliq :is(.dh span, .st > span, .tm > span, .dn, .md button, .rw b, .rw small, p) {\n  font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", var(--letters);\n  line-height: 2;\n}\ndialog.nastaliq :is(.dn, .md button) {\n  padding-block: 3px;\n}\n';
+
+  // src/cards/prayer/looks.css
+  var looks_default = '/* The looks of the prayer card. Without one of these classes it has a bar and five boxes (prayer.css). */\nha-card:not(.look-bar) .z {\n  max-height: calc(430px * var(--z));\n}\n.festive {\n  --accent: var(--sky);\n}\n\n/* The Hijri date on one line */\n.hj.chip {\n  align-self: flex-start;\n  display: flex;\n  gap: 0.35em;\n  min-width: 0;\n  padding: 3px 9px;\n  border-radius: 8px;\n  line-height: 1.4;\n}\n.hj.chip b {\n  font-size: inherit;\n  line-height: inherit;\n}\n.hj.chip small {\n  display: none;\n}\n\n/* The prayers under each other: always in the ring and the table, and in every other look when the card is narrow.\n   fit.js sets the class, and takes it away in a box that is too low. */\n.list {\n  --row: 26px;\n}\n.list .ps {\n  display: flex;\n  flex-direction: column;\n  gap: 0;\n  flex: 1 0 calc(var(--row) * 5 * var(--z));\n  min-height: 0;\n}\n.list .bx {\n  flex: 1 1 0;\n  min-height: 0;\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto minmax(3.6em, auto);\n  gap: 8px;\n  padding: 0 8px;\n  border-radius: 8px;\n  font-size: max(12.5px, calc(13.5px * var(--z)));\n  line-height: 1.3;\n}\n.list .bx:not(.now, .late) {\n  background: none;\n  box-shadow: none;\n}\n.list .bx > span:first-of-type {\n  justify-self: start;\n  color: var(--c-ink);\n}\n.list .bx.past > span:first-of-type {\n  color: inherit;\n}\n.list .bx b {\n  font-size: inherit;\n}\nha-card.list .z .bx :is([data-s], b, .iq) {\n  font-size: inherit;\n  letter-spacing: inherit;\n}\n.list .bx > .iq {\n  justify-content: flex-end;\n}\n.list .bx button.iq::after {\n  inset: -2px -8px;\n}\n.festive .bx.now {\n  background: color-mix(in srgb, var(--accent) 22%, transparent);\n}\n.festive .bx.now,\n.festive .bx.now > span:first-of-type,\n.festive .bx.now b {\n  color: var(--eid);\n}\n.festive:not(.stop, .late) .bar:not(.fst) i {\n  background: var(--accent);\n}\n\n/* ---- the path of the sun ---- */\n.sun {\n  position: relative;\n  height: calc(80px * var(--z));\n}\n.sun svg {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  fill: none;\n  overflow: visible;\n}\n[dir="rtl"] .sun svg {\n  transform: scaleX(-1);\n}\n.sun path {\n  stroke-width: 2;\n  vector-effect: non-scaling-stroke;\n  stroke: color-mix(in srgb, var(--c-ink) 22%, transparent);\n}\n.sun .day {\n  stroke: #f0a92b;\n}\n.sun .horizon {\n  stroke-width: 1;\n}\n.sun i {\n  --size: 11px;\n  position: absolute;\n  width: var(--size);\n  height: var(--size);\n  margin: calc(var(--size) / -2);\n  border-radius: 50%;\n}\n.sun .dot {\n  background: var(--c-card);\n  border: 2px solid var(--c-dim);\n}\n.sun .dot.past {\n  opacity: 0.75;\n}\n.sun .dot.now {\n  background: var(--accent);\n  border-color: var(--accent);\n}\n.sun .dot.late {\n  background: #eda63a;\n  border-color: #eda63a;\n}\n.sun .dot.eid {\n  background: var(--sky);\n  border-color: var(--sky);\n}\n.sun .orb {\n  --size: 17px;\n  background: #f6b73c;\n  box-shadow: 0 0 0 5px color-mix(in srgb, #f6b73c 28%, transparent);\n}\n.sun .orb.moon {\n  background: #8c9fd8;\n  box-shadow: 0 0 0 5px color-mix(in srgb, #8c9fd8 28%, transparent);\n}\n.look-sun:not(.list) .bx:not(.now, .late) {\n  background: none;\n  box-shadow: none;\n}\n\n/* ---- the line of the day ---- */\n.look-line {\n  --hue-fajr: #6f8fe8;\n  --hue-dhuhr: #f0b93a;\n  --hue-asr: #ef8f4a;\n  --hue-maghrib: #d9688a;\n  --hue-isha: #6a63c9;\n}\n.p-fajr {\n  --hue: var(--hue-fajr);\n}\n.p-dhuhr {\n  --hue: var(--hue-dhuhr);\n}\n.p-asr {\n  --hue: var(--hue-asr);\n}\n.p-maghrib {\n  --hue: var(--hue-maghrib);\n}\n.p-isha {\n  --hue: var(--hue-isha);\n}\n.p-eid {\n  --hue: var(--sky);\n}\n.strip {\n  --label: 64px;\n  position: relative;\n}\n.strip span {\n  position: relative;\n  display: block;\n  width: var(--label);\n  height: 17px;\n  inset-inline-start: clamp(0px, calc(var(--at) - var(--label) / 2), calc(100% - var(--label)));\n  text-align: center;\n  font-size: 12px;\n  font-weight: 600;\n  line-height: 14px;\n}\n.strip div {\n  position: relative;\n  height: calc(12px * var(--z));\n  border-radius: 5px;\n  background: var(--c-tile);\n  overflow: hidden;\n}\n.strip div i {\n  position: absolute;\n  inset-block: 0;\n  border-radius: 3px;\n  background: var(--hue);\n  background-clip: content-box;\n  padding-inline: 1px;\n  opacity: 0.4;\n}\n.strip div .on {\n  opacity: 1;\n}\n.strip .mark {\n  position: absolute;\n  inset-inline-start: var(--at);\n  top: 14px;\n  bottom: -3px;\n  width: 3px;\n  margin-inline-start: -1.5px;\n  border-radius: 2px;\n  background: var(--c-ink);\n  box-shadow: 0 0 0 1px var(--c-card);\n}\n.look-line:not(.list) .bx {\n  border-top: 3px solid var(--hue);\n  border-radius: 4px 4px 10px 10px;\n}\n.look-line.list .bx > span:first-of-type::before {\n  content: "";\n  display: inline-block;\n  width: 8px;\n  height: 8px;\n  margin-inline-end: 7px;\n  border-radius: 3px;\n  background: var(--hue);\n}\n.look-line .bx.now {\n  background: color-mix(in srgb, var(--hue) 24%, transparent);\n}\n.look-line .bx.now,\n.look-line .bx.now > span:first-of-type,\n.look-line .bx.now b {\n  color: var(--c-ink);\n}\n\n/* ---- the ring ---- */\n.rg {\n  display: flex;\n  align-items: center;\n  gap: calc(14px * var(--z));\n  flex: 1 0 auto;\n}\n.look-ring:not(.plain) .top {\n  height: 24px;\n}\n.look-ring:not(.plain) .nm,\n.look-ring.plain :is(.dial, .note) {\n  display: none;\n}\n.look-ring .rg .ps {\n  align-self: stretch;\n}\n.look-ring.list .rg .ps {\n  flex: 1 1 0;\n  min-height: calc(var(--row) * 5 * var(--z));\n}\n.look-ring.narrow.list .rg {\n  flex-direction: column;\n}\n.look-ring.narrow.list .rg .ps {\n  flex: 1 0 auto;\n}\n.look-ring.plain .rg .ps {\n  flex: 1;\n}\n.dial {\n  position: relative;\n  flex: none;\n  width: calc(130px * var(--z));\n  aspect-ratio: 1;\n  margin-inline: auto;\n}\n.dial svg {\n  display: block;\n  fill: none;\n  transform: rotate(-90deg);\n}\n.dial .track {\n  stroke: var(--c-tile);\n}\n.dial .rest {\n  stroke: var(--accent);\n  stroke-linecap: round;\n}\n.stop .dial .rest,\n.late .dial .rest {\n  stroke: #eda63a;\n}\n.dial .rest.fst {\n  stroke: #9575cd;\n}\n.dial div {\n  position: absolute;\n  inset: 0;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  line-height: 1.25;\n  white-space: nowrap;\n}\n.dial div > * {\n  width: max-content;\n}\n.dial span {\n  font-size: calc(14.5px * var(--z));\n  font-weight: 600;\n}\n.dial:lang(ur) span {\n  margin-bottom: 3px; /* its letters go lower */\n}\n.dial b {\n  font-size: calc(23px * var(--z));\n  font-weight: 600;\n}\n.dial small {\n  font-size: calc(12px * var(--z));\n  color: var(--c-dim);\n}\n.un.note {\n  justify-content: center;\n}\n.eid-morning .un.note {\n  color: var(--eid);\n  font-weight: 600;\n}\n.un.note span {\n  flex: none;\n}\n\n/* ---- the table ---- */\n.look-table:not(.plain) .top {\n  height: calc(56px * var(--z));\n}\n.look-table .nm:not(.s1, .s2, .s3, .s4) {\n  font-size: calc(23px * var(--z));\n}\n.look-table .nm {\n  height: calc(30px * var(--z));\n}\n.look-table.list .ps {\n  flex-basis: calc((18px + var(--row) * 5) * var(--z));\n}\n.look-table.list :is(.bx, .hd) {\n  display: grid;\n  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);\n  gap: 6px;\n  padding: 0 8px;\n}\n.look-table.list .ps.two :is(.bx, .hd) {\n  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);\n}\n.look-table .hd {\n  flex: 0 0 calc(18px * var(--z));\n  align-items: center;\n  font-size: max(11px, calc(12px * var(--z)));\n  line-height: 1.2;\n  color: var(--c-dim);\n}\n.look-table.list .bx {\n  border-top: 1px solid var(--c-line);\n  border-radius: 0;\n}\n.look-table.list .bx:is(.now, .late) {\n  border-color: transparent;\n  border-radius: 8px;\n}\n.look-table.list .bx > :is(b, .iq),\n.look-table .hd span + span {\n  justify-self: end;\n}\n.look-table.plain :is(.hd, .eid-row) {\n  display: none;\n}\n\n/* ---- the sky ---- */\n.look-sky {\n  --sky-top: #1f5a92;\n  --sky-low: #346f9f;\n  --orb: #ffe08a;\n}\n.sky-fajr {\n  --sky-top: #26345f;\n  --sky-low: #97605a;\n  --orb: #ffe0a8;\n}\n.sky-sunrise {\n  --sky-top: #3d5a93;\n  --sky-low: #955c37;\n  --orb: #ffd98a;\n}\n.sky-asr {\n  --sky-top: #33678f;\n  --sky-low: #8d6a34;\n  --orb: #ffd166;\n}\n.sky-maghrib {\n  --sky-top: #45397a;\n  --sky-low: #a94f40;\n  --orb: #ffb066;\n}\n.sky-isha {\n  --sky-top: #0d1430;\n  --sky-low: #2b3768;\n  --orb: #dfe6ff;\n}\n.look-sky.eid-morning {\n  --sky-top: #64438a;\n  --sky-low: #a35f35;\n  --orb: #ffe6b0;\n}\n.look-sky .heaven {\n  overflow: hidden;\n  background: linear-gradient(var(--sky-top), var(--sky-low) 78%);\n}\n.heaven .orb {\n  position: absolute;\n  inset-inline-end: calc(36px * var(--z)); /* under the date, where no text comes */\n  top: calc(52px * var(--z));\n  width: calc(30px * var(--z));\n  height: calc(30px * var(--z));\n  border-radius: 50%;\n  background: var(--orb);\n  box-shadow: 0 0 0 8px color-mix(in srgb, var(--orb) 26%, transparent);\n}\n.heaven .hills {\n  height: 46%;\n  aspect-ratio: auto;\n  transform: none;\n  color: #0b1424;\n  fill: currentColor;\n}\n.look-sky.sky .bk:not(.heaven) svg {\n  color: #0b1424;\n  opacity: 0.4;\n}\n/* White text in both themes. The card itself keeps its own colour, which tells the theme. */\n.look-sky .z {\n  --c-ink: #fff;\n  --c-dim: rgba(255, 255, 255, 0.92);\n  --c-tile: rgba(0, 0, 0, 0.28);\n  --c-line: rgba(255, 255, 255, 0.28);\n  --teal: #fff;\n  --teal2: #fff;\n  --green: #fff;\n  --amber: #ffe9bd;\n  --fast: #fff;\n  --eid: #fff;\n  --eidb: rgba(0, 0, 0, 0.3);\n  color: #fff;\n}\n.look-sky .hj.hj {\n  background: rgba(0, 0, 0, 0.3);\n}\n.look-sky .bar.bar {\n  background: rgba(0, 0, 0, 0.35);\n}\n.look-sky.look-sky .z .bar i {\n  background: #fff;\n}\n.look-sky .ps .bx {\n  background: rgba(0, 0, 0, 0.34);\n  box-shadow: none;\n}\n.look-sky .ps .bx:is(.now, .late),\n.look-sky .ps .bx:is(.now, .late) :is(span, b, .iq) {\n  color: #1b1c1e;\n}\n.look-sky .ps .bx.now {\n  background: #fff;\n}\n.look-sky .ps .bx.late {\n  background: #ffe2a3;\n}\n.look-sky.list .ps {\n  padding: 4px;\n  border-radius: 12px;\n  background: rgba(0, 0, 0, 0.34);\n}\n.look-sky.list .ps .bx:not(.now, .late) {\n  background: none;\n}\n\n/* ---- Nastaliq needs higher lines; in the small room of the ring the letters are simple ---- */\n.nastaliq.list {\n  --row: 35px;\n}\nha-card.nastaliq.look-ring:not(.plain) .top {\n  height: calc(34px * var(--z));\n}\nha-card.nastaliq.look-table:not(.plain) .top {\n  height: calc(84px * var(--z));\n}\nha-card.nastaliq.look-table .nm {\n  height: calc(52px * var(--z));\n  font-size: calc(22px * var(--z));\n}\nha-card.nastaliq .hj.chip {\n  padding-block: 0;\n}\nha-card.nastaliq .hj.chip :is(b, span) {\n  position: static;\n  line-height: inherit;\n}\nha-card.nastaliq.list .bx {\n  padding-block: 0;\n}\nha-card.nastaliq.list .bx > span:first-of-type {\n  line-height: 26px;\n}\n.nastaliq.look-table.list {\n  --row: 40px;\n}\n.nastaliq .strip span,\n.nastaliq .dial,\n.nastaliq .hd {\n  font-family: var(--letters);\n}\n';
+
+  // src/cards/prayer/looks/line.js
+  var DAY_MINUTES6 = 1440;
+  var EID_MINUTES = 30;
+  var share = (minutes) => `${(minutes / DAY_MINUTES6 * 100).toFixed(2)}%`;
+  var stretch = (name, from, to) => {
+    if (to < from) {
+      return stretch(name, from, DAY_MINUTES6) + stretch(name, 0, to);
+    }
+    return `<i class="${name}" style="inset-inline-start:${share(from)};width:${share(to - from)}"></i>`;
+  };
+  var prayerStretch = ({ id, from, to }, isNow) => stretch(`p-${id} ${isNow ? "on" : ""}`, minutesOf(from), minutesOf(to));
+  var eidStretch = ({ eidWait }) => {
+    if (!eidWait) {
+      return "";
+    }
+    const start = minutesOf(eidWait);
+    return stretch("p-eid on", start, start + EID_MINUTES);
+  };
+  var stripView = (model, { clock, t }) => {
+    const now = share(minutesOf(model.now));
+    const prayers = model.prayers.map((prayer, index) => prayerStretch(prayer, index === model.cur)).join("");
+    return `<div class="strip" role="img" aria-label="${progressLabel(model, t)}" style="--at:${now}">
+    <span>${clock(model.now, true)}</span>
+    <div>${prayers}${eidStretch(model)}</div>
+    <i class="mark"></i>
+  </div>`;
+  };
+  var lineLook = (model, options) => ({
+    top: topView(model, options),
+    progress: `<div class="bl">${stripView(model, options)}${underView(model)}</div>`,
+    prayers: `<div class="ps">${boxesView(model, options)}</div>`
+  });
+
+  // src/cards/prayer/looks/ring.js
+  var SIZE2 = 128;
+  var WIDTH3 = 9;
+  var RADIUS2 = (SIZE2 - WIDTH3) / 2 - 1;
+  var LENGTH3 = 2 * Math.PI * RADIUS2;
+  var circle2 = (name, dashes2 = "") => `<circle class="${name}" cx="${SIZE2 / 2}" cy="${SIZE2 / 2}" r="${RADIUS2}" stroke-width="${WIDTH3}"${dashes2}/>`;
+  var dialView = (model, { t }) => {
+    const { title, left, note } = model.dial;
+    const rest = LENGTH3 * (1 - model.bar.value / 100);
+    return `<div class="dial" role="img" aria-label="${progressLabel(model, t)}">
+    <svg viewBox="0 0 ${SIZE2} ${SIZE2}" aria-hidden="true">
+      ${circle2("track")}${circle2(model.bar.fast ? "rest fst" : "rest", ` stroke-dasharray="${rest.toFixed(1)} ${LENGTH3.toFixed(1)}"`)}
+    </svg>
+    <div><span>${esc(title)}</span><b>${esc(left)}</b><small>${esc(note)}</small></div>
+  </div>`;
+  };
+  var ringLook = (model, options) => {
+    const { under, eidWait, big } = model;
+    const note = eidWait ? { text: big.name } : under;
+    const list = options.config.prayer_row ? `<div class="ps">${boxesView(model, options)}</div>` : "";
+    return {
+      top: `${topView(model, options, "chip")}<div class="rg">${dialView(model, options)}${list}</div>`,
+      progress: `<div class="un note">${shortable("span", "", note.text, note.short)}</div>`,
+      prayers: ""
+    };
+  };
+
+  // src/cards/prayer/looks/sky.js
+  var HILLS = `<svg class="hills" viewBox="0 0 376 112" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 40C70 14 130 30 200 36S320 14 376 30V112H0z" opacity=".28"/>
+  <path d="M0 62C90 40 170 66 250 54s90-6 126-2v60H0z" opacity=".34"/>
+</svg>`;
+  var skyBackground = (hasSkyline) => `<div class="bk heaven"><i class="orb"></i>${hasSkyline ? "" : HILLS}</div>`;
+
+  // src/cards/prayer/looks/sun.js
+  var LAST_MINUTE = 1439;
+  var EDGE2 = 1.5;
+  var NIGHT_PRAYER = 1.3;
+  var SPREAD = 31;
+  var HORIZON2 = 70;
+  var RISE = 58;
+  var NIGHT_DEPTH = 0.42;
+  var heightAt = (place) => {
+    const height = Math.cos(place * Math.PI / 2);
+    return HORIZON2 - RISE * (height < 0 ? height * NIGHT_DEPTH : height);
+  };
+  var pointAt = (place) => ({ x: 50 + place * SPREAD, y: heightAt(place) });
+  var between3 = (minute, [fromMinute, from], [toMinute, to]) => from + (to - from) * (minute - fromMinute) / Math.max(1, toMinute - fromMinute);
+  var pathOf2 = ({ fajr, sunrise, maghrib, isha }) => {
+    const [rise, set] = [sunrise, maghrib].map(minutesOf);
+    const outside = (minute) => Math.min(NIGHT_PRAYER, Math.abs((minute - rise) / (set - rise) * 2 - 1));
+    const dawn = minutesOf(fajr);
+    const night = minutesOf(isha) < set ? LAST_MINUTE : minutesOf(isha);
+    const stops = [
+      [0, -EDGE2],
+      [dawn, -outside(dawn)],
+      [rise, -1],
+      [set, 1],
+      [night, outside(night)],
+      [LAST_MINUTE, EDGE2]
+    ];
+    return (minute) => {
+      const next = Math.max(
+        1,
+        stops.findIndex(([start]) => minute <= start)
+      );
+      return between3(minute, stops[next - 1], stops[next]);
+    };
+  };
+  var curve = (from, to) => {
+    const steps2 = 40;
+    const points = Array.from({ length: steps2 + 1 }, (_, step) => {
+      const { x, y: y2 } = pointAt(from + (to - from) * step / steps2);
+      return `${x.toFixed(1)} ${y2.toFixed(1)}`;
+    });
+    return `M${points.join("L")}`;
+  };
+  var PATH = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+  <path class="night" d="${curve(-EDGE2, EDGE2)}"/>
+  <path class="day" d="${curve(-1, 1)}"/>
+  <path class="horizon" d="M0 ${HORIZON2}H100"/>
+</svg>`;
+  var dot = (name, place) => {
+    const { x, y: y2 } = pointAt(place);
+    return `<i class="${name}" style="inset-inline-start:${x.toFixed(1)}%;top:${y2.toFixed(1)}%"></i>`;
+  };
+  var sunView = (model, { t }) => {
+    const placeOf2 = pathOf2(model.starts);
+    const now = minutesOf(model.now);
+    const isDay = model.now >= model.starts.sunrise && model.now < model.starts.maghrib;
+    const prayers = model.boxes.map(({ time, state }) => dot(`dot ${state}`, placeOf2(minutesOf(time))));
+    const eid = model.eidWait ? dot("dot eid", placeOf2(minutesOf(model.eidWait))) : "";
+    return `<div class="sun" role="img" aria-label="${progressLabel(model, t)}">
+    ${PATH}${prayers.join("")}${eid}${dot(isDay ? "orb" : "orb moon", placeOf2(now))}
+  </div>`;
+  };
+  var sunLook = (model, options) => ({
+    top: topView(model, options, "chip"),
+    progress: `<div class="bl">${sunView(model, options)}${underView(model)}</div>`,
+    prayers: `<div class="ps">${boxesView(model, options)}</div>`
+  });
+
+  // src/cards/prayer/looks/table.js
+  var headView2 = ({ config, t }) => `<div class="hd"><span></span><span>${t("table.begins")}</span>${config.iqamah ? `<span>${t("table.iqamah")}</span>` : ""}</div>`;
+  var eidRow = ({ eidWait }, { config, clock, t }) => {
+    if (!eidWait) {
+      return "";
+    }
+    const time = clock(eidWait);
+    const cells = config.iqamah ? `<b></b><span class="iq">${MOSQUE}${time}</span>` : `<b>${time}</b>`;
+    return `<div class="bx now eid-row"><span>${esc(t("eid_prayer"))}</span>${cells}</div>`;
+  };
+  var tableLook = (model, options) => {
+    const rows = boxesView(model, { ...options, hasFullTimes: true });
+    return {
+      top: topView(model, options, "chip"),
+      progress: underView(model),
+      prayers: `<div class="ps ${options.config.iqamah ? "" : "two"}">${headView2(options)}${eidRow(model, options)}${rows}</div>`
+    };
+  };
+
+  // src/cards/prayer/skyline.js
+  var dome = (x, width, ground2) => {
+    const half = width / 2;
+    const base = ground2 - width * 0.42;
+    const shoulder = ground2 - width * 0.85;
+    const neck = ground2 - width * 0.95;
+    const tip = ground2 - width * 1.28;
+    return `<path d="M${x - half} ${ground2}V${base}C${x - width * 0.62} ${shoulder} ${x - width * 0.12} ${neck} ${x} ${tip}C${x + width * 0.12} ${neck} ${x + width * 0.62} ${shoulder} ${x + half} ${base}V${ground2}z"/>`;
+  };
+  var minaret = (x, height, ground2) => {
+    const top = ground2 - height;
+    const balcony = ground2 - height * 0.72;
+    return `<path d="M${x - 4} ${ground2}V${top}H${x + 4}V${ground2}zM${x - 7} ${balcony}h14v4h-14zM${x - 5.5} ${top}h11L${x} ${top - 16}z"/>`;
+  };
+  var SHAPES = [
+    minaret(214, 46, 62),
+    minaret(318, 46, 62),
+    dome(266, 40, 54),
+    dome(238, 20, 55),
+    dome(294, 20, 55),
+    minaret(20, 32, 62),
+    dome(46, 20, 57),
+    dome(72, 26, 57),
+    minaret(98, 26, 62),
+    dome(140, 18, 58),
+    dome(166, 14, 58),
+    '<path d="M0 54h336v8H0z"/>'
+  ];
+  var SKYLINE = `<div class="bk"><svg viewBox="0 0 336 62" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g fill="currentColor">${SHAPES.join("")}</g></svg></div>`;
+
+  // src/cards/prayer/view.js
+  var barLook = (model, options) => ({
+    top: topView(model, options, options.config.look === "sky" ? "chip" : ""),
+    progress: `<div class="bl">${barView2(model, options)}${underView(model)}</div>`,
+    prayers: `<div class="ps">${boxesView(model, options)}</div>`
+  });
+  var LOOKS3 = { bar: barLook, sky: barLook, sun: sunLook, line: lineLook, ring: ringLook, table: tableLook };
+  var backgroundView = ({ eid }, { look, skyline }) => `${look === "sky" ? skyBackground(eid && skyline) : ""}${eid && skyline ? SKYLINE : ""}`;
+  var prayerView = (model, options) => {
+    const { config, t } = options;
+    const { top, progress: progress2, prayers } = LOOKS3[config.look](model, options);
+    return `${backgroundView(model, config)}
+  <div class="z ${config.size === "auto" ? "auto" : ""}">
+    ${config.title ? `<h3>${esc(config.title)}</h3>` : ""}
+    ${top}
+    ${config.progress_bar ? progress2 : ""}
+    ${config.prayer_row ? prayers : ""}
+  </div>
+  ${model.moon ? askView(model.moon.title, t) : ""}`;
+  };
+  var missingView = ({ sensors, missing, source }, t) => {
+    const message = (title, text2) => `<div class="none"><b>${esc(title)}</b><span>${esc(text2)}</span></div>`;
+    if (Object.keys(sensors).length) {
+      return message(t("missing.some"), t("missing.waiting", { names: missing.join(t("comma")) }));
+    }
+    return message(t("missing.all"), t(source === "auto" ? "missing.auto" : "missing.sensors"));
+  };
 
   // src/cards/prayer/card.js
   var DAYS_BACK = 40;
@@ -12729,10 +13027,14 @@ dialog h3 {
   };
   var cardClasses = (model, config) => [
     config.size,
+    `look-${config.look}`,
+    `sky-${model.about}`,
     model.stop && "stop",
     model.last && "late",
     model.fast && "fasting",
     model.eid && model.eid.id,
+    model.eid && config.look !== "bar" && "festive",
+    model.eidWait && "eid-morning",
     model.eid && config.skyline && "sky"
   ].filter(Boolean).join(" ");
   var DayhousePrayerCard = class extends DayhouseCard {
@@ -12743,7 +13045,7 @@ dialog h3 {
       return Object.keys(findSensors(hass)).length ? {} : { source: "sensors" };
     }
     get css() {
-      return prayer_default;
+      return prayer_default + looks_default;
     }
     getCardSize() {
       return this.config && !this.config.prayer_row ? 3 : 4;
@@ -13013,15 +13315,33 @@ dialog h3 {
       field.minutes("before_sunset", "Only today's Asr before sunset")
     ];
   };
-  var lookSchema4 = () => [
+  var LOOKS4 = [
+    ["bar", "Bar and boxes"],
+    ["sun", "Path of the sun"],
+    ["line", "Line of the day"],
+    ["ring", "Ring with the time left"],
+    ["table", "Table"],
+    ["sky", "Sky of the prayer"]
+  ];
+  var PROGRESS_NAMES = {
+    bar: "Progress bar",
+    sun: "Path of the sun",
+    line: "Line of the day",
+    ring: "Note under the ring",
+    table: "Time left",
+    sky: "Progress bar"
+  };
+  var PRAYERS_NAMES = { ring: "List of all prayers", table: "Table of all prayers" };
+  var lookSchema4 = ({ look }) => [
+    field.pick("look", "Look", LOOKS4),
     field.text("title", "Title (empty for none)"),
     field.pick("size", "Size", [
       ["auto", "Automatic"],
       ["compact", "Compact"],
       ["large", "Large"]
     ]),
-    field.on("prayer_row", "Row of all prayers"),
-    field.on("progress_bar", "Progress bar")
+    field.on("prayer_row", PRAYERS_NAMES[look] || "Row of all prayers"),
+    field.on("progress_bar", PROGRESS_NAMES[look])
   ];
   var CLOCK_WORDS = { auto: "clock as in Home Assistant", 12: "12 hour", 24: "24 hour" };
   var MONTH_WORDS2 = {
@@ -13070,7 +13390,7 @@ dialog h3 {
       id: "look",
       icon: "palette",
       title: "Look",
-      summary: (data) => `${SIZE_WORDS[data.size]} size`,
+      summary: ({ look, size }) => `${Object.fromEntries(LOOKS4)[look]}, ${SIZE_WORDS[size].toLowerCase()} size`,
       schema: lookSchema4
     }
   ];

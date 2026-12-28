@@ -4,7 +4,7 @@ import { english } from "../../languages/index.js";
 import { monthName } from "../../shared/hijri.js";
 import { moonWords } from "../../shared/moon.js";
 import { buildSchedule, findPeriod, iqamahAt } from "./schedule.js";
-import { headline, prayerName, progress, topLine } from "./words.js";
+import { dial, headline, prayerName, progress, topLine } from "./words.js";
 
 const DHUHR = 1;
 
@@ -35,11 +35,17 @@ const mosqueTime = ({ period, calls, eidPrayer }) => {
   return period.isEidMorning && eidPrayer && eidPrayer.ok ? eidPrayer.at : null;
 };
 
-const boxState = ({ period, now }, prayer, index) => {
+// The Eid prayer while it is still ahead this morning. The first look of the card has no countdown to it.
+const awaitedEid = ({ config, now, period, eidPrayer }) => {
+  const isAhead = period.isEidMorning && eidPrayer && eidPrayer.ok && now < eidPrayer.at;
+  return isAhead && config.look !== "bar" ? eidPrayer.at : null;
+};
+
+const boxState = ({ period, now, eidWait }, prayer, index) => {
   if (index === period.current) {
     return period.isLate ? "late" : "now";
   }
-  if (period.current < 0 && index === DHUHR) {
+  if (period.current < 0 && index === DHUHR && !eidWait) {
     return "now"; // the next one, between prayers
   }
   return !period.isNight && prayer.to <= now ? "past" : "";
@@ -85,6 +91,7 @@ export const prayerModel = ({
   situation.calls = iqamahToday(situation);
   situation.eidPrayer = eidPrayerToday(situation);
   situation.mosqueAt = mosqueTime(situation);
+  situation.eidWait = awaitedEid(situation);
 
   const moon = moonTonight(situation);
   situation.isMoonAsked = !!moon && !moon.answered && admin;
@@ -95,6 +102,7 @@ export const prayerModel = ({
   }
   const hijri = config.hijri ? calendar.of(day) : null;
   const { fajr, sunrise, dhuhr, asr, maghrib, isha, opens, noon, nextFajr } = schedule;
+  const { bar, under, goal } = progress(situation);
   return {
     now,
     day,
@@ -104,7 +112,10 @@ export const prayerModel = ({
     line,
     big: headline(situation),
     ends: shownEnd(situation),
-    ...progress(situation),
+    bar,
+    under,
+    dial: dial(situation, goal),
+    eidWait: situation.eidWait,
     moon: situation.isMoonAsked ? moon : null,
     eid: eid && { ...eid, name: t(`eid.${eid.id}`) },
     fast,

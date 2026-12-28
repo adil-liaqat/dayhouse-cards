@@ -39,6 +39,7 @@ export const ur = {
     "eid.adha": "عید الاضحیٰ",
     "eid.short": "عید",
     "eid.day": "{eid}، دن {day}",
+    "eid.mubarak": "عید مبارک",
 
     now: "اب",
     next_prayer: "اگلی نماز",
@@ -64,6 +65,13 @@ export const ur = {
     "time.left": "{span} باقی",
     "time.in": "{span} میں",
     "time.ends": "{span} میں ختم",
+
+    "time.to": "{name} تک",
+    iftar: "افطار",
+    "sehri.end": "سحری ختم ہونے",
+
+    "table.begins": "شروع",
+    "table.iqamah": "جماعت",
 
     "eid.until_noon": "زوال تک",
     "eid.prayed": "مسجد میں نماز {time} پر ہو چکی",

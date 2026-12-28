@@ -10,6 +10,7 @@ import { changeIqamah, inUse, IQAMAH_KEY } from "./iqamah.js";
 import { prayerModel } from "./model.js";
 import { openPanel } from "./panel.js";
 import css from "./prayer.css";
+import looksCss from "./looks.css";
 import { missingView, prayerView } from "./view.js";
 
 const DAYS_BACK = 40;
@@ -30,10 +31,14 @@ const readTimes = (hass, sensors) => {
 const cardClasses = (model, config) =>
   [
     config.size,
+    `look-${config.look}`,
+    `sky-${model.about}`,
     model.stop && "stop",
     model.last && "late",
     model.fast && "fasting",
     model.eid && model.eid.id,
+    model.eid && config.look !== "bar" && "festive",
+    model.eidWait && "eid-morning",
     model.eid && config.skyline && "sky",
   ]
     .filter(Boolean)
@@ -48,7 +53,7 @@ export class DayhousePrayerCard extends DayhouseCard {
   }
 
   get css() {
-    return css;
+    return css + looksCss;
   }
   getCardSize() {
     return this.config && !this.config.prayer_row ? 3 : 4;

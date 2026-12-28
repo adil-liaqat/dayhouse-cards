@@ -44,6 +44,7 @@ export const DEFAULTS = {
   skyline: true,
   end_times: true,
   no_prayer: { after_sunrise: 20, before_dhuhr: 10, before_sunset: 20 },
+  look: "bar", // bar | sun | line | ring | table | sky
   title: "",
   size: "auto", // auto | compact | large
   prayer_row: true,
@@ -57,6 +58,7 @@ const CHOICES = {
   clock: ["auto", "12", "24"],
   month_start: ["calculated", "saudi", "pakistan"],
   spelling: ["ramadan", "ramzan"],
+  look: ["bar", "sun", "line", "ring", "table", "sky"],
   size: ["auto", "compact", "large"],
 };
 const TIME_GROUPS = ["iqamah_times", "ramadan_iqamah", "eid_prayer"];

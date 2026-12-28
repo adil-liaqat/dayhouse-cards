@@ -13,8 +13,15 @@ const run = (name, check) =>
   });
 const MOSQUE = { iqamah: true, iqamah_on_card: true, eid_prayer: { fitr: "07:30", adha: "07:15" } };
 
-for (const letters of ["simple", "nastaliq"]) {
-  run(`one size, and every letter in its place: ${letters}`, async (page) => {
+const LETTERS = ["simple", "nastaliq"];
+const LOOKS = ["bar", "sun", "line", "ring", "table", "sky"];
+const KINDS = LETTERS.flatMap((letters) => LOOKS.map((look) => ({ letters, look })));
+// PART=0..3 runs a quarter of these; the first one also runs the other tests
+const PART = process.env.PART;
+const runOnce = (name, check) => (PART === undefined || PART === "0") && run(name, check);
+const isWanted = (index) => PART === undefined || index % 4 === Number(PART);
+for (const { letters, look } of KINDS.filter((_, index) => isWanted(index))) {
+  run(`one size, and every letter in its place: ${letters}, ${look}`, async (page) => {
     const problems = await page.evaluate(
       async (config) => {
         const out = [];
@@ -83,10 +90,10 @@ for (const letters of ["simple", "nastaliq"]) {
                 out.push(`${at}: a wrong value`);
               }
               const texts = textsOf(frame);
-              const bar = q(card, ".bar").getBoundingClientRect();
+              const bar = q(card, ".bar, .strip div")?.getBoundingClientRect();
               texts.forEach((ink, index) => {
-                const onBar = overlap(ink, bar);
-                if (onBar.x > 0 && onBar.y > 0.4) {
+                const onBar = bar && overlap(ink, bar);
+                if (onBar && onBar.x > 0 && onBar.y > 0.4) {
                   out.push(`${at}: "${ink.text}" on the bar`);
                 }
                 if (
@@ -113,12 +120,12 @@ for (const letters of ["simple", "nastaliq"]) {
         }
         return out;
       },
-      { ...MOSQUE, iqamah_times: { dhuhr: "11:00" }, language: "ur", letters },
+      { ...MOSQUE, iqamah_times: { dhuhr: "11:00" }, language: "ur", letters, look },
     );
     assert.deepEqual([...new Set(problems)].slice(0, 12), [], `${problems.length} problems`);
   });
 
-  run(`fits a box of any height: ${letters}`, async (page) => {
+  run(`fits a box of any height: ${letters}, ${look}`, async (page) => {
     const problems = await page.evaluate(
       async (config) => {
         const out = [];
@@ -136,34 +143,37 @@ for (const letters of ["simple", "nastaliq"]) {
         }
         return out;
       },
-      { ...MOSQUE, language: "ur", letters },
+      { ...MOSQUE, language: "ur", letters, look },
     );
     assert.deepEqual(problems, []);
   });
 }
 
-run("the word that asks to check an iqamah has the simple letters, which fit into its box", async (page) => {
-  const fonts = await page.evaluate(
-    async (config) => {
-      moment("2026-12-23", 1050);
-      const out = [];
-      for (const letters of ["simple", "nastaliq"]) {
-        const card = add({ ...config, letters });
-        await wait();
-        const word = q(card, ".bx .iq.no");
-        out.push([word.textContent, getComputedStyle(word).fontFamily.split(",")[0].replaceAll('"', "")]);
-      }
-      return out;
-    },
-    { ...MOSQUE, iqamah_times: { dhuhr: "11:00" }, language: "ur" },
-  );
-  assert.deepEqual(fonts, [
-    ["دیکھیں", "Noto Naskh Arabic"],
-    ["دیکھیں", "Noto Naskh Arabic"],
-  ]);
-});
+runOnce(
+  "the word that asks to check an iqamah has the simple letters, which fit into its box",
+  async (page) => {
+    const fonts = await page.evaluate(
+      async (config) => {
+        moment("2026-12-23", 1050);
+        const out = [];
+        for (const letters of ["simple", "nastaliq"]) {
+          const card = add({ ...config, letters });
+          await wait();
+          const word = q(card, ".bx .iq.no");
+          out.push([word.textContent, getComputedStyle(word).fontFamily.split(",")[0].replaceAll('"', "")]);
+        }
+        return out;
+      },
+      { ...MOSQUE, iqamah_times: { dhuhr: "11:00" }, language: "ur" },
+    );
+    assert.deepEqual(fonts, [
+      ["دیکھیں", "Noto Naskh Arabic"],
+      ["دیکھیں", "Noto Naskh Arabic"],
+    ]);
+  },
+);
 
-run("in Nastaliq every Hijri month stands in the middle between the day and the year", async (page) => {
+runOnce("in Nastaliq every Hijri month stands in the middle between the day and the year", async (page) => {
   const problems = await page.evaluate(
     async (config) => {
       const out = [];
@@ -203,7 +213,7 @@ run("in Nastaliq every Hijri month stands in the middle between the day and the 
   assert.deepEqual(problems, []);
 });
 
-run("everything on the card, in its messages and in its window is in Urdu", async (page) => {
+runOnce("everything on the card, in its messages and in its window is in Urdu", async (page) => {
   const result = await page.evaluate(
     async (config) => {
       // English words that are left; the name of the integration is one everywhere
@@ -272,7 +282,7 @@ run("everything on the card, in its messages and in its window is in Urdu", asyn
   assert.match(result.error, /^محفوظ نہیں ہوا: /);
 });
 
-run("the language follows Home Assistant, and can be chosen in the settings", async (page) => {
+runOnce("the language follows Home Assistant, and can be chosen in the settings", async (page) => {
   const result = await page.evaluate(async () => {
     const urdu = () => {
       const hass = makeHass();

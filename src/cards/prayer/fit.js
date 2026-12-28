@@ -3,6 +3,13 @@ import { hide, inkOf, isCut, useShortText } from "../../shared/measure.js";
 
 const NAME_SIZES = ["s1", "s2", "s3", "s4"]; // classes in prayer.css, from large to small
 const NAME_MARGIN = 4;
+const LOOK_NAME = /\blook-(\w+)/;
+const LISTS = ["ring", "table"]; // looks that always have the prayers under each other
+const NARROW = 300; // pixels
+const NARROW_RING = 335;
+const TABLE_COLUMNS = 3.2; // the first one is a little wider
+const TABLE_SPACE = 28; // pixels between and beside the columns
+const DIAL_ROOM = [0.68, 0.8, 0.66]; // of the ring, for the title, the time and the note
 
 const runsOut = (element, box) => {
   const range = document.createRange();
@@ -65,13 +72,66 @@ const fitUnderBar = (under) => {
   }
 };
 
-const fitBoxNames = (names) => {
+const fitBoxNames = (card) => {
+  const names = [...card.querySelectorAll(".bx > span[data-s]")];
   const isWider = (name, margin) => name.offsetWidth > name.parentElement.clientWidth - margin;
   names.filter((name) => isWider(name, NAME_MARGIN)).forEach(useShortText);
   if (names.some((name) => isWider(name, 0))) {
     names.forEach((name) => {
       name.textContent = name.textContent[0]; // very narrow: the first letters
     });
+  }
+};
+
+// Which cards have the prayers under each other, by the look and the width
+const chooseLayout = (card) => {
+  const look = LOOK_NAME.exec(card.className)[1];
+  const isNarrow = card.clientWidth <= (look === "ring" ? NARROW_RING : NARROW);
+  const isList = LISTS.includes(look) || (isNarrow && look !== "bar");
+  card.classList.toggle("narrow", isNarrow);
+  card.classList.toggle("list", isList);
+};
+
+// The times of the table lose AM and PM together
+const fitTimes = (card) => {
+  const times = [...card.querySelectorAll(".bx :is(b, .iq span)[data-s]")];
+  const isWide = (time) => {
+    const cell = time.closest("b, .iq");
+    return cell.offsetWidth > (cell.parentElement.clientWidth - TABLE_SPACE) / TABLE_COLUMNS;
+  };
+  if (times.some(isWide)) {
+    times.forEach(useShortText);
+  }
+};
+
+const shrinkInto = (text, room) => {
+  if (text.offsetWidth > room) {
+    const size = parseFloat(getComputedStyle(text).fontSize);
+    text.style.fontSize = `${((size * room) / text.offsetWidth).toFixed(1)}px`;
+  }
+};
+
+const fitRing = (dial, note) => {
+  [...dial.lastElementChild.children].forEach((line, index) => {
+    shrinkInto(line, dial.clientWidth * DIAL_ROOM[index]);
+  });
+  if (note) {
+    const text = note.firstElementChild;
+    if (text.offsetWidth > note.clientWidth) {
+      useShortText(text);
+    }
+    shrinkInto(text, note.clientWidth * 0.98); // a hair less, as sizes are rounded
+  }
+};
+
+// A box too low for the ring or the list: the headline with the row of boxes
+const makePlain = (card) => {
+  if (card.matches(".list, .look-ring")) {
+    card.classList.remove("list");
+    card.classList.add("plain");
+    fitTimes(card);
+    fitBoxNames(card);
+    fitHead(card);
   }
 };
 
@@ -82,7 +142,10 @@ const fitHeight = (card, content) => {
   const steps = [
     () => card.classList.add("lo"),
     () => hide($("h3")),
-    () => hide($(".hj small")),
+    () => hide($(".hj:not(.chip) small")),
+    () => hide($(".sun")),
+    () => hide($(".list .un")),
+    () => makePlain(card),
     () => card.querySelectorAll(".bx .iq").forEach(hide),
     () => hide($(".bl")),
     () => hide($(".hj")),
@@ -98,23 +161,38 @@ const fitHeight = (card, content) => {
   }
 };
 
+const isShown = (element) => Boolean(element?.getClientRects().length);
+
+const fitHead = (card) => {
+  const $ = (selector) => card.querySelector(selector);
+  const box = $(".say");
+  const hasName = isShown($(".nm")); // the ring has the name inside
+  if (hasName) {
+    fitName($(".nm"), box);
+  }
+  fitLine($(".ln"));
+  if (isLineCut($(".ln")) || (hasName && runsOut($(".nm"), box))) {
+    hide($(".hj")); // the last resort: the date makes room
+  }
+};
+
 export const fit = (card) => {
   const $ = (selector) => card.querySelector(selector);
   const content = $(".z");
   if (!content) {
     return; // the message about missing times
   }
-  const box = $(".say");
-  fitName($(".nm"), box);
-  fitLine($(".ln"));
-  if (isLineCut($(".ln")) || runsOut($(".nm"), box)) {
-    hide($(".hj")); // the last resort: the date makes room
-  }
-  if ($(".un")) {
+  chooseLayout(card);
+  fitHead(card);
+  if ($(".un:not(.note)")) {
     fitUnderBar($(".un"));
   }
-  fitBoxNames([...card.querySelectorAll(".bx [data-s]")]);
-  const date = $(".hj");
+  fitTimes(card);
+  fitBoxNames(card);
+  if ($(".dial")) {
+    fitRing($(".dial"), $(".note"));
+  }
+  const date = $(".hj:not(.chip)");
   if (date && card.matches(".nastaliq")) {
     centerMonth(date);
   }

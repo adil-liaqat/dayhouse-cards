@@ -3,7 +3,10 @@ import test from "node:test";
 import { DEFAULTS, findSensors, normalize } from "../src/cards/prayer/config.js";
 import { toConfig, toForm, SECTIONS } from "../src/cards/prayer/editor-data.js";
 import { changeIqamah, inUse } from "../src/cards/prayer/iqamah.js";
+import { lineLook } from "../src/cards/prayer/looks/line.js";
+import { sunLook } from "../src/cards/prayer/looks/sun.js";
 import { prayerModel } from "../src/cards/prayer/model.js";
+import { english } from "../src/languages/index.js";
 import { hijriCalendar } from "../src/shared/hijri.js";
 import { makeClock } from "../src/shared/time.js";
 
@@ -204,4 +207,62 @@ test("the integration's sensors are found, also when renamed", () => {
     asr: "sensor.islamic_prayer_times_asr_prayer",
   });
   assert.deepEqual(findSensors(undefined), {});
+});
+
+test("only the new looks count down to the Eid prayer", () => {
+  const morning = (look, minute) => at("2027-03-10", minute, { look, eid_prayer: { fitr: "07:30" } });
+  assert.match(say(morning("bar", 440)), /\| Eid prayer until/);
+  assert.equal(morning("bar", 440).eidWait, null);
+  assert.equal(
+    say(morning("ring", 440)),
+    "Prayer 7:30 AM, in 10 min | Eid Mubarak | The Eid prayer at your mosque | in 10 min",
+  );
+  assert.ok(morning("ring", 440).boxes.every(({ state }) => state !== "now"));
+  assert.match(say(morning("ring", 450)), /\| Eid prayer until/); // the prayer has started
+});
+test("the ring says what the time is running to", () => {
+  const ring = (day, minute, conf) =>
+    Object.values(at(day, minute, { look: "ring", ...conf }).dial).join(" | ");
+  const CASES = [
+    [N, 792, {}, "Dhuhr | 3h 3m | until 4:15 PM"],
+    [N, 425, {}, "No prayer | 13 min | until 7:18 AM"],
+    [N, 500, {}, "Dhuhr in | 3h 55m | at 12:15 PM"],
+    [N, 792, { end_times: false }, " | Dhuhr | from 12:15 PM"],
+    ["2026-12-25", 500, {}, "Jumu'ah in | 3h 55m | at 12:15 PM"],
+    ["2027-02-18", 960, {}, "Iftar in | 1h 4m | at 5:04 PM"],
+    ["2027-02-18", 300, {}, "Sehri ends in | 32 min | at 5:32 AM"],
+    ["2027-03-10", 440, { eid_prayer: { fitr: "07:30" } }, "Eid prayer in | 10 min | at 7:30 AM"],
+  ];
+  for (const [day, minute, conf, expected] of CASES) {
+    assert.equal(ring(day, minute, conf), expected);
+  }
+});
+test("the line of the day splits what passes midnight, and never leaves the day", () => {
+  for (const isha of [1111, 20]) {
+    const config = normalize({ look: "line" });
+    const model = at(N, 60, { look: "line" }, { times: { ...T, isha } });
+    const html = lineLook(model, { config, clock, t: english }).progress;
+    const parts = [...html.matchAll(/inset-inline-start:([\d.]+)%;width:([\d.]+)%/g)].map(([, from, width]) =>
+      [from, width].map(Number),
+    );
+    assert.equal(parts.length, 6); // five prayers, and one of them at both ends
+    assert.ok(parts.every(([from, width]) => width > 0 && from + width <= 100.01));
+  }
+});
+test("the sun goes one way over the day, and is up from sunrise to sunset", () => {
+  const config = normalize({ look: "sun" });
+  for (const times of [T, { ...T, fajr: 150, sunrise: 280, maghrib: 1190, isha: 1320 }, { ...T, isha: 20 }]) {
+    let last = -1;
+    for (let minute = 0; minute < 1440; minute += 7) {
+      const html = sunLook(at(N, minute, { look: "sun" }, { times }), { config, clock, t: english }).progress;
+      const [, name, x, y] = /class="(orb[^"]*)" style="inset-inline-start:([\d.]+)%;top:([\d.]+)%/.exec(
+        html,
+      );
+      const isDay = minute >= times.sunrise && minute < times.maghrib;
+      assert.equal(name, isDay ? "orb" : "orb moon");
+      assert.ok(Number(x) >= last && x >= 0 && x <= 100, `${minute}: ${last} then ${x}`);
+      assert.ok(isDay ? y <= 70 : y >= 70, `${minute}: ${y}`);
+      last = Number(x);
+    }
+  }
 });

@@ -54,6 +54,9 @@ export const headline = (s) => {
     const from = { detail: t("from", { time: clock(period.from) }) };
     return { name: prayerName(s, period.current), ...(config.end_times ? until : from) };
   }
+  if (s.eidWait) {
+    return { name: t("eid.mubarak") };
+  }
   if (period.isEidMorning) {
     return { name: t("eid_prayer"), ...(config.end_times ? until : {}) };
   }
@@ -170,6 +173,7 @@ const sehriNote = ({ clock, fast, period, isMoonAsked, t }, sehri) => {
 };
 
 // The bar and the line under it. In Ramadan the bar is the fast by day, and counts down to the end of Sehri.
+// goal: what is awaited when that is not the end of the prayer
 export const progress = (s) => {
   const { now, clock, fast, schedule, period, config, t } = s;
   const { fajr, maghrib } = schedule;
@@ -186,6 +190,7 @@ export const progress = (s) => {
         shortRight: t("iftar.in.short", left),
         tone: "fast",
       },
+      goal: { name: t("iftar"), at: maghrib },
     };
   }
   const sehri = nextSehri(s);
@@ -193,6 +198,18 @@ export const progress = (s) => {
     return {
       bar: { value: ofPeriod, fast: true },
       under: { text: t("sehri.time"), right: t("sehri.left", { span: span(now, sehri, t) }), tone: "fast" },
+      goal: { name: t("sehri.end"), at: sehri },
+    };
+  }
+  if (s.eidWait) {
+    return {
+      bar: { value: percent(now, period.from, s.eidWait), fast: false },
+      under: {
+        text: t("eid.at_mosque"),
+        short: t("eid_prayer"),
+        right: t("time.in", { span: span(now, s.eidWait, t) }),
+      },
+      goal: { name: t("eid_prayer"), at: s.eidWait },
     };
   }
   const bar = { value: ofPeriod, fast: false };
@@ -201,4 +218,25 @@ export const progress = (s) => {
   }
   const note = config.end_times ? advice(s) : { text: nextOnly(s) };
   return { bar, under: { ...note, right } };
+};
+
+const nextDhuhr = (s) => ({ name: prayerName(s, DHUHR), at: s.schedule.dhuhr });
+
+// The words inside the ring: what the time is running to, how long that is, and when
+export const dial = (s, goal) => {
+  const { now, clock, period, schedule, config, t } = s;
+  const awaited = goal || (period.current < 0 && !period.stop && !period.isEidMorning && nextDhuhr(s));
+  if (awaited) {
+    return {
+      title: t("time.to", { name: awaited.name }),
+      left: span(now, awaited.at, t),
+      note: t("at", { time: clock(awaited.at) }),
+    };
+  }
+  const { name } = headline(s);
+  if (period.stop || config.end_times) {
+    return { title: name, left: span(now, period.to, t), note: t("until", { time: clock(period.to) }) };
+  }
+  const from = period.current >= 0 ? period.from : schedule.opens;
+  return { title: "", left: name, note: t("from", { time: clock(from) }) };
 };

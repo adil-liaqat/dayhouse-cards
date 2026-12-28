@@ -209,15 +209,35 @@ const endSchema = (data) => {
   ];
 };
 
-const lookSchema = () => [
+const LOOKS = [
+  ["bar", "Bar and boxes"],
+  ["sun", "Path of the sun"],
+  ["line", "Line of the day"],
+  ["ring", "Ring with the time left"],
+  ["table", "Table"],
+  ["sky", "Sky of the prayer"],
+];
+// What the two parts are called in each look
+const PROGRESS_NAMES = {
+  bar: "Progress bar",
+  sun: "Path of the sun",
+  line: "Line of the day",
+  ring: "Note under the ring",
+  table: "Time left",
+  sky: "Progress bar",
+};
+const PRAYERS_NAMES = { ring: "List of all prayers", table: "Table of all prayers" };
+
+const lookSchema = ({ look }) => [
+  field.pick("look", "Look", LOOKS),
   field.text("title", "Title (empty for none)"),
   field.pick("size", "Size", [
     ["auto", "Automatic"],
     ["compact", "Compact"],
     ["large", "Large"],
   ]),
-  field.on("prayer_row", "Row of all prayers"),
-  field.on("progress_bar", "Progress bar"),
+  field.on("prayer_row", PRAYERS_NAMES[look] || "Row of all prayers"),
+  field.on("progress_bar", PROGRESS_NAMES[look]),
 ];
 
 const CLOCK_WORDS = { auto: "clock as in Home Assistant", 12: "12 hour", 24: "24 hour" };
@@ -271,7 +291,7 @@ export const SECTIONS = [
     id: "look",
     icon: "palette",
     title: "Look",
-    summary: (data) => `${SIZE_WORDS[data.size]} size`,
+    summary: ({ look, size }) => `${Object.fromEntries(LOOKS)[look]}, ${SIZE_WORDS[size].toLowerCase()} size`,
     schema: lookSchema,
   },
 ];

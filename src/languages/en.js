@@ -38,6 +38,7 @@ export const en = {
     "eid.adha": "Eid ul-Adha",
     "eid.short": "Eid",
     "eid.day": "{eid}, day {day}",
+    "eid.mubarak": "Eid Mubarak",
 
     // over the name of the prayer
     now: "Now",
@@ -66,6 +67,15 @@ export const en = {
     "time.left": "{span} left",
     "time.in": "in {span}",
     "time.ends": "ends in {span}",
+
+    // in the ring: what the time is running to, over the time that is left
+    "time.to": "{name} in",
+    iftar: "Iftar",
+    "sehri.end": "Sehri ends",
+
+    // over the columns of the table
+    "table.begins": "Begins",
+    "table.iqamah": "Iqamah",
 
     // under the bar
     "eid.until_noon": "Until midday, zawal",
