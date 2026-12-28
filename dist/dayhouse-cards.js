@@ -1,6 +1,6 @@
 (() => {
   // package.json
-  var version = "1.5.0";
+  var version = "1.6.0";
 
   // src/shared/ask.css
   var ask_default = '.ask {\n  position: absolute !important;\n  inset: auto 8px 8px;\n  z-index: 1;\n  min-height: calc(84px * var(--z, 1));\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 12px;\n  border-radius: 12px;\n  background: color-mix(in srgb, #9575cd 34%, var(--c-card));\n  font-size: 14px;\n  line-height: 1.3;\n  cursor: default;\n}\n.ask b {\n  flex: 1;\n  font-weight: 600;\n}\n.ask button {\n  flex: none;\n  min-width: 56px;\n  height: 44px;\n  border-radius: 10px;\n  background: var(--c-card);\n  font-weight: 600;\n}\n.told {\n  color: var(--fast);\n  font-weight: 600;\n}\n.told button {\n  position: relative;\n  color: var(--c-link);\n  text-decoration: underline;\n  font-weight: 500;\n  margin-inline-start: 6px;\n}\n.lt .told button {\n  color: color-mix(in srgb, var(--c-link) 60%, var(--c-ink));\n}\n.told button::after {\n  content: "";\n  position: absolute;\n  inset: -12px -8px;\n}\n.lo .ask {\n  min-height: 72px;\n}\n@container card (max-width:285px) {\n  .ask {\n    flex-wrap: wrap;\n    gap: 6px;\n    padding: 8px 9px;\n    font-size: 12.5px;\n    line-height: 1.25;\n  }\n  .ask b {\n    flex: 1 1 100%;\n  }\n  .ask button {\n    flex: 1;\n    min-width: 0;\n    height: 38px;\n  }\n}\n';
