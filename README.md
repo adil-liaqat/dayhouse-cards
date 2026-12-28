@@ -4,6 +4,8 @@
 
 Four cards for Home Assistant: prayer times, a calendar, an energy house and an energy graph. You install them together and add the ones you want. Every card has a settings screen, so no YAML is needed. They work in light and dark themes, on phones, tablets and desktops.
 
+**[Try the demo](https://adil-liaqat.github.io/dayhouse-cards/)** in your browser, with sample data. No Home Assistant is needed.
+
 ## The cards
 
 ### [Prayer times](docs/prayer-times.md)
@@ -43,7 +45,9 @@ Without HACS: copy `dist/dayhouse-cards.js` to `/config/www/`, and add `/local/d
 
 ## Try it without Home Assistant
 
-Run `npm ci` and `npm run build`, then open `demo/index.html`.
+Open the [demo page](https://adil-liaqat.github.io/dayhouse-cards/). It shows the newest code, which can be ahead of the release.
+
+On your own computer: run `npm ci` and `npm run build`, then open `demo/index.html`.
 
 ## Add a language
 

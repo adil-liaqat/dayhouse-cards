@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import globals from "globals";
 
 export default [
-  { ignores: ["dist/", "demo/build/", "node_modules/"] },
+  { ignores: ["dist/", "demo/build/", "_site/", "node_modules/"] },
   js.configs.recommended,
   {
     rules: {

@@ -11,6 +11,7 @@
     "format": "prettier --write .",
     "lint": "prettier --check . && eslint .",
     "pictures": "npm run build && node scripts/pictures.mjs",
+    "site": "npm run build && bash scripts/site.sh",
     "test": "bash scripts/test-all.sh",
     "verify": "npm run lint && npm run build && npm run check && npm test"
   },

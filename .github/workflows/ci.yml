@@ -36,3 +36,26 @@ jobs:
     steps:
       - uses: hacs/action@main
         with: { category: plugin }
+  # the demo on https://adil-liaqat.github.io/dayhouse-cards/, only when everything else is fine
+  demo:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [code, tests, hacs]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run site
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: _site }
+      - id: deployment
+        uses: actions/deploy-pages@v5
